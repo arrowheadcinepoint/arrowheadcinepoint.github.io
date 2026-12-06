@@ -58,17 +58,17 @@ footer{margin:44px 0 0;padding:22px 0 110px;border-top:1px solid var(--line);col
 .how li::before{content:counter(s);display:inline-grid;place-items:center;width:22px;height:22px;border-radius:99px;background:var(--btn);color:var(--btnink);font-weight:700;font-size:12px;margin-right:8px}
 .how b{font-weight:700}
 .cats h2{margin:26px 0 10px;font-size:clamp(18px,2.4vw,22px);font-weight:800}
-.cgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
-.cgrid button{display:flex;flex-direction:column;align-items:stretch;gap:6px;padding:8px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit;text-align:left;cursor:pointer;min-height:44px}
+.cgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px}
+.cgrid button{display:grid;grid-template-columns:44px minmax(0,1fr);grid-template-rows:auto auto;column-gap:10px;align-items:center;padding:6px 10px 6px 6px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit;text-align:left;cursor:pointer;min-height:56px}
 .cgrid button:hover{border-color:var(--ink)}.cgrid button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
-.cgrid .ci{aspect-ratio:4/3;background:#fff;border-radius:6px;display:flex;align-items:center;justify-content:center;overflow:hidden}
-.cgrid .ci img{width:88%;height:88%;object-fit:contain}
-.cgrid .ci.tx{background:var(--sand);font-size:28px;font-weight:800;color:var(--mute)}
-.cgrid b{font-size:13.5px;font-weight:700;line-height:1.25}.cgrid small{color:var(--mute);font-size:12px}
-@media(max-width:520px){.cgrid{grid-template-columns:repeat(2,1fr)}}
+.cgrid .ci{grid-row:1/3;width:44px;height:44px;background:#fff;border-radius:6px;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.cgrid .ci img{width:92%;height:92%;object-fit:contain}
+.cgrid .ci.tx{background:var(--sand);font-size:18px;font-weight:800;color:var(--mute)}
+.cgrid b{font-size:13px;font-weight:700;line-height:1.2;align-self:end}.cgrid small{color:var(--mute);font-size:11.5px;align-self:start}
+@media(max-width:520px){.cgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.cgrid b{font-size:12.5px}}
 </style>
 <main class="wrap">
-<section class="guide" aria-label="How to read this list"><h2><span id="ghead">How to read this list</span><span class="upd" id="upd">Rates updated 6 December 2026</span></h2><ul id="guide"></ul></section>
+<section class="guide" aria-label="How to read this list"><h2><span id="ghead">How to read this list</span><span class="upd" id="upd">Rates updated 7 December 2026</span></h2><ul id="guide"></ul></section>
 <section class="fast" aria-label="Quick start"><div><b>Already have a gear list?</b> Paste it from your notes or shot list and we match it to our gear.</div><button type="button" class="btn" id="pasteb2">Paste a gear list</button></section>
 <section class="fast hide" id="hist" aria-label="Your recent lists"><div><b>Renting again?</b> Start from a list you sent before.</div><div id="histl" class="histl"></div></section>
 <section class="cats" aria-label="Browse by category"><h2>Browse by category</h2><div class="cgrid" id="cgrid"></div></section>
