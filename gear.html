@@ -191,6 +191,7 @@ dialog{border:0;padding:0;border-radius:12px;background:var(--bg);color:var(--in
 .agree{display:flex;gap:8px;align-items:flex-start;margin-top:14px;font-size:13.5px;font-weight:600}.agree input{width:20px;height:20px;flex:none;accent-color:var(--btn);margin-top:1px}.agree.need{color:#c0392b}
 .submitb{display:block;width:100%;margin-top:14px;min-height:52px;font-size:16px}
 .sendopts{margin-top:12px;border:1px solid var(--line);border-radius:10px;padding:14px}.optg .btn.done{background:#1e7e34;border-color:#1e7e34;color:#fff}.optg .btn.fail{border-color:#c0392b;color:#c0392b}.sendst{margin:10px 0 0;font-size:13.5px;font-weight:700;min-height:0}.sendst:empty{display:none}.sendst.ok{color:#1e7e34}.sendst.bad{color:#c0392b}
+.asg{font-size:11.5px;font-weight:700;color:var(--mute);white-space:nowrap}.crewb{margin:14px 0 4px;border:1px solid var(--line);border-radius:10px;padding:12px 14px}.crewb h4{margin:0 0 8px;font-size:14px;font-weight:800}.crewb h4 small{display:block;font-weight:500;font-size:12px;opacity:.7;margin-top:2px}.seg{display:flex;gap:6px;margin:0 0 8px}.seg label{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;border:1px solid var(--line);border-radius:8px;padding:8px 6px;font-size:13px;font-weight:700;cursor:pointer}.seg label:has(input:checked){border-color:currentColor;background:rgba(0,0,0,.04)}.seg input{margin:0}.crl{margin:0!important}.crl li{grid-template-columns:1fr auto!important}.crl li{padding:7px 0!important}.crl .cq{font-weight:800;font-size:14px;white-space:nowrap}.crl .why{display:block;font-size:12px;opacity:.7;margin-top:2px}.crn{margin:8px 0 0;font-size:12.5px;opacity:.8}
 .sendopts h4{margin:0 0 10px;font-size:14px;font-weight:800}
 .optg{display:grid;grid-template-columns:1fr 1fr;gap:8px}.optg .btn{width:100%;justify-content:center;text-align:center}.optg #sendm{grid-column:1/-1}.sendopts .lead{margin:10px 0 0!important;font-size:12.5px}
 @media(max-width:420px){.optg{grid-template-columns:1fr}}
@@ -224,6 +225,9 @@ body.compact .t td{padding-top:5px;padding-bottom:5px}body.compact .ab,body.comp
 <dialog id="cart" aria-label="My gear list"><button class="x" data-close aria-label="Close">×</button><div class="cb">
 <h3>My gear list</h3><p class="lead">Send this list to us and we will reply with your quote.</p>
 <ul class="cl" id="cl"></ul><p class="empty hide" id="cempty">Your list is empty. Tap + Add next to any item, or <button type="button" class="linkb" id="pasteb3">paste a gear list</button>.</p>
+<div class="crewb hide" id="crewb"><h4>Tentative crew <small>We assign the crew. Final crew is confirmed in your quote.</small></h4>
+<div class="seg" role="radiogroup" aria-label="Crew"><label><input type="radio" name="cm" value="gear"> Gear only</label><label><input type="radio" name="cm" value="crew"> With our crew</label></div>
+<ul class="cl crl" id="crl"></ul><p class="crn" id="crn"></p></div>
 <div class="sug chkb hide" id="chk"><h4>Before you send</h4><div id="chkl"></div></div>
 <div class="sug hide" id="sug"><h4>Usually rented with</h4><div id="sugl"></div></div>
 <div class="fm">
@@ -250,9 +254,9 @@ body.compact .t td{padding-top:5px;padding-bottom:5px}body.compact .ab,body.comp
 <label class="agree"><input type="checkbox" id="f_terms"> I have read and agree to the <a href="terms.html" target="_blank">rental terms</a>.</label>
 <button type="button" class="btn submitb" id="submitb">Submit</button>
 <div class="sendopts hide" id="sendopts"><h4>How do you want to send it?</h4>
-<div class="optg"><button class="btn" id="sendm">Send to Arrowhead Messenger page</button><button class="btn ghost" id="sendv">Send on Viber</button><button class="btn ghost" id="sendw">Send on WhatsApp</button><button class="btn ghost" id="copyl">Copy list</button><button class="btn ghost" id="linkl">Copy share link</button><button class="btn ghost" id="estb">Download estimate (PDF)</button></div>
+<div class="optg"><button class="btn" id="sendm">Send to Arrowhead Messenger page</button><button class="btn ghost" id="sendv">Send on Viber</button><button class="btn ghost" id="sendw">Send on WhatsApp</button><button class="btn ghost" id="copyl">Copy list</button><button class="btn ghost" id="estb">Download estimate (PDF)</button></div>
 <p class="sendst" id="sendst" role="status" aria-live="polite"></p>
-<p class="lead">Messenger: we open our page with your list already typed in the chat box. Just tap send. If the box is empty, paste it (we copy it for you too). Share link: a short link that opens this same list, handy for sending to your team.</p></div>
+<p class="lead">Messenger: we open our page with your list already typed in the chat box. Just tap send. If the box is empty, paste it (we copy it for you too). Copy list includes a short link that opens this same list, handy for sending to your team.</p></div>
 </div></dialog>
 <dialog id="paste" aria-label="Paste a gear list"><button class="x" data-close aria-label="Close">×</button><div class="cb">
 <h3>Paste a gear list</h3><p class="lead">Paste it the way you wrote it, one item per line or separated by commas. Quantities like "2x", "x2" or "(2)" are picked up.</p>
@@ -352,6 +356,7 @@ function table(b,sec){
         v=`<span class="it">${ph?`<img class="th" src="${esc(ph.t)}" alt="" loading="lazy" decoding="async">`:''}<span class="nm"><b>${v}${tag}</b>${sp}${ph?'<button type="button" class="more">Photo and details</button>':''}</span></span>`;
       }
       return `<td class="${cl}" data-l="${esc(REN[h[j]]||h[j])}">${v}</td>`}).join('');
+    if(k==='crew'){o.push(`<tr class="i" data-k="${esc(name)}">${tds}<td class="add"><span class="asg">Assigned by us</span></td></tr>`);continue}
     o.push(`<tr class="i${r.p?' p':''}${ph?' has':''}" data-k="${esc(name)}">${tds}<td class="add"><span class="adw" data-k="${esc(name)}"><button type="button" class="ab" data-add="${esc(name)}" aria-label="Add ${esc(name)} to my list">+ Add</button><span class="stp hide"><button type="button" data-minus="${esc(name)}" aria-label="Remove one ${esc(name)}">−</button><span class="q">1</span><button type="button" data-plus="${esc(name)}" aria-label="Add one more ${esc(name)}">+</button></span></span></td></tr>`);
   }
   o.push('</tbody></table>');return o.join('');
@@ -388,7 +393,7 @@ const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e)
 let cart=store.get('ah_cart',[]);let form=store.get('ah_form',{});
 const keyOf=(n,o)=>n+'|'+(o||0);
 function save(){store.set('ah_cart',cart);refreshAdds()}
-function add(n){const it=ITEMS[n];if(!it)return;const f=cart.find(x=>x.n===n);if(f){if(it.max&&f.q>=it.max)return toast(it.max===1?`${n} is already in your list`:`We have ${it.max} of these. All ${it.max} are in your list`);f.q++}else cart.push({n,o:0,q:1});save();toast(`Added ${n}`)}
+function add(n){const it=ITEMS[n];if(!it||it.kind==='crew')return;const f=cart.find(x=>x.n===n);if(f){if(it.max&&f.q>=it.max)return toast(it.max===1?`${n} is already in your list`:`We have ${it.max} of these. All ${it.max} are in your list`);f.q++}else cart.push({n,o:0,q:1});save();toast(`Added ${n}`)}
 function clamp(){for(const x of cart){const it=ITEMS[x.n];if(it&&it.max&&x.q>it.max)x.q=it.max}}
 function refreshAdds(){
   clamp();
@@ -401,12 +406,13 @@ function refreshAdds(){
 }
 function days(){return Math.max(1,parseInt($('#f_days').value)||1)}
 function drawCart(){
-  cart=cart.filter(x=>ITEMS[x.n]);clamp();
+  cart=cart.filter(x=>ITEMS[x.n]&&ITEMS[x.n].kind!=='crew');clamp();
   $('#cempty').classList.toggle('hide',cart.length>0);
   let tot=0;
   $('#cl').innerHTML=cart.map((x,i)=>{const it=ITEMS[x.n],o=it.opts[x.o]||it.opts[0];const line=o.p*x.q;if(it.kind!=='exp')tot+=line;
     const sel=it.kind==='matrix'?`<br><select data-o="${i}" aria-label="Number of cameras">${it.opts.map((p,j)=>`<option value="${j}"${j===x.o?' selected':''}>${esc(p.l)} · ${peso(p.p)}</option>`).join('')}</select>`:'';
     return `<li><div><div class="cn">${esc(x.n)}</div><div class="cp">${o.p?peso(o.p)+' '+it.unit:'Rate on request'}${it.max>1?` · ${it.max} available`:''}</div>${sel}</div><span class="qty"><button type="button" data-d="${i}" aria-label="Less">−</button><span>${x.q}</span><button type="button" data-u="${i}" aria-label="More"${it.max&&x.q>=it.max?' disabled':''}>+</button></span><button type="button" class="rm" data-r="${i}">Remove</button></li>`}).join('');
+  tot+=drawCrew();
   const stu=$('#f_student').checked;let eq=0;for(const x of cart){const it=ITEMS[x.n],o=it.opts[x.o]||it.opts[0];if(it.kind!=='exp'&&it.kind!=='crew')eq+=o.p*x.q}
   $('#ctot').textContent=peso(stu?tot-eq/2:tot);
   $('#totnote').textContent=stu?'Student rate: 50% off equipment shown. Bring a valid school ID.':'Your quote is usually lower: package and multi-day discounts are applied.';
@@ -434,7 +440,7 @@ function drawSug(){
   const top=out.slice(0,4);$('#sug').classList.toggle('hide',!top.length);
   $('#sugl').innerHTML=top.map(n=>{const it=ITEMS[n],o=it.opts[0];return `<div class="sr"><span>${esc(n)}<small>${o.p?peso(o.p)+' '+it.unit:''}</small></span><button type="button" class="ab" data-add="${esc(n)}">+ Add</button></div>`}).join('');
 }
-function parts(){const g=[],cr=[],ex=[];for(const x of cart){const it=ITEMS[x.n];if(!it)continue;const o=it.opts[x.o]||it.opts[0];const l=`${x.q}x ${x.n}${it.kind==='matrix'?' ('+o.l+')':''}`;(it.kind==='crew'?cr:it.kind==='exp'?ex:g).push(l)}return {g,cr,ex}}
+function parts(){const g=[],cr=[],ex=[];for(const x of cart){const it=ITEMS[x.n];if(!it)continue;const o=it.opts[x.o]||it.opts[0];const l=`${x.q}x ${x.n}${it.kind==='matrix'?' ('+o.l+')':''}`;if(it.kind==='crew')continue;(it.kind==='exp'?ex:g).push(l)}for(const c of (CREW||[]))cr.push(`${c.q}x ${c.n}`);return {g,cr,ex}}
 const v=id=>{const e=$(id);return e.type==='checkbox'?e.checked:e.value.trim()};
 function listText(){
   const {g,cr,ex}=parts();
@@ -445,9 +451,9 @@ function listText(){
   add('Production','#f_prod');add('Project code','#f_code');add('Billing name','#f_bill');add('TIN','#f_tin');
   add('Shoot date(s)','#f_date');L.push('Shoot days: '+days());add('Shoot location','#f_loc');
   add('Payment method','#f_pay');
-  if(g.length)L.push('','Gear:',...g.map(x=>'- '+x));if(cr.length)L.push('','Crew:',...cr.map(x=>'- '+x));if(ex.length)L.push('','Expendables:',...ex.map(x=>'- '+x));
+  if(g.length)L.push('','Gear:',...g.map(x=>'- '+x));if(cr.length)L.push('',CREWMODE==='crew'?'Tentative crew (Arrowhead to confirm):':'Gear only. Tentative crew (Arrowhead to confirm):',...cr.map(x=>'- '+x));if(ex.length)L.push('','Expendables:',...ex.map(x=>'- '+x));
   if(v('#f_note'))L.push('','Notes: '+v('#f_note'));
-  L.push('','(Sent from arrowheadcinepoint.com)');
+  L.push('','Open this list on our site: '+shareURL(),'(Sent from arrowheadcinepoint.com)');
   return L.join('\n');
 }
 /* log each sent list to the Requests sheet (once per identical list) */
@@ -456,7 +462,7 @@ function logReq(via){
   saveHist();if(!REQ)return;const t=listText();let h=0;for(const ch of t)h=(h*31+ch.charCodeAt(0))|0;
   if(store.get('ah_last',0)===h)return;store.set('ah_last',h);
   const {g,cr,ex}=parts();
-  const d={hp:$('#f_hp').value,name:v('#f_name'),tel:v('#f_tel'),email:v('#f_email'),student:v('#f_student'),school:v('#f_school'),prod:v('#f_prod'),code:v('#f_code'),bill:v('#f_bill'),tin:v('#f_tin'),date:v('#f_date'),days:days(),loc:v('#f_loc'),mode:'',addr:'',pay:v('#f_pay'),gear:g.join('\n'),crew:cr.join('\n'),exp:ex.join('\n'),total:$('#ctot').textContent,note:v('#f_note'),terms:$('#f_terms').checked,items:cart.map(x=>{const it=ITEMS[x.n],o=it.opts[x.o]||it.opts[0];return {n:x.n+(it.kind==='matrix'?' ('+o.l+')':''),q:x.q,k:it.kind}}),via,text:t};
+  const d={hp:$('#f_hp').value,name:v('#f_name'),tel:v('#f_tel'),email:v('#f_email'),student:v('#f_student'),school:v('#f_school'),prod:v('#f_prod'),code:v('#f_code'),bill:v('#f_bill'),tin:v('#f_tin'),date:v('#f_date'),days:days(),loc:v('#f_loc'),mode:'',addr:'',pay:v('#f_pay'),gear:g.join('\n'),crew:cr.join('\n'),exp:ex.join('\n'),total:$('#ctot').textContent,note:v('#f_note'),terms:$('#f_terms').checked,items:cart.map(x=>{const it=ITEMS[x.n],o=it.opts[x.o]||it.opts[0];return {n:x.n+(it.kind==='matrix'?' ('+o.l+')':''),q:x.q,k:it.kind}}).concat((CREW||[]).map(c=>({n:c.n,q:c.q,k:'crew'}))),crewmode:CREWMODE,via,text:t};
   try{fetch(REQ,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(d),keepalive:true}).catch(()=>{})}catch(e){}
 }
 function ready(){if(!cart.length){toast('Add some gear first');return false}if(!$('#f_terms').checked){toast('Please agree to the rental terms first');$('.agree').classList.add('need');$('#f_terms').focus();return false}$('.agree').classList.remove('need');if(!$('#f_name').value.trim()||!$('#f_tel').value.trim()){toast('Please add your name and contact number');($('#f_name').value.trim()?$('#f_tel'):$('#f_name')).focus();return false}return true}
@@ -464,7 +470,7 @@ async function copy(t){try{await navigator.clipboard.writeText(t);return true}ca
 let tt;function toast(m){const t=$('#toast');const dl=document.querySelector('dialog[open]');(dl||document.body).appendChild(t);t.textContent=m;t.classList.remove('hide');clearTimeout(tt);tt=setTimeout(()=>t.classList.add('hide'),2200)}
 const fields=['f_name','f_tel','f_email','f_student','f_school','f_prod','f_code','f_bill','f_tin','f_date','f_days','f_loc','f_pay','f_note'];
 function toggles(){$('#w_school').classList.toggle('hide',!$('#f_student').checked)}
-for(const f of fields){const el=document.getElementById(f);const ck=el.type==='checkbox';if(form[f]!=null){if(ck)el.checked=!!form[f];else el.value=form[f]}el.addEventListener((el.tagName==='SELECT'||ck)?'change':'input',()=>{form[f]=ck?el.checked:el.value;store.set('ah_form',form);toggles();if(f==='f_days'||f==='f_student')drawCart()})}
+for(const f of fields){const el=document.getElementById(f);const ck=el.type==='checkbox';if(form[f]!=null){if(ck)el.checked=!!form[f];else el.value=form[f]}el.addEventListener((el.tagName==='SELECT'||ck)?'change':'input',()=>{form[f]=ck?el.checked:el.value;store.set('ah_form',form);toggles();if(f==='f_days'||f==='f_student'||f==='f_loc')drawCart()})}
 toggles();
 function openDlg(d){try{d.showModal()}catch(e){d.setAttribute('open','')}}
 $('#fab').addEventListener('click',()=>{drawCart();openDlg($('#cart'))});
@@ -473,7 +479,7 @@ $('#cl').addEventListener('click',e=>{const t=e.target;let i;
 $('#cl').addEventListener('change',e=>{const i=e.target.dataset.o;if(i!=null){cart[i].o=+e.target.value;save();drawCart()}});
 function flash(b,ok,msg){const t=b.dataset.t||(b.dataset.t=b.textContent);b.textContent=(ok?'✓ ':'')+msg;b.classList.toggle('done',ok);b.classList.toggle('fail',!ok);setStatus(ok,msg);clearTimeout(b._t);b._t=setTimeout(()=>{b.textContent=t;b.classList.remove('done','fail')},2600)}
 function setStatus(ok,msg){const e=$('#sendst');e.textContent=(ok?'✓ ':'')+msg;e.className='sendst '+(ok?'ok':'bad')}
-$('#copyl').addEventListener('click',async e=>{const B=e.currentTarget;if(!ready())return;logReq('Copy list');const ok=await copy(listText());flash(B,ok,ok?'List copied':'Could not copy')});
+$('#copyl').addEventListener('click',async e=>{const B=e.currentTarget;if(!ready())return;logReq('Copy list');const ok=await copy(listText());flash(B,ok,ok?'List and link copied':'Could not copy')});
 function msgURL(){const base=C.messenger+(C.messenger.includes('?')?'&':'?')+'text=';let t=listText();
   if((base+encodeURIComponent(t)).length>2000){const {g,cr,ex}=parts();t=['Hi Arrowhead! Quote request from '+v('#f_name')+' ('+v('#f_tel')+')'+(v('#f_date')?', '+v('#f_date'):'')+', '+days()+' day(s).',...g,...cr,...ex].join('\n');
     while((base+encodeURIComponent(t)).length>2000)t=t.slice(0,t.lastIndexOf('\n'));t+='\n(Full list copied, please paste below)'}
@@ -487,12 +493,13 @@ function estimate(){const w=window.open('','_blank');if(!w)return toast('Allow p
   for(const x of cart){const it=ITEMS[x.n];if(!it)continue;const o=it.opts[x.o]||it.opts[0];const nm=x.n+(it.kind==='matrix'?' ('+o.l+')':'');const line=o.p*x.q;
     if(it.kind==='crew')cr+=line;else if(it.kind==='exp')ex+=line;else eq+=line;
     rows+=`<tr><td>${esc(nm)}</td><td class=n>${x.q}</td><td class=n>${o.p?peso(o.p):'On request'}</td><td class=n>${o.p?peso(line):''}</td></tr>`}
+  drawCrew();if(CREW.length){rows+=`<tr><td colspan=4><b>Tentative crew</b> <span class=mute>(we assign the crew; final crew is confirmed in your quote)</span></td></tr>`;for(const c of CREW){const p=(ITEMS[c.n].opts[0]||{}).p||0;cr+=p*c.q;rows+=`<tr><td>${esc(c.n)}</td><td class=n>${c.q}</td><td class=n>${peso(p)}</td><td class=n>${peso(p*c.q)}</td></tr>`}}
   const eqd=stu?eq/2:eq;const day=eqd+cr;
   w.document.write(`<!doctype html><html><head><meta charset=utf-8><title>Arrowhead estimate</title><style>body{font-family:Arial,sans-serif;color:#111;max-width:760px;margin:30px auto;padding:0 20px;font-size:13px}h1{font-size:20px;margin:0}table{width:100%;border-collapse:collapse;margin:14px 0}td,th{border-bottom:1px solid #ddd;padding:6px 4px;text-align:left}.n{text-align:right;white-space:nowrap}.tot td{font-weight:700;border:0}.mute{color:#666}@media print{button{display:none}}</style></head><body>
   <h1>Arrowhead Cinepoint Audio Visual Rental</h1><p class=mute>List rate estimate · ${new Date().toLocaleDateString('en-PH',{year:'numeric',month:'long',day:'numeric'})} · arrowheadcinepoint.com</p>
   <p>${[esc(v('#f_prod')),v('#f_date')?'Shoot: '+esc(v('#f_date')):'',d+' shoot day'+(d>1?'s':'')].filter(Boolean).join(' · ')}${v('#f_name')?'<br>Prepared for '+esc(v('#f_name')):''}</p>
   <table><tr><th>Item</th><th class=n>Qty</th><th class=n>Rate</th><th class=n>Per day</th></tr>${rows}</table>
-  <table><tr class=tot><td>Equipment per day${stu?' (student 50% off)':''}</td><td class=n>${peso(eqd)}</td></tr><tr class=tot><td>Crew per day</td><td class=n>${peso(cr)}</td></tr>${ex?`<tr class=tot><td>Expendables (billed as used)</td><td class=n>${peso(ex)}</td></tr>`:''}<tr class=tot><td>List rate per day</td><td class=n>${peso(day)}</td></tr></table>
+  <table><tr class=tot><td>Equipment per day${stu?' (student 50% off)':''}</td><td class=n>${peso(eqd)}</td></tr><tr class=tot><td>Tentative crew per day</td><td class=n>${peso(cr)}</td></tr>${ex?`<tr class=tot><td>Expendables (billed as used)</td><td class=n>${peso(ex)}</td></tr>`:''}<tr class=tot><td>List rate per day</td><td class=n>${peso(day)}</td></tr></table>
   <p class=mute>This is a list-rate estimate for budgeting, not a quote. Your actual quote is usually lower: package and multi-day discounts are applied. Rates are in Philippine Peso, per 14-hour shoot day. Subject to availability and our rental terms.</p>
   <button onclick="print()">Save as PDF / Print</button><script>setTimeout(()=>print(),400)<\/script></body></html>`);w.document.close()}
 $('#estb').addEventListener('click',()=>{if(!cart.length)return toast('Add some gear first');estimate()});
@@ -530,7 +537,7 @@ const STOP=new Set(['x','pcs','pc','pcs.','units','unit','and','with','w','the',
 const toks=s=>String(s).toLowerCase().replace(/[’']/g,'').split(/[^a-z0-9#.]+/).map(t=>t.replace(/^[#.]+|[.]+$/g,'')).filter(Boolean).map(t=>t.length>3&&/ies$/.test(t)?t.slice(0,-3)+'y':(t.length>3&&/[^s]s$/.test(t)?t.slice(0,-1):t));
 const compact=s=>String(s).toLowerCase().replace(/[^a-z0-9]/g,'');
 let IDX=null;
-function buildIdx(){IDX=Object.values(ITEMS).map(it=>{const tk=toks(it.name);return {n:it.name,tk:new Set(tk),all:tk,cp:compact(it.name),sec:it.sec}})}
+function buildIdx(){IDX=Object.values(ITEMS).filter(it=>it.kind!=='crew').map(it=>{const tk=toks(it.name);return {n:it.name,tk:new Set(tk),all:tk,cp:compact(it.name),sec:it.sec}})}
 function score(line){
   const lt=toks(line).filter(t=>!STOP.has(t));if(!lt.length)return [];
   const big=[];for(let i=0;i<lt.length-1;i++)big.push(lt[i]+lt[i+1]);
@@ -583,7 +590,6 @@ $('#padd').addEventListener('click',()=>{let n=0;const miss=[];
   toast(`Added ${n} ${n===1?'item':'items'}`+(miss.length?`. ${miss.length} unmatched added to Notes`:''))});
 
 /* ---------- did you forget? ---------- */
-const CREWOF=op=>{if(!op||/^(operator|full crew)/i.test(op))return null;const l=op.toLowerCase();return Object.values(ITEMS).find(it=>it.kind==='crew'&&it.name.toLowerCase().startsWith(l))||null};
 const firstIn=(names)=>names.find(n=>ITEMS[n]);
 function checks(){
   const have=new Set(cart.map(x=>x.n)),sec=new Set(cart.map(x=>ITEMS[x.n]&&ITEMS[x.n].sec)),out=[];
@@ -594,8 +600,6 @@ function checks(){
   if(lights.length&&!sec.has('STANDS AND GRIP')){const s=firstIn(['C-stand','Hi-roller Stand','Wind up stand']);out.push({t:'You have lights but no stands.',a:s,f:'stands-and-grip',fl:'Browse grip'})}
   if(lights.some(it=>/1200|720|500/.test(it.name))&&!sec.has('POWER')){out.push({t:'Big lights usually need a generator or power on location.',f:'power',fl:'Browse power'})}
   if(lights.length&&!have.has('Sandbag')&&ITEMS['Sandbag']&&sec.has('STANDS AND GRIP'))out.push({t:'Sandbags keep stands safe outdoors.',a:'Sandbag'});
-  for(const it of its){const c=CREWOF(it.op);if(c&&!have.has(c.name)&&!out.some(o=>o.a===c.name))out.push({t:`${it.name} usually goes out with a ${it.op}.`,a:c.name})}
-  if(its.some(it=>it.sec==='CAMERAS')&&!its.some(it=>it.kind==='crew')&&!$('#f_student').checked&&ITEMS['Camera Technician'])out.push({t:'Need someone to look after the camera on set?',a:'Camera Technician'});
   return out.slice(0,5)}
 function drawCheck(){const c=checks();$('#chk').classList.toggle('hide',!c.length);
   $('#chkl').innerHTML=c.map(o=>{const it=o.a&&ITEMS[o.a];return `<div class="sr"><span>${esc(o.t)}${it?`<small>${esc(o.a)}${it.opts[0].p?' · '+peso(it.opts[0].p)+' '+it.unit:''}</small>`:''}</span>${it?`<button type="button" class="ab" data-add="${esc(o.a)}">+ Add</button>`:''}${o.f?`<button type="button" class="ab ghost2" data-goto="${o.f}">${esc(o.fl)}</button>`:''}</div>`}).join('')}
@@ -617,6 +621,67 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-hist]');if
 function setCompact(on){document.body.classList.toggle('compact',on);$('#compactb').setAttribute('aria-pressed',on);$('#compactb').textContent=on?'Photo view':'Compact view';store.set('ah_compact',on)}
 $('#compactb').addEventListener('click',()=>setCompact(!document.body.classList.contains('compact')));
 setCompact(!!store.get('ah_compact',false));
+
+/* ---------- tentative crew (Marvin's method: roles come from the gear) ---------- */
+var CREW=[];var CREWMODE=store.get('ah_crewmode','gear');
+const MM=/manila|metro|ncr|quezon|\bqc\b|makati|taguig|bgc|pasig|mandaluyong|san juan|marikina|caloocan|malabon|navotas|valenzuela|pasay|para[ñn]aque|las pi[ñn]as|muntinlupa|alabang|pateros|ortigas|cubao|fairview|novaliches/i;
+function outOfTown(){const l=$('#f_loc').value.trim();return !!l&&!MM.test(l)}
+function computeCrew(mode){
+  const its=cart.map(x=>({it:ITEMS[x.n],q:x.q,n:x.n})).filter(o=>o.it&&o.it.kind!=='crew'&&o.it.kind!=='exp');
+  if(!its.length)return [];
+  const has=re=>its.filter(o=>re.test(o.n)).reduce((a,o)=>a+o.q,0);
+  const R=[];const put=(n,q,why)=>{if(!ITEMS[n]||q<1)return;const f=R.find(r=>r.n===n);if(f)f.q+=q;else R.push({n,q,why})};
+  const moto=has(/MotoCrane/i);
+  /* gear that always goes out with its operator */
+  if(has(/Ronin 2 Full Kit/i))put('Ronin R2 Technician',1,'The Ronin 2 goes out with its technician');
+  if(has(/Hard Rig|Hydra|Mamba/i)){put('Car Rigger',1,'Car mounts are rigged by our car rigger');put('Car Rig Grip (Utility)',has(/Hard Rig|Hydra/i)?2:1,'Helps rig and de-rig the car mount')}
+  const pb=has(/Playback$/i),vtr=has(/VTR Rack System/i);
+  if(pb||vtr){put('Video Assist Operator (with system)',1,'The playback system goes out with its operator');put('Video Assist Assistant',has(/SWIT Playback/i)?2:1,'Runs cables and monitors for playback')}
+  const maxi=has(/Maxi Stand/i);if(maxi)put('Maxi Operator',maxi,'The Maxi stand goes out with its operator');
+  const dd=has(/Doorway Dolly/i);if(dd)put('Doorway Dolly Operator',1,'The doorway dolly goes out with its operator');
+  const jib=has(/Jimmy Jib/i);if(jib)put('Jib Operator',1,'The jib goes out with its operator');
+  const g12=has(/12KVA/i),g4=has(/4KVA/i);
+  if(g12||g4)put('Generator Operator / Power Lead',1,'Generators run with a power lead');
+  if(g12)put('Generator Operator Assistant',1,'Cable runs for the 12KVA generator');
+  const rest=its.filter(o=>!/MotoCrane/i.test(o.n));
+  if(mode==='crew'){
+    const cams=has(/PYXIS|FX6/i),rs=has(/RS4 Pro|RS3 Pro/i);
+    if(cams){if(rs){put('Camera and RS3/4 Ronin Technician',1,'Runs the camera and the RS gimbal');if(cams>1)put('Camera Technician',cams-1,'One per camera')}else put('Camera Technician',cams,cams>1?'One per camera':'Looks after the camera package')}
+    else if(rs)put('Camera and RS3/4 Ronin Technician',1,'Builds and balances the RS gimbal');
+    else if(its.some(o=>o.it.sec==='LENSES'))put('Camera Department Utility',1,'Looks after the lenses');
+    if(!pb&&!vtr&&(cams||has(/Monitor|Transmitter/i)))put('Video Assist Operator (patch only)',1,'Patches the monitors for video village');
+    const big=has(/1200|720|F600Bi/i),bigF=has(/(12x12|20x20) (Butterfly|Tubular Frame)/i);
+    const mid=has(/Nanlite (500|300)|F22C|FL200R|MixPanel/i);
+    const small=its.filter(o=>o.it.sec==='LIGHTING').reduce((a,o)=>a+o.q,0)-big-mid;
+    const st=has(/C-stand|Hi-roller|Wind-up|Combo Stand|8x8 Butterfly|10x10 Butterfly/i);
+    let g=0,why='';
+    if(big||bigF){g=big+bigF>=6?6:big+bigF>=4?5:4;why='Big lighting and grip load (1200-class lights or 12x12/20x20 frames)'}
+    else if(mid>=2||st>=4){g=3;why='Medium lighting and grip kit'}
+    else if(mid||small>=3||st){g=2;why='Small lighting kit and stands'}
+    else if(small){g=1;why='A few small lights'}
+    put('Grip / Lighting Technician',g,why);
+    if(dd)put('Dolly Grip (Utility)',1,'Pushes and lays track for the dolly');
+    if(jib)put('Jib Grip (Utility)',1,'Counterweights and assists the jib');
+    if(rest.length){const n=R.reduce((a,r)=>a+r.q,0)+1;R.unshift(n>=10?{n:'Head Crew (Team of 10+)',q:1,why:'Leads a crew of 10 or more'}:{n:'Head Crew',q:1,why:'Leads the crew and checks the gear out and back'})}
+  }else if(rest.length){
+    const val=rest.reduce((a,o)=>a+((o.it.opts[0]||{}).p||0)*o.q,0),cnt=rest.reduce((a,o)=>a+o.q,0);
+    const two=val>=60000||cnt>=25||outOfTown();
+    put('Caretaker',two?2:1,two?(outOfTown()?'Out of town: two caretakers look after the gear':'Large package: two caretakers look after the gear'):'Releases the gear and looks after it on set');
+  }
+  const ORD=['Head Crew','Camera','Ronin','Video','Grip','Dolly','Jib','Maxi','Car','Generator','Caretaker'];const oi=n=>{const i=ORD.findIndex(k=>n.startsWith(k));return i<0?99:i};
+  return R.filter(r=>ITEMS[r.n]).sort((x,y)=>oi(x.n)-oi(y.n));
+}
+function drawCrew(){
+  CREW=cart.length?computeCrew(CREWMODE||'gear'):[];
+  const box=$('#crewb');box.classList.toggle('hide',!cart.length);
+  for(const r of document.querySelectorAll('input[name=cm]'))r.checked=r.value===CREWMODE;
+  let t=0;
+  $('#crl').innerHTML=CREW.map(c=>{const p=(ITEMS[c.n].opts[0]||{}).p||0;t+=p*c.q;return `<li><div><div class="cn">${esc(c.n)}</div><div class="cp">${p?peso(p)+' per person per day':''}<span class="why">${esc(c.why)}</span></div></div><span class="cq">× ${c.q}</span></li>`}).join('');
+  const moto=cart.some(x=>/MotoCrane/i.test(x.n));
+  $('#crn').textContent=(CREWMODE==='crew'?'Operators, grips and camera crew based on your gear. A crew day is 14 hours.':'Gear only: a caretaker releases the gear and looks after it. Gear that needs an operator always goes out with one.')+(moto?' The MotoCrane package already includes its own crew.':'')+(outOfTown()?' Out of town: add ₱500 per crew member per day. We check crew availability first.':'');
+  return t;
+}
+document.addEventListener('change',e=>{if(e.target.name==='cm'){CREWMODE=e.target.value;store.set('ah_crewmode',CREWMODE);drawCart()}});
 
 /* ---------- data: built-in, then live from the rate sheet ---------- */
 let filterInit=filter;
