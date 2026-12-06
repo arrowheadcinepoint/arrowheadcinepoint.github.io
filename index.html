@@ -140,6 +140,7 @@ dialog{border:0;padding:0;border-radius:12px;background:var(--bg);color:var(--in
 .tot{display:flex;justify-content:space-between;gap:10px;font-weight:700;padding:10px 12px;background:var(--sand);border-radius:6px;font-size:14px}
 .tot>span:first-child{flex:1}.tot>span:last-child{flex:none;white-space:nowrap}.tot small{display:block;font-weight:500;color:var(--mute);font-size:12px;margin-top:2px}
 .sendrow{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.agree{display:flex;gap:8px;align-items:flex-start;margin-top:14px;font-size:13.5px;font-weight:600}.agree input{width:20px;height:20px;flex:none;accent-color:var(--btn);margin-top:1px}.agree.need{color:#c0392b}
 .submitb{display:block;width:100%;margin-top:14px;min-height:52px;font-size:16px}
 .sendopts{margin-top:12px;border:1px solid var(--line);border-radius:10px;padding:14px}.optg .btn.done{background:#1e7e34;border-color:#1e7e34;color:#fff}.optg .btn.fail{border-color:#c0392b;color:#c0392b}.sendst{margin:10px 0 0;font-size:13.5px;font-weight:700;min-height:0}.sendst:empty{display:none}.sendst.ok{color:#1e7e34}.sendst.bad{color:#c0392b}
 .sendopts h4{margin:0 0 10px;font-size:14px;font-weight:800}
@@ -198,9 +199,10 @@ body.compact .t td{padding-top:5px;padding-bottom:5px}body.compact .ab,body.comp
 <input id="f_hp" class="hide" tabindex="-1" autocomplete="off" aria-hidden="true">
 </div>
 <div class="tot"><span>List rate per day<small id="totnote">Your quote is usually lower: package and multi-day discounts are applied.</small></span><span id="ctot">₱0</span></div>
+<label class="agree"><input type="checkbox" id="f_terms"> I have read and agree to the <a href="terms.html" target="_blank">rental terms</a>.</label>
 <button type="button" class="btn submitb" id="submitb">Submit</button>
 <div class="sendopts hide" id="sendopts"><h4>How do you want to send it?</h4>
-<div class="optg"><button class="btn" id="sendm">Send to Arrowhead Messenger page</button><button class="btn ghost" id="sendv">Send on Viber</button><button class="btn ghost" id="sendw">Send on WhatsApp</button><button class="btn ghost" id="copyl">Copy list</button><button class="btn ghost" id="linkl">Copy share link</button></div>
+<div class="optg"><button class="btn" id="sendm">Send to Arrowhead Messenger page</button><button class="btn ghost" id="sendv">Send on Viber</button><button class="btn ghost" id="sendw">Send on WhatsApp</button><button class="btn ghost" id="copyl">Copy list</button><button class="btn ghost" id="linkl">Copy share link</button><button class="btn ghost" id="estb">Download estimate (PDF)</button></div>
 <p class="sendst" id="sendst" role="status" aria-live="polite"></p>
 <p class="lead">Messenger: we open our page with your list already typed in the chat box. Just tap send. If the box is empty, paste it (we copy it for you too). Share link: a short link that opens this same list, handy for sending to your team.</p></div>
 </div></dialog>
@@ -406,10 +408,10 @@ function logReq(via){
   saveHist();if(!REQ)return;const t=listText();let h=0;for(const ch of t)h=(h*31+ch.charCodeAt(0))|0;
   if(store.get('ah_last',0)===h)return;store.set('ah_last',h);
   const {g,cr,ex}=parts();
-  const d={hp:$('#f_hp').value,name:v('#f_name'),tel:v('#f_tel'),email:v('#f_email'),student:v('#f_student'),school:v('#f_school'),prod:v('#f_prod'),code:v('#f_code'),bill:v('#f_bill'),tin:v('#f_tin'),date:v('#f_date'),days:days(),loc:v('#f_loc'),mode:'',addr:'',pay:v('#f_pay'),gear:g.join('\n'),crew:cr.join('\n'),exp:ex.join('\n'),total:$('#ctot').textContent,note:v('#f_note'),via,text:t};
+  const d={hp:$('#f_hp').value,name:v('#f_name'),tel:v('#f_tel'),email:v('#f_email'),student:v('#f_student'),school:v('#f_school'),prod:v('#f_prod'),code:v('#f_code'),bill:v('#f_bill'),tin:v('#f_tin'),date:v('#f_date'),days:days(),loc:v('#f_loc'),mode:'',addr:'',pay:v('#f_pay'),gear:g.join('\n'),crew:cr.join('\n'),exp:ex.join('\n'),total:$('#ctot').textContent,note:v('#f_note'),terms:$('#f_terms').checked,items:cart.map(x=>{const it=ITEMS[x.n],o=it.opts[x.o]||it.opts[0];return {n:x.n+(it.kind==='matrix'?' ('+o.l+')':''),q:x.q,k:it.kind}}),via,text:t};
   try{fetch(REQ,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(d),keepalive:true}).catch(()=>{})}catch(e){}
 }
-function ready(){if(!cart.length){toast('Add some gear first');return false}if(!$('#f_name').value.trim()||!$('#f_tel').value.trim()){toast('Please add your name and contact number');($('#f_name').value.trim()?$('#f_tel'):$('#f_name')).focus();return false}return true}
+function ready(){if(!cart.length){toast('Add some gear first');return false}if(!$('#f_terms').checked){toast('Please agree to the rental terms first');$('.agree').classList.add('need');$('#f_terms').focus();return false}$('.agree').classList.remove('need');if(!$('#f_name').value.trim()||!$('#f_tel').value.trim()){toast('Please add your name and contact number');($('#f_name').value.trim()?$('#f_tel'):$('#f_name')).focus();return false}return true}
 async function copy(t){try{await navigator.clipboard.writeText(t);return true}catch(e){const a=document.createElement('textarea');a.value=t;a.style.position='fixed';a.style.opacity='0';document.body.appendChild(a);a.select();let ok=false;try{ok=document.execCommand('copy')}catch(_){}a.remove();return ok}}
 let tt;function toast(m){const t=$('#toast');const dl=document.querySelector('dialog[open]');(dl||document.body).appendChild(t);t.textContent=m;t.classList.remove('hide');clearTimeout(tt);tt=setTimeout(()=>t.classList.add('hide'),2200)}
 const fields=['f_name','f_tel','f_email','f_student','f_school','f_prod','f_code','f_bill','f_tin','f_date','f_days','f_loc','f_pay','f_note'];
@@ -432,6 +434,20 @@ $('#sendm').addEventListener('click',async e=>{const B=e.currentTarget;if(!ready
 const hc=n=>{let h=5381;for(const ch of n)h=((h<<5)+h+ch.charCodeAt(0))>>>0;return h.toString(36).slice(-5)};
 function shareURL(){const parts=cart.map(x=>hc(x.n)+(x.q>1||x.o?'*'+x.q:'')+(x.o?'-'+x.o:''));const d=days();
   return location.origin+location.pathname+'#l='+parts.join('.')+(d>1?'~'+d:'')}
+function estimate(){const w=window.open('','_blank');if(!w)return toast('Allow pop-ups to download the estimate');
+  const d=days(),stu=$('#f_student').checked;let rows='',eq=0,cr=0,ex=0;
+  for(const x of cart){const it=ITEMS[x.n];if(!it)continue;const o=it.opts[x.o]||it.opts[0];const nm=x.n+(it.kind==='matrix'?' ('+o.l+')':'');const line=o.p*x.q;
+    if(it.kind==='crew')cr+=line;else if(it.kind==='exp')ex+=line;else eq+=line;
+    rows+=`<tr><td>${esc(nm)}</td><td class=n>${x.q}</td><td class=n>${o.p?peso(o.p):'On request'}</td><td class=n>${o.p?peso(line):''}</td></tr>`}
+  const eqd=stu?eq/2:eq;const day=eqd+cr;
+  w.document.write(`<!doctype html><html><head><meta charset=utf-8><title>Arrowhead estimate</title><style>body{font-family:Arial,sans-serif;color:#111;max-width:760px;margin:30px auto;padding:0 20px;font-size:13px}h1{font-size:20px;margin:0}table{width:100%;border-collapse:collapse;margin:14px 0}td,th{border-bottom:1px solid #ddd;padding:6px 4px;text-align:left}.n{text-align:right;white-space:nowrap}.tot td{font-weight:700;border:0}.mute{color:#666}@media print{button{display:none}}</style></head><body>
+  <h1>Arrowhead Cinepoint Audio Visual Rental</h1><p class=mute>List rate estimate · ${new Date().toLocaleDateString('en-PH',{year:'numeric',month:'long',day:'numeric'})} · arrowheadcinepoint.com</p>
+  <p>${[esc(v('#f_prod')),v('#f_date')?'Shoot: '+esc(v('#f_date')):'',d+' shoot day'+(d>1?'s':'')].filter(Boolean).join(' · ')}${v('#f_name')?'<br>Prepared for '+esc(v('#f_name')):''}</p>
+  <table><tr><th>Item</th><th class=n>Qty</th><th class=n>Rate</th><th class=n>Per day</th></tr>${rows}</table>
+  <table><tr class=tot><td>Equipment per day${stu?' (student 50% off)':''}</td><td class=n>${peso(eqd)}</td></tr><tr class=tot><td>Crew per day</td><td class=n>${peso(cr)}</td></tr>${ex?`<tr class=tot><td>Expendables (billed as used)</td><td class=n>${peso(ex)}</td></tr>`:''}<tr class=tot><td>List rate per day</td><td class=n>${peso(day)}</td></tr></table>
+  <p class=mute>This is a list-rate estimate for budgeting, not a quote. Your actual quote is usually lower: package and multi-day discounts are applied. Rates are in Philippine Peso, per 14-hour shoot day. Subject to availability and our rental terms.</p>
+  <button onclick="print()">Save as PDF / Print</button><script>setTimeout(()=>print(),400)<\/script></body></html>`);w.document.close()}
+$('#estb').addEventListener('click',()=>{if(!cart.length)return toast('Add some gear first');estimate()});
 $('#submitb').addEventListener('click',()=>{if(!ready())return;const o=$('#sendopts');o.classList.remove('hide');o.scrollIntoView({behavior:'smooth',block:'nearest'})});
 if($('#linkl'))$('#linkl').addEventListener('click',async e=>{const b=e.currentTarget;if(!cart.length)return toast('Add some gear first');const u=shareURL();if(navigator.share&&/Mobi/i.test(navigator.userAgent)){try{await navigator.share({title:'Arrowhead gear list',url:u});return}catch(e){}}{const ok=await copy(u);flash(b,ok,ok?'Share link copied':'Could not copy the link')}});
 function loadShared(){const s2=location.hash.match(/^#l=([\w.*~-]+)/);
@@ -487,7 +503,8 @@ function splitLines(txt){
   const out=[];
   for(let l of txt.split(/\n|;|\u2022|\t/)){l=l.trim();if(!l)continue;let d=0,cur='';
     for(const ch of l){if(ch==='('||ch==='[')d++;if(ch===')'||ch===']')d=Math.max(0,d-1);if(ch===','&&!d){out.push(cur);cur=''}else cur+=ch}out.push(cur)}
-  return out.map(l=>l.trim().replace(/^[-*\u2013\u2014]+\s*/,'').replace(/^\d{1,2}[.)]\s+/,'').trim()).filter(l=>l&&!/^(gear|crew|camera|cameras|lighting|grip|lights|lens(es)?|sound|expendables|notes?|gear list)\s*:?\s*$/i.test(l))}
+  return out.map(l=>l.trim().replace(/^[-*\u2013\u2014]+\s*/,'').replace(/^\d{1,2}[.)]\s+/,'').trim()).filter(l=>l&&!/^(gear|crew|camera|cameras|lighting|grip|lights|lens(es)?|sound|expendables|notes?|gear list)\s*:?\s*$/i.test(l)&&!isHead(l))}
+const isHead=l=>/:\s*$/.test(l)||(l===l.toUpperCase()&&!/\d/.test(l)&&l.length<=32&&/CAMERA|LENS|POWER|VIDEO|LIGHT|GRIP|STAND|UTILIT|CONSUMABLE|SOUND|AUDIO|CREW|EXPENDABLE|SUPPORT|ACCESSOR|MISC|VILLAGE|CONTROL|SHAPING|FILTER|GIMBAL|MONITOR|OTHERS?/.test(l));
 function qtyOf(l){let m;
   if(m=l.match(/^\s*(\d{1,2})\s*(x|pcs?|units?|×)\s*/i))return [+m[1],l.slice(m[0].length)];
   if(m=l.match(/(^|[\s,(-])(x|×)\s*(\d{1,2})\s*\)?\s*$/i))return [+m[3],l.slice(0,m.index)];
