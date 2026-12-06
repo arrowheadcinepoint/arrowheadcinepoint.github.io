@@ -253,7 +253,7 @@ const ITEMS={};
 function render(m){
   $('#ghead').textContent=m.ghead.charAt(0)+m.ghead.slice(1).toLowerCase();
   $('#guide').innerHTML=m.guide.map(g=>{
-    if(/Messenger/.test(g))return `<li><b>Questions or need a custom package?</b> <a href="${esc(C.messenger)}">Message us on Messenger</a> and we will put it together for you.</li>`;
+    if(/^Questions/.test(g))return `<li><b>Questions or need a custom package?</b> <a href="${esc(C.messenger)}">Message us on Messenger</a> and we will put it together for you.</li>`;
     const j=g.indexOf(':');return '<li>'+(j>0&&j<30?`<b>${esc(g.slice(0,j))}:</b>${esc(g.slice(j+1))}`:esc(g))+'</li>'}).join('');
   for(const k in ITEMS)delete ITEMS[k];
   const out=[];
