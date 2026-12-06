@@ -202,7 +202,7 @@ body.compact .t td{padding-top:5px;padding-bottom:5px}body.compact .ab,body.comp
 <div class="sendopts hide" id="sendopts"><h4>How do you want to send it?</h4>
 <div class="optg"><button class="btn" id="sendm">Send to Arrowhead Messenger page</button><button class="btn ghost" id="sendv">Send on Viber</button><button class="btn ghost" id="sendw">Send on WhatsApp</button><button class="btn ghost" id="copyl">Copy list</button><button class="btn ghost" id="linkl">Copy share link</button></div>
 <p class="sendst" id="sendst" role="status" aria-live="polite"></p>
-<p class="lead">Messenger: we copy your list and open our page, then paste it into the chat and send. Share link: a short link that opens this same list, handy for sending to your team.</p></div>
+<p class="lead">Messenger: we open our page with your list already typed in the chat box. Just tap send. If the box is empty, paste it (we copy it for you too). Share link: a short link that opens this same list, handy for sending to your team.</p></div>
 </div></dialog>
 <dialog id="paste" aria-label="Paste a gear list"><button class="x" data-close aria-label="Close">×</button><div class="cb">
 <h3>Paste a gear list</h3><p class="lead">Paste it the way you wrote it, one item per line or separated by commas. Quantities like "2x", "x2" or "(2)" are picked up.</p>
@@ -424,7 +424,11 @@ $('#cl').addEventListener('change',e=>{const i=e.target.dataset.o;if(i!=null){ca
 function flash(b,ok,msg){const t=b.dataset.t||(b.dataset.t=b.textContent);b.textContent=(ok?'✓ ':'')+msg;b.classList.toggle('done',ok);b.classList.toggle('fail',!ok);setStatus(ok,msg);clearTimeout(b._t);b._t=setTimeout(()=>{b.textContent=t;b.classList.remove('done','fail')},2600)}
 function setStatus(ok,msg){const e=$('#sendst');e.textContent=(ok?'✓ ':'')+msg;e.className='sendst '+(ok?'ok':'bad')}
 $('#copyl').addEventListener('click',async e=>{const B=e.currentTarget;if(!ready())return;logReq('Copy list');const ok=await copy(listText());flash(B,ok,ok?'List copied':'Could not copy')});
-$('#sendm').addEventListener('click',async e=>{const B=e.currentTarget;if(!ready())return;logReq('Messenger');const ok=await copy(listText());flash(B,true,ok?'List copied. Opening Messenger, paste it in the chat':'Opening Messenger');setTimeout(()=>{location.href=C.messenger},1500)});
+function msgURL(){const base=C.messenger+(C.messenger.includes('?')?'&':'?')+'text=';let t=listText();
+  if((base+encodeURIComponent(t)).length>2000){const {g,cr,ex}=parts();t=['Hi Arrowhead! Quote request from '+v('#f_name')+' ('+v('#f_tel')+')'+(v('#f_date')?', '+v('#f_date'):'')+', '+days()+' day(s).',...g,...cr,...ex].join('\n');
+    while((base+encodeURIComponent(t)).length>2000)t=t.slice(0,t.lastIndexOf('\n'));t+='\n(Full list copied, please paste below)'}
+  return base+encodeURIComponent(t)}
+$('#sendm').addEventListener('click',async e=>{const B=e.currentTarget;if(!ready())return;logReq('Messenger');const ok=await copy(listText());flash(B,true,'Opening Messenger with your list. Just tap send');setTimeout(()=>{location.href=msgURL()},1200)});
 const hc=n=>{let h=5381;for(const ch of n)h=((h<<5)+h+ch.charCodeAt(0))>>>0;return h.toString(36).slice(-5)};
 function shareURL(){const parts=cart.map(x=>hc(x.n)+(x.q>1||x.o?'*'+x.q:'')+(x.o?'-'+x.o:''));const d=days();
   return location.origin+location.pathname+'#l='+parts.join('.')+(d>1?'~'+d:'')}
