@@ -140,6 +140,10 @@ dialog{border:0;padding:0;border-radius:12px;background:var(--bg);color:var(--in
 .tot{display:flex;justify-content:space-between;gap:10px;font-weight:700;padding:10px 12px;background:var(--sand);border-radius:6px;font-size:14px}
 .tot>span:first-child{flex:1}.tot>span:last-child{flex:none;white-space:nowrap}.tot small{display:block;font-weight:500;color:var(--mute);font-size:12px;margin-top:2px}
 .sendrow{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.submitb{display:block;width:100%;margin-top:14px;min-height:52px;font-size:16px}
+.sendopts{margin-top:12px;border:1px solid var(--line);border-radius:10px;padding:14px}.sendopts h4{margin:0 0 10px;font-size:14px;font-weight:800}
+.optg{display:grid;grid-template-columns:1fr 1fr;gap:8px}.optg .btn{width:100%;justify-content:center;text-align:center}.optg #sendm{grid-column:1/-1}.sendopts .lead{margin:10px 0 0!important;font-size:12.5px}
+@media(max-width:420px){.optg{grid-template-columns:1fr}}
 #toast{position:fixed;left:50%;bottom:88px;transform:translateX(-50%);background:var(--btn);color:var(--btnink);padding:10px 16px;border-radius:8px;font-size:14px;font-weight:600;z-index:40;box-shadow:0 8px 24px rgba(0,0,0,.25)}
 .fm h4{margin:10px 0 -2px;font-size:13px;font-weight:800;color:var(--ink)}.fm .chk{display:flex;align-items:center;gap:8px;font-weight:600;color:var(--ink);font-size:13.5px}.fm .chk input{width:20px;height:20px;accent-color:var(--btn)}
 .sug{border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin:0 0 14px}.sug h4{margin:0 0 6px;font-size:13px;font-weight:800}.sug .sr{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:5px 0;font-size:13.5px}.sug .sr span small{display:block;color:var(--mute);font-size:12px}
@@ -193,8 +197,10 @@ body.compact .t td{padding-top:5px;padding-bottom:5px}body.compact .ab,body.comp
 <input id="f_hp" class="hide" tabindex="-1" autocomplete="off" aria-hidden="true">
 </div>
 <div class="tot"><span>List rate per day<small id="totnote">Your quote is usually lower: package and multi-day discounts are applied.</small></span><span id="ctot">₱0</span></div>
-<div class="sendrow"><button class="btn" id="sendm">Send to Messenger page</button><button class="btn ghost" id="sendv">Send on Viber</button><button class="btn ghost" id="sendw">Send on WhatsApp</button><button class="btn ghost" id="copyl">Copy list</button></div>
-<p class="lead" style="margin-top:10px">We copy your list. On our Messenger page, paste it into the chat and send.</p>
+<button type="button" class="btn submitb" id="submitb">Submit</button>
+<div class="sendopts hide" id="sendopts"><h4>How do you want to send it?</h4>
+<div class="optg"><button class="btn" id="sendm">Send to Arrowhead Messenger page</button><button class="btn ghost" id="sendv">Send on Viber</button><button class="btn ghost" id="sendw">Send on WhatsApp</button><button class="btn ghost" id="copyl">Copy list</button><button class="btn ghost" id="linkl">Copy share link</button></div>
+<p class="lead">Messenger: we copy your list and open our page, then paste it into the chat and send. Share link: a short link that opens this same list, handy for sending to your team.</p></div>
 </div></dialog>
 <dialog id="paste" aria-label="Paste a gear list"><button class="x" data-close aria-label="Close">×</button><div class="cb">
 <h3>Paste a gear list</h3><p class="lead">Paste it the way you wrote it, one item per line or separated by commas. Quantities like "2x", "x2" or "(2)" are picked up.</p>
@@ -415,11 +421,17 @@ $('#cl').addEventListener('click',e=>{const t=e.target;let i;
 $('#cl').addEventListener('change',e=>{const i=e.target.dataset.o;if(i!=null){cart[i].o=+e.target.value;save();drawCart()}});
 $('#copyl').addEventListener('click',async()=>{if(!ready())return;logReq('Copy list');toast(await copy(listText())?'List copied':'Could not copy, please select and copy')});
 $('#sendm').addEventListener('click',async()=>{if(!ready())return;logReq('Messenger');await copy(listText());toast('List copied. Paste it in the chat');setTimeout(()=>{location.href=C.messenger},700)});
-function shareURL(){const keep=['f_prod','f_code','f_date','f_days','f_loc','f_note'];const f={};for(const k of keep){const e=document.getElementById(k);if(e.value)f[k]=e.value}
-  const j=JSON.stringify({c:cart.map(x=>[x.n,x.o,x.q]),f});const b=btoa(unescape(encodeURIComponent(j))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
-  return location.origin+location.pathname+'#list='+b}
+const hc=n=>{let h=5381;for(const ch of n)h=((h<<5)+h+ch.charCodeAt(0))>>>0;return h.toString(36).slice(-5)};
+function shareURL(){const parts=cart.map(x=>hc(x.n)+(x.q>1||x.o?'*'+x.q:'')+(x.o?'-'+x.o:''));const d=days();
+  return location.origin+location.pathname+'#l='+parts.join('.')+(d>1?'~'+d:'')}
+$('#submitb').addEventListener('click',()=>{if(!ready())return;const o=$('#sendopts');o.classList.remove('hide');o.scrollIntoView({behavior:'smooth',block:'nearest'})});
 if($('#linkl'))$('#linkl').addEventListener('click',async()=>{if(!cart.length)return toast('Add some gear first');const u=shareURL();if(navigator.share&&/Mobi/i.test(navigator.userAgent)){try{await navigator.share({title:'Arrowhead gear list',url:u});return}catch(e){}}toast(await copy(u)?'Share link copied':'Could not copy the link')});
-function loadShared(){const m=location.hash.match(/^#list=([\w-]+)/);if(!m)return;
+function loadShared(){const s2=location.hash.match(/^#l=([\w.*~-]+)/);
+  if(s2){const map={};for(const n in ITEMS)map[hc(n)]=n;const [lst,d]=s2[1].split('~');
+    cart=lst.split('.').map(t=>{const m=t.match(/^(\w+)(?:\*(\d+))?(?:-(\d+))?$/);return m&&map[m[1]]?{n:map[m[1]],q:Math.max(1,+m[2]||1),o:+m[3]||0}:null}).filter(Boolean);
+    if(d){$('#f_days').value=d;form.f_days=d;store.set('ah_form',form)}
+    save();history.replaceState(null,'',location.pathname);drawCart();openDlg($('#cart'));toast('Shared list loaded. Add your details, then submit');return}
+  const m=location.hash.match(/^#list=([\w-]+)/);if(!m)return;
   try{const j=JSON.parse(decodeURIComponent(escape(atob(m[1].replace(/-/g,'+').replace(/_/g,'/')))));
     cart=(j.c||[]).filter(x=>ITEMS[x[0]]).map(x=>({n:x[0],o:+x[1]||0,q:Math.max(1,+x[2]||1)}));
     for(const [k,val] of Object.entries(j.f||{})){const e=document.getElementById(k);if(e&&fields.includes(k)){e.value=val;form[k]=val}}
