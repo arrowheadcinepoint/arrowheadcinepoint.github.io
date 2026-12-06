@@ -471,7 +471,7 @@ function splitLines(txt){
   return out.map(l=>l.trim().replace(/^[-*\u2013\u2014]+\s*/,'').replace(/^\d{1,2}[.)]\s+/,'').trim()).filter(l=>l&&!/^(gear|crew|camera|cameras|lighting|grip|lights|lens(es)?|sound|expendables|notes?|gear list)\s*:?\s*$/i.test(l))}
 function qtyOf(l){let m;
   if(m=l.match(/^\s*(\d{1,2})\s*(x|pcs?|units?|×)\s*/i))return [+m[1],l.slice(m[0].length)];
-  if(m=l.match(/\s*(x|×)\s*(\d{1,2})\s*$/i))return [+m[2],l.slice(0,m.index)];
+  if(m=l.match(/(^|[\s,(-])(x|×)\s*(\d{1,2})\s*\)?\s*$/i))return [+m[3],l.slice(0,m.index)];
   if(m=l.match(/\s*\(\s*(\d{1,2})\s*(pcs?|x)?\s*\)\s*$/i))return [+m[1],l.slice(0,m.index)];
   if(m=l.match(/^\s*(\d)\s+(?=[a-z])/i))return [+m[1],l.slice(m[0].length)];
   return [1,l]}
