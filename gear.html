@@ -668,7 +668,7 @@ function computeCrew(mode){
     const two=val>=60000||cnt>=25||outOfTown();
     put('Caretaker',two?2:1,two?(outOfTown()?'Out of town: two caretakers look after the gear':'Large package: two caretakers look after the gear'):'Releases the gear and looks after it on set');
   }
-  const ORD=['Head Crew','Camera','Ronin','Video','Grip','Dolly','Jib','Maxi','Car','Generator','Caretaker'];const oi=n=>{const i=ORD.findIndex(k=>n.startsWith(k));return i<0?99:i};
+  const ORD=['Head Crew','Camera','Ronin','Video','Grip','Dolly','Jib','Maxi','Car R','Generator','Caretaker'];const oi=n=>{const i=ORD.findIndex(k=>n.startsWith(k));return i<0?99:i};
   return R.filter(r=>ITEMS[r.n]).sort((x,y)=>oi(x.n)-oi(y.n));
 }
 function drawCrew(){
