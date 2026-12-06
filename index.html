@@ -141,7 +141,8 @@ dialog{border:0;padding:0;border-radius:12px;background:var(--bg);color:var(--in
 .tot>span:first-child{flex:1}.tot>span:last-child{flex:none;white-space:nowrap}.tot small{display:block;font-weight:500;color:var(--mute);font-size:12px;margin-top:2px}
 .sendrow{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
 .submitb{display:block;width:100%;margin-top:14px;min-height:52px;font-size:16px}
-.sendopts{margin-top:12px;border:1px solid var(--line);border-radius:10px;padding:14px}.sendopts h4{margin:0 0 10px;font-size:14px;font-weight:800}
+.sendopts{margin-top:12px;border:1px solid var(--line);border-radius:10px;padding:14px}.optg .btn.done{background:#1e7e34;border-color:#1e7e34;color:#fff}.optg .btn.fail{border-color:#c0392b;color:#c0392b}.sendst{margin:10px 0 0;font-size:13.5px;font-weight:700;min-height:0}.sendst:empty{display:none}.sendst.ok{color:#1e7e34}.sendst.bad{color:#c0392b}
+.sendopts h4{margin:0 0 10px;font-size:14px;font-weight:800}
 .optg{display:grid;grid-template-columns:1fr 1fr;gap:8px}.optg .btn{width:100%;justify-content:center;text-align:center}.optg #sendm{grid-column:1/-1}.sendopts .lead{margin:10px 0 0!important;font-size:12.5px}
 @media(max-width:420px){.optg{grid-template-columns:1fr}}
 #toast{position:fixed;left:50%;bottom:88px;transform:translateX(-50%);background:var(--btn);color:var(--btnink);padding:10px 16px;border-radius:8px;font-size:14px;font-weight:600;z-index:40;box-shadow:0 8px 24px rgba(0,0,0,.25)}
@@ -200,6 +201,7 @@ body.compact .t td{padding-top:5px;padding-bottom:5px}body.compact .ab,body.comp
 <button type="button" class="btn submitb" id="submitb">Submit</button>
 <div class="sendopts hide" id="sendopts"><h4>How do you want to send it?</h4>
 <div class="optg"><button class="btn" id="sendm">Send to Arrowhead Messenger page</button><button class="btn ghost" id="sendv">Send on Viber</button><button class="btn ghost" id="sendw">Send on WhatsApp</button><button class="btn ghost" id="copyl">Copy list</button><button class="btn ghost" id="linkl">Copy share link</button></div>
+<p class="sendst" id="sendst" role="status" aria-live="polite"></p>
 <p class="lead">Messenger: we copy your list and open our page, then paste it into the chat and send. Share link: a short link that opens this same list, handy for sending to your team.</p></div>
 </div></dialog>
 <dialog id="paste" aria-label="Paste a gear list"><button class="x" data-close aria-label="Close">×</button><div class="cb">
@@ -409,7 +411,7 @@ function logReq(via){
 }
 function ready(){if(!cart.length){toast('Add some gear first');return false}if(!$('#f_name').value.trim()||!$('#f_tel').value.trim()){toast('Please add your name and contact number');($('#f_name').value.trim()?$('#f_tel'):$('#f_name')).focus();return false}return true}
 async function copy(t){try{await navigator.clipboard.writeText(t);return true}catch(e){const a=document.createElement('textarea');a.value=t;a.style.position='fixed';a.style.opacity='0';document.body.appendChild(a);a.select();let ok=false;try{ok=document.execCommand('copy')}catch(_){}a.remove();return ok}}
-let tt;function toast(m){const t=$('#toast');t.textContent=m;t.classList.remove('hide');clearTimeout(tt);tt=setTimeout(()=>t.classList.add('hide'),2200)}
+let tt;function toast(m){const t=$('#toast');const dl=document.querySelector('dialog[open]');(dl||document.body).appendChild(t);t.textContent=m;t.classList.remove('hide');clearTimeout(tt);tt=setTimeout(()=>t.classList.add('hide'),2200)}
 const fields=['f_name','f_tel','f_email','f_student','f_school','f_prod','f_code','f_bill','f_tin','f_date','f_days','f_loc','f_pay','f_note'];
 function toggles(){$('#w_school').classList.toggle('hide',!$('#f_student').checked)}
 for(const f of fields){const el=document.getElementById(f);const ck=el.type==='checkbox';if(form[f]!=null){if(ck)el.checked=!!form[f];else el.value=form[f]}el.addEventListener((el.tagName==='SELECT'||ck)?'change':'input',()=>{form[f]=ck?el.checked:el.value;store.set('ah_form',form);toggles();if(f==='f_days'||f==='f_student')drawCart()})}
@@ -419,13 +421,15 @@ $('#fab').addEventListener('click',()=>{drawCart();openDlg($('#cart'))});
 $('#cl').addEventListener('click',e=>{const t=e.target;let i;
   if((i=t.dataset.u)!=null){const it=ITEMS[cart[i].n];if(it.max&&cart[i].q>=it.max)return toast(`We have ${it.max} of these`);cart[i].q++}else if((i=t.dataset.d)!=null){cart[i].q--;if(cart[i].q<1)cart.splice(i,1)}else if((i=t.dataset.r)!=null)cart.splice(i,1);else return;save();drawCart()});
 $('#cl').addEventListener('change',e=>{const i=e.target.dataset.o;if(i!=null){cart[i].o=+e.target.value;save();drawCart()}});
-$('#copyl').addEventListener('click',async()=>{if(!ready())return;logReq('Copy list');toast(await copy(listText())?'List copied':'Could not copy, please select and copy')});
-$('#sendm').addEventListener('click',async()=>{if(!ready())return;logReq('Messenger');await copy(listText());toast('List copied. Paste it in the chat');setTimeout(()=>{location.href=C.messenger},700)});
+function flash(b,ok,msg){const t=b.dataset.t||(b.dataset.t=b.textContent);b.textContent=(ok?'✓ ':'')+msg;b.classList.toggle('done',ok);b.classList.toggle('fail',!ok);setStatus(ok,msg);clearTimeout(b._t);b._t=setTimeout(()=>{b.textContent=t;b.classList.remove('done','fail')},2600)}
+function setStatus(ok,msg){const e=$('#sendst');e.textContent=(ok?'✓ ':'')+msg;e.className='sendst '+(ok?'ok':'bad')}
+$('#copyl').addEventListener('click',async e=>{const B=e.currentTarget;if(!ready())return;logReq('Copy list');const ok=await copy(listText());flash(B,ok,ok?'List copied':'Could not copy')});
+$('#sendm').addEventListener('click',async e=>{const B=e.currentTarget;if(!ready())return;logReq('Messenger');const ok=await copy(listText());flash(B,true,ok?'List copied. Opening Messenger, paste it in the chat':'Opening Messenger');setTimeout(()=>{location.href=C.messenger},1500)});
 const hc=n=>{let h=5381;for(const ch of n)h=((h<<5)+h+ch.charCodeAt(0))>>>0;return h.toString(36).slice(-5)};
 function shareURL(){const parts=cart.map(x=>hc(x.n)+(x.q>1||x.o?'*'+x.q:'')+(x.o?'-'+x.o:''));const d=days();
   return location.origin+location.pathname+'#l='+parts.join('.')+(d>1?'~'+d:'')}
 $('#submitb').addEventListener('click',()=>{if(!ready())return;const o=$('#sendopts');o.classList.remove('hide');o.scrollIntoView({behavior:'smooth',block:'nearest'})});
-if($('#linkl'))$('#linkl').addEventListener('click',async()=>{if(!cart.length)return toast('Add some gear first');const u=shareURL();if(navigator.share&&/Mobi/i.test(navigator.userAgent)){try{await navigator.share({title:'Arrowhead gear list',url:u});return}catch(e){}}toast(await copy(u)?'Share link copied':'Could not copy the link')});
+if($('#linkl'))$('#linkl').addEventListener('click',async e=>{const b=e.currentTarget;if(!cart.length)return toast('Add some gear first');const u=shareURL();if(navigator.share&&/Mobi/i.test(navigator.userAgent)){try{await navigator.share({title:'Arrowhead gear list',url:u});return}catch(e){}}{const ok=await copy(u);flash(b,ok,ok?'Share link copied':'Could not copy the link')}});
 function loadShared(){const s2=location.hash.match(/^#l=([\w.*~-]+)/);
   if(s2){const map={};for(const n in ITEMS)map[hc(n)]=n;const [lst,d]=s2[1].split('~');
     cart=lst.split('.').map(t=>{const m=t.match(/^(\w+)(?:\*(\d+))?(?:-(\d+))?$/);return m&&map[m[1]]?{n:map[m[1]],q:Math.max(1,+m[2]||1),o:+m[3]||0}:null}).filter(Boolean);
@@ -436,7 +440,7 @@ function loadShared(){const s2=location.hash.match(/^#l=([\w.*~-]+)/);
     cart=(j.c||[]).filter(x=>ITEMS[x[0]]).map(x=>({n:x[0],o:+x[1]||0,q:Math.max(1,+x[2]||1)}));
     for(const [k,val] of Object.entries(j.f||{})){const e=document.getElementById(k);if(e&&fields.includes(k)){e.value=val;form[k]=val}}
     store.set('ah_form',form);save();toggles();history.replaceState(null,'',location.pathname);drawCart();openDlg($('#cart'));toast('Shared list loaded. Add your name and contact, then send')}catch(e){}}
-for(const [id,u] of [['sendv',t=>'viber://forward?text='+encodeURIComponent(t)],['sendw',t=>'https://wa.me/'+C.whatsapp+'?text='+encodeURIComponent(t)]]){const b=document.getElementById(id);if(b)b.addEventListener('click',()=>{if(!ready())return;logReq(id==='sendv'?'Viber':'WhatsApp');setTimeout(()=>{location.href=u(listText())},150)})}
+for(const [id,u] of [['sendv',t=>'viber://forward?text='+encodeURIComponent(t)],['sendw',t=>'https://wa.me/'+C.whatsapp+'?text='+encodeURIComponent(t)]]){const b=document.getElementById(id);if(b)b.addEventListener('click',()=>{if(!ready())return;logReq(id==='sendv'?'Viber':'WhatsApp');flash(b,true,'Opening '+(id==='sendv'?'Viber':'WhatsApp')+' with your list');setTimeout(()=>{location.href=u(listText())},900)})}
 
 /* ---------- photo dialog ---------- */
 const pd=$('#pd');let pdk='';
