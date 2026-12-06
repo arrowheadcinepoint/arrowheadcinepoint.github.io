@@ -1,0 +1,787 @@
+import json, base64, io, os
+from datetime import datetime
+from zoneinfo import ZoneInfo
+from PIL import Image
+
+D = os.environ.get('AH_DIR') or (os.path.dirname(os.path.abspath(__file__)) + '/')
+SITE = 'https://arrowheadcinepoint.com/'
+FEED_ID = '1HCFDMZSZoKRnO9D4_hnoIUbN78VPEn457L9GnopXOQg'
+CONTACT = {
+    'messenger': 'https://m.me/61586393670468',
+    'facebook': 'https://www.facebook.com/profile.php?id=61586393670468',
+    'viber': '639166876334',
+    'whatsapp': '639166876334',
+    'phone': '',
+    'requests': 'https://script.google.com/macros/s/AKfycbz02CF4mzaCjq5YYafnh1pD4M2FlVCrjYaDhUkFrH9SFzNSe1pbkg4mlrlos_muUebJjg/exec',   # Apps Script web app URL for the Requests sheet
+}
+
+def sized(u, w):
+    if u.startswith('photos/'): return u + '?v=6'
+    if 'cdn.shopify.com' in u or '/cdn/shop/' in u: return u + '?width=' + str(w)
+    if 'scene7.com' in u: return u + '?wid=' + str(w)
+    return u
+
+PH = {k: {'t': sized(v['img'], 240), 'f': sized(v['img'], 1000)}
+      for k, v in json.load(open(D + 'photos.json')).items() if v.get('img')}
+ROWS = json.load(open(D + 'feed.json'))
+_n = datetime.now(ZoneInfo('Asia/Manila'))
+UPDATED = f'{_n.day} {_n:%B %Y}'
+
+im = Image.open(D + 'logo.png'); im.thumbnail((180, 180))
+buf = io.BytesIO(); im.save(buf, 'PNG', optimize=True)
+LOGO = 'data:image/png;base64,' + base64.b64encode(buf.getvalue()).decode()
+
+HEAD = '''<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>%%TITLE%%</title>
+<meta name="description" content="%%DESC%%">
+<link rel="canonical" href="%%CANON%%">
+<meta property="og:type" content="website"><meta property="og:url" content="%%CANON%%">
+<meta property="og:title" content="%%TITLE%%">
+<meta property="og:description" content="%%DESC%%">
+<meta property="og:image" content="%%SITE%%og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="%%SITE%%og.png">
+<link rel="icon" type="image/png" href="favicon.png"><link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#1f1f1f">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#141414);--ink:light-dark(#1f1f1f,#eeeeee);--mute:light-dark(#6b6b6b,#a3a3a3);--line:light-dark(#e6e6e6,#2c2c2c);--sand:light-dark(#f4f1ea,#1d1b18);--pkg:light-dark(#fbf7ef,#1f1c17);--head:light-dark(#efefef,#222);--plate:#1f1f1f;--btn:light-dark(#1f1f1f,#eeeeee);--btnink:light-dark(#fff,#141414)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Montserrat,"Helvetica Neue",Arial,sans-serif;overflow-x:clip}
+.wrap{max-width:1120px;margin:0 auto;padding:0 max(4vw,14px)}
+html{scroll-padding-top:130px;scroll-behavior:smooth}
+a{color:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+.plate{background:var(--plate);color:#fff}
+.hd{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;column-gap:clamp(16px,3vw,32px);padding-block:clamp(24px,4vw,40px)}
+.plate img{width:clamp(56px,9vw,96px);height:auto}
+.plate h1{margin:0;font-size:clamp(22px,4vw,40px);line-height:1.1;font-weight:800;letter-spacing:-.01em;text-wrap:balance}
+.plate p{margin:6px 0 0;color:#cfcfcf;font-size:14px}
+.links{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.links a{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:8px 14px;border-radius:99px;font-weight:700;font-size:13.5px;text-decoration:none;border:1px solid #555;color:#fff}
+.links a.pri{background:#fff;color:#1f1f1f;border-color:#fff}
+.links a:hover{border-color:#fff}@media(max-width:600px){.hd{align-items:start}.plate img{width:44px;margin-top:4px}.links{gap:6px}.links a{min-height:36px;padding:6px 12px;font-size:12.5px}}.links a:focus-visible{outline:2px solid #fff;outline-offset:2px}
+footer{margin:44px 0 0;padding:22px 0 110px;border-top:1px solid var(--line);color:var(--mute);font-size:13px}
+.topnav{background:#141414;color:#fff;border-bottom:1px solid #2a2a2a}
+.topnav .wrap{display:flex;align-items:center;gap:10px 18px;min-height:58px;padding-block:8px}
+.topnav .logo{display:flex;align-items:center;gap:10px;color:#fff;text-decoration:none;font-weight:800;font-size:14.5px;white-space:nowrap;margin-right:auto}.topnav .logo img{width:30px;height:auto}
+.topnav nav{display:flex;align-items:center;gap:4px;overflow-x:auto;scrollbar-width:none}.topnav nav::-webkit-scrollbar{display:none}
+.topnav nav a{flex:none;color:#d8d8d8;text-decoration:none;font-weight:600;font-size:13.5px;padding:8px 12px;border-radius:99px;white-space:nowrap}
+.topnav nav a:hover{color:#fff;background:#262626}.topnav nav a[aria-current=page]{color:#fff;background:#2e2e2e}
+.topnav a.msg{flex:none;background:#fff;color:#141414;text-decoration:none;font-weight:700;font-size:13.5px;padding:8px 14px;border-radius:99px;white-space:nowrap}
+@media(max-width:640px){.topnav .wrap{flex-wrap:wrap;gap:6px;padding-block:10px}.topnav .logo{font-size:13.5px}.topnav nav{width:100%;margin:0 calc(-1*max(4vw,14px));padding:0 max(4vw,14px)}.topnav nav a{font-size:13px;padding:7px 11px}}
+.topnav .sm{display:none}@media(max-width:640px){.topnav .sm{display:inline}.topnav .lg{display:none}.topnav nav{gap:2px}.topnav nav a{padding:7px 9px;font-size:12.5px}.topnav nav{order:3}.topnav a.msg{font-size:12.5px;padding:7px 12px}}
+.plate .hd>img{display:none}.plate .hd{grid-template-columns:minmax(0,1fr)}
+
+/* ---------- motion ---------- */
+@media (prefers-reduced-motion:no-preference){
+@view-transition{navigation:auto}
+.topnav{view-transition-name:topnav}
+.topnav nav a[aria-current=page]{view-transition-name:navpill}
+::view-transition-old(root){animation:vtOut .14s ease-in both}
+::view-transition-new(root){animation:vtIn .22s ease-out both}
+::view-transition-group(navpill){animation-duration:.28s;animation-timing-function:cubic-bezier(.2,.8,.2,1)}
+@keyframes vtOut{to{opacity:0}}
+@keyframes vtIn{from{opacity:0;transform:translateY(8px)}}
+html{scroll-behavior:smooth}
+dialog[open]{animation:dlgIn .22s cubic-bezier(.2,.8,.2,1)}
+dialog[open]::backdrop{animation:bdIn .22s ease-out}
+dialog.closing{animation:dlgOut .16s ease-in forwards}
+dialog.closing::backdrop{animation:bdOut .16s ease-in forwards}
+@keyframes dlgIn{from{opacity:0;transform:translateY(10px) scale(.97)}}
+@keyframes dlgOut{to{opacity:0;transform:translateY(8px) scale(.98)}}
+@keyframes bdIn{from{opacity:0}}@keyframes bdOut{to{opacity:0}}
+@media(max-width:640px){@keyframes dlgIn{from{opacity:.4;transform:translateY(60px)}}@keyframes dlgOut{to{opacity:0;transform:translateY(60px)}}}
+.btn,.tb,.ab,.stp button,.cgrid button,.chips button,.topnav a,.fab,.cat2,.card,.chip{transition:transform .12s ease,border-color .15s,background-color .15s,box-shadow .2s}
+.btn:active,.tb:active,.ab:active,.stp button:active,.cgrid button:active,.chips button:active,.fab:active,.cat2:active,.card:active{transform:scale(.96)}
+@media(hover:hover){.card:hover,.cat2:hover,.cgrid button:hover{transform:translateY(-2px);box-shadow:0 6px 18px rgba(0,0,0,.08)}}
+.stp.pop{animation:pop .22s cubic-bezier(.2,.9,.3,1.4)}
+@keyframes pop{from{transform:scale(.7);opacity:.3}}
+#fabn.bump{animation:bump .35s cubic-bezier(.2,.9,.3,1.6)}
+@keyframes bump{40%{transform:scale(1.45)}}
+.sec.enter{animation:secIn .3s ease-out both}.sec.enter tr.i{animation:rowIn .32s ease-out both}
+.sec.enter tr.i:nth-child(2){animation-delay:.02s}.sec.enter tr.i:nth-child(3){animation-delay:.04s}.sec.enter tr.i:nth-child(4){animation-delay:.06s}.sec.enter tr.i:nth-child(5){animation-delay:.08s}.sec.enter tr.i:nth-child(n+6){animation-delay:.1s}
+@keyframes secIn{from{opacity:0}}@keyframes rowIn{from{opacity:0;transform:translateY(10px)}}
+.rv{opacity:0;transform:translateY(16px);transition:opacity .45s ease,transform .45s cubic-bezier(.2,.8,.2,1)}.rv.in{opacity:1;transform:none}
+.fi{opacity:0;transition:opacity .3s ease}.fi.ld{opacity:1}
+#toast:not(.hide){animation:toastIn .24s cubic-bezier(.2,.8,.2,1)}
+@keyframes toastIn{from{opacity:0;transform:translate(-50%,12px)}}
+.sendst:not(:empty){animation:toastIn2 .22s ease-out}@keyframes toastIn2{from{opacity:0;transform:translateY(-4px)}}
+.optg .btn.done{animation:pop .22s ease-out}
+}
+.topnav a:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:10px 16px;border-radius:99px;font:inherit;font-weight:700;font-size:14px;text-decoration:none;border:1px solid var(--btn);background:var(--btn);color:var(--btnink);cursor:pointer}
+.btn.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+.btn:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+</style>
+'''
+
+INDEX = HEAD + '''</head><body>
+<header class="plate"><div class="wrap hd"><img src="%%LOGO%%" alt="Arrowhead Cinepoint logo"><div><h1>Gear and day rates</h1><p id="sub">Equipment and Crew Rate Card 2026 · North Caloocan, Metro Manila</p></div></div></header>
+
+<style>
+.guide{background:var(--sand);margin-top:22px;border-radius:6px;padding:18px clamp(16px,3vw,26px)}
+.guide h2{margin:0 0 8px;font-size:14px;font-weight:700;display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px 12px}.upd{font-weight:500;font-size:12.5px;color:var(--mute)}
+.guide ul{margin:0;padding:0;list-style:none;display:grid;gap:7px;font-size:14px}.guide b{font-weight:600}
+.how{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin:18px 0 0;padding:0;list-style:none;counter-reset:s}
+.how li{border:1px solid var(--line);border-radius:8px;padding:12px 14px;font-size:13.5px;counter-increment:s}
+.how li::before{content:counter(s);display:inline-grid;place-items:center;width:22px;height:22px;border-radius:99px;background:var(--btn);color:var(--btnink);font-weight:700;font-size:12px;margin-right:8px}
+.how b{font-weight:700}
+.cats h2{margin:26px 0 10px;font-size:clamp(18px,2.4vw,22px);font-weight:800}
+.cgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px}
+.cgrid button{display:grid;grid-template-columns:44px minmax(0,1fr);grid-template-rows:auto auto;column-gap:10px;align-items:center;padding:6px 10px 6px 6px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit;text-align:left;cursor:pointer;min-height:56px}
+.cgrid button:hover{border-color:var(--ink)}.cgrid button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.cgrid .ci{grid-row:1/3;width:44px;height:44px;background:#fff;border-radius:6px;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.cgrid .ci img{width:92%;height:92%;object-fit:contain}
+.cgrid .ci.tx{background:var(--sand);font-size:18px;font-weight:800;color:var(--mute)}
+.cgrid b{font-size:13px;font-weight:700;line-height:1.2;align-self:end}.cgrid small{color:var(--mute);font-size:11.5px;align-self:start}
+@media(max-width:520px){.cgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.cgrid b{font-size:12.5px}}
+</style>
+<main class="wrap">
+<section class="guide" aria-label="How to read this list"><h2><span id="ghead">How to read this list</span><span class="upd" id="upd">Rates updated %%UPDATED%%</span></h2><ul id="guide"></ul></section>
+<section class="fast" aria-label="Quick start"><div><b>Already have a gear list?</b> Paste it from your notes or shot list and we match it to our gear.</div><button type="button" class="btn" id="pasteb2">Paste a gear list</button></section>
+<section class="fast hide" id="hist" aria-label="Your recent lists"><div><b>Renting again?</b> Start from a list you sent before.</div><div id="histl" class="histl"></div></section>
+<section class="cats" aria-label="Browse by category"><h2>Browse by category</h2><div class="cgrid" id="cgrid"></div></section>
+</main>
+
+<style>
+.bar{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 94%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);margin-top:24px}
+.bar .wrap{display:flex;gap:10px;align-items:center;padding-block:10px;flex-wrap:wrap}
+.bar input{flex:1 1 220px;font:inherit;font-size:16px;padding:10px 12px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);min-height:44px}
+.bar input:focus-visible{outline:2px solid var(--ink);outline-offset:1px}
+.chips{display:flex;gap:6px;overflow-x:auto;flex:1 1 100%;scrollbar-width:thin;padding-bottom:2px}
+.chips button{flex:none;font:inherit;font-size:13px;font-weight:500;color:var(--ink);background:transparent;padding:7px 12px;border:1px solid var(--line);border-radius:99px;white-space:nowrap;cursor:pointer;min-height:36px}
+.chips button:hover{border-color:var(--ink)}
+.chips button[aria-pressed=true]{background:var(--btn);color:var(--btnink);border-color:var(--btn)}
+#count{font-size:13px;color:var(--mute)}
+</style>
+<div class="bar"><div class="wrap"><input id="q" type="search" placeholder="Search gear or crew, e.g. FX6, Nanlite, gimbal" aria-label="Search the rate card" autocomplete="off"><span id="count" aria-live="polite"></span><button type="button" class="tb" id="pasteb">Paste a gear list</button><button type="button" class="tb" id="compactb" aria-pressed="false">Compact view</button><div class="chips" id="chips" role="group" aria-label="Filter by category"></div></div></div>
+
+<style>
+.sec h2{margin:34px 0 10px;font-size:clamp(20px,2.6vw,26px);font-weight:800}
+.t{width:100%;border-collapse:collapse;font-size:14px;margin-bottom:14px}
+.t th{background:var(--head);text-align:left;font-size:12px;font-weight:600;color:var(--mute);padding:8px 10px}
+.t td{padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+.t .n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.t td.pr{font-weight:600}
+.t td.c1,.t td.c6{color:var(--mute);font-size:13px}
+
+.t tr.g td{padding:16px 10px 6px;border:0;font-size:12px;font-weight:700;color:var(--mute);text-transform:uppercase;letter-spacing:.03em}
+.t td.add{width:1%;white-space:nowrap;text-align:right}
+.it{display:flex;align-items:flex-start;gap:10px}
+.th{width:52px;height:52px;object-fit:contain;background:#fff;border:1px solid var(--line);border-radius:6px;flex:none}
+.nm b{display:block;font-weight:600}
+.sp{display:block;font-size:12.5px;color:var(--mute);margin-top:1px}
+.more{display:inline-block;font-size:11.5px;font-weight:500;color:var(--mute);text-decoration:underline;margin-top:2px;background:none;border:0;padding:0;font-family:inherit;cursor:pointer}
+.tag{display:inline-block;font-size:10.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;background:var(--btn);color:var(--btnink);border-radius:4px;padding:1px 6px;margin-left:6px;vertical-align:2px}
+.ab{font:inherit;font-weight:700;font-size:13px;min-height:38px;min-width:64px;padding:6px 12px;border-radius:99px;border:1px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer;white-space:nowrap}
+.ab:hover{background:var(--head)}.ab.on{background:var(--btn);color:var(--btnink);border-color:var(--btn)}
+.stp{display:inline-flex;align-items:center;border-radius:99px;background:var(--btn);color:var(--btnink);min-height:38px}.stp button{width:36px;height:38px;border:0;background:none;color:inherit;font:inherit;font-size:18px;font-weight:700;cursor:pointer;border-radius:99px}.stp button:disabled{opacity:.35;cursor:not-allowed}.stp .q{min-width:18px;text-align:center;font-weight:700;font-size:14px;font-variant-numeric:tabular-nums}
+.ab:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+tr.has .th,tr.has .nm b{cursor:pointer}
+.note{color:var(--mute);font-size:13px;font-style:italic;margin:4px 0 0}
+.hide{display:none!important}
+#none{padding:30px 0;color:var(--mute)}
+@media(max-width:640px){.th{width:44px;height:44px}.stack thead{display:none}.stack tr.i{display:grid;grid-template-columns:1fr auto;padding:10px 0;border-bottom:1px solid var(--line)}.stack tr.i td{display:flow-root;border:0;padding:2px 4px;text-align:start;grid-column:1}.stack tr.i td.c0{grid-column:1/-1}.stack tr.i td.add{grid-column:2;grid-row:2/span 4;align-self:center}.stack tr.i td::before{content:attr(data-l);float:left;width:6.5em;color:var(--mute);font-size:12px;font-weight:500}.stack tr.i td.c0::before,.stack tr.i td.add::before{display:none}.stack tr.i td:empty{display:none}.stack tr.g,.stack tr.g td{display:block}}
+</style>
+<main class="wrap" id="list"><div id="secs"></div>
+<p id="none" class="hide">Nothing matches that search. Try a brand or item type, or <a href="%%MSG%%">message us on Messenger</a> and we will find it for you.</p>
+
+<style>
+.contact{margin-top:40px;border:1px solid var(--line);border-radius:10px;padding:20px clamp(16px,3vw,26px)}
+.contact h2{margin:0 0 6px;font-size:20px;font-weight:800}.contact p{margin:0 0 12px;color:var(--mute);font-size:14px}
+.contact .row{display:flex;flex-wrap:wrap;gap:10px}
+</style>
+<section class="contact" id="contact"><h2>Talk to us</h2><p>Viber / WhatsApp: 0916 687 6334<br>Based in North Caloocan, at the northern edge of Metro Manila. Pick up from us or ask about delivery.</p><div class="row"><a class="btn" href="%%MSG%%">Message us on Messenger</a>%%XBTNS%%<a class="btn ghost" href="terms.html">Rental terms &amp; student rates</a><a class="btn ghost" href="faq.html">FAQ</a></div></section>
+<footer id="foot">Arrowhead Cinepoint Audio Visual Rental · Caloocan City. Rates in Philippine Peso.</footer>
+</main>
+
+<style>
+dialog{border:0;padding:0;border-radius:12px;background:var(--bg);color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.35)}dialog::backdrop{background:rgba(0,0,0,.55)}
+#pd{width:min(560px,94vw);max-height:92vh}
+#pd .pimg{background:#fff;display:flex;align-items:center;justify-content:center;height:min(48vh,380px);padding:16px}#pd .pimg img{width:100%;height:100%;object-fit:contain}
+#pd .pb{padding:18px 20px 20px}#pd h3{margin:0 0 4px;font-size:20px;font-weight:800}#pd .pr{font-size:18px;font-weight:700;margin:6px 0 8px}#pd .inc,#pd .spx{color:var(--mute);font-size:14px;margin:0 0 6px}#pd .op{font-size:13px;color:var(--mute);margin:0 0 12px}
+#pd .acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px}
+.x{position:absolute;top:10px;right:10px;width:40px;height:40px;border-radius:99px;border:0;background:rgba(0,0,0,.6);color:#fff;font-size:20px;cursor:pointer}
+#pd .note2{font-size:11.5px;color:var(--mute);margin:12px 0 0}
+.fab{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:max(16px,env(safe-area-inset-bottom));z-index:20;display:inline-flex;align-items:center;gap:8px;min-height:52px;padding:12px 20px;border-radius:99px;border:0;background:var(--btn);color:var(--btnink);font:inherit;font-weight:700;font-size:15px;box-shadow:0 8px 24px rgba(0,0,0,.25);cursor:pointer}
+.fab .cnt{display:inline-grid;place-items:center;min-width:24px;height:24px;border-radius:99px;background:var(--btnink);color:var(--btn);font-size:13px;padding:0 6px}
+#cart{width:min(620px,96vw);max-height:94vh}
+#cart .cb{padding:20px 20px 22px;overflow:auto;max-height:94vh}
+#cart h3{margin:0 0 2px;font-size:20px;font-weight:800}#cart .lead{margin:0 0 14px;color:var(--mute);font-size:13.5px}
+.cl{list-style:none;margin:0 0 14px;padding:0;border-top:1px solid var(--line)}
+.cl li{display:grid;grid-template-columns:1fr auto auto;gap:6px 10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.cl .cn{font-weight:600;font-size:14px}.cl .cp{font-size:12.5px;color:var(--mute)}
+.qty{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:99px}.qty button{width:36px;height:36px;border:0;background:none;color:var(--ink);font-size:18px;cursor:pointer;border-radius:99px}.qty button:disabled{opacity:.3;cursor:not-allowed}.qty span{min-width:22px;text-align:center;font-weight:600;font-variant-numeric:tabular-nums}
+.rm{border:0;background:none;color:var(--mute);text-decoration:underline;font:inherit;font-size:12.5px;cursor:pointer;padding:6px}
+.cl select{font:inherit;font-size:13px;padding:4px 6px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);margin-top:4px}
+.fm{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}.fm label{display:grid;gap:4px;font-size:12.5px;font-weight:600;color:var(--mute)}.fm .full{grid-column:1/-1}
+.fm input,.fm textarea,.fm select{font:inherit;font-size:16px;padding:9px 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);font-weight:400}
+.fm textarea{min-height:64px;resize:vertical}
+.tot{display:flex;justify-content:space-between;gap:10px;font-weight:700;padding:10px 12px;background:var(--sand);border-radius:6px;font-size:14px}
+.tot>span:first-child{flex:1}.tot>span:last-child{flex:none;white-space:nowrap}.tot small{display:block;font-weight:500;color:var(--mute);font-size:12px;margin-top:2px}
+.sendrow{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.agree{display:flex;gap:8px;align-items:flex-start;margin-top:14px;font-size:13.5px;font-weight:600}.agree input{width:20px;height:20px;flex:none;accent-color:var(--btn);margin-top:1px}.agree.need{color:#c0392b}
+.submitb{display:block;width:100%;margin-top:14px;min-height:52px;font-size:16px}
+.sendopts{margin-top:12px;border:1px solid var(--line);border-radius:10px;padding:14px}.optg .btn.done{background:#1e7e34;border-color:#1e7e34;color:#fff}.optg .btn.fail{border-color:#c0392b;color:#c0392b}.sendst{margin:10px 0 0;font-size:13.5px;font-weight:700;min-height:0}.sendst:empty{display:none}.sendst.ok{color:#1e7e34}.sendst.bad{color:#c0392b}
+.asg{font-size:11.5px;font-weight:700;color:var(--mute);white-space:nowrap}.crewb{margin:14px 0 4px;border:1px solid var(--line);border-radius:10px;padding:12px 14px}.crewb h4{margin:0 0 8px;font-size:14px;font-weight:800}.crewb h4 small{display:block;font-weight:500;font-size:12px;opacity:.7;margin-top:2px}.seg{display:flex;gap:6px;margin:0 0 8px}.seg label{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;border:1px solid var(--line);border-radius:8px;padding:8px 6px;font-size:13px;font-weight:700;cursor:pointer}.seg label:has(input:checked){border-color:currentColor;background:rgba(0,0,0,.04)}.seg input{margin:0}.crl{margin:0!important}.crl li{grid-template-columns:1fr auto!important}.crl li{padding:7px 0!important}.crl .cq{font-weight:800;font-size:14px;white-space:nowrap}.crl .why{display:block;font-size:12px;opacity:.7;margin-top:2px}.crn{margin:8px 0 0;font-size:12.5px;opacity:.8}
+.dr{display:grid;gap:6px}.drl{font-size:12.5px;font-weight:600;color:var(--mute)}.drr{display:grid;grid-template-columns:1fr 1fr 32px;gap:8px;align-items:end}.drr label{min-width:0}.drr input{width:100%;min-width:0}.drr small{font-weight:500;white-space:nowrap;font-size:11px}.drx{height:40px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--mute);font-size:18px;cursor:pointer}.drx[hidden]{visibility:hidden;display:block}#dradd{justify-self:start;font-size:13px}.drn{margin:0;font-size:13px;font-weight:700;color:var(--ink)}.drn:empty{display:none}
+.privn{margin:6px 0 0;font-size:12px;color:var(--mute)}.privn a{color:inherit}
+.sendopts h4{margin:0 0 10px;font-size:14px;font-weight:800}
+.optg{display:grid;grid-template-columns:1fr 1fr;gap:8px}.optg .btn{width:100%;justify-content:center;text-align:center}.optg #sendm{grid-column:1/-1}.sendopts .lead{margin:10px 0 0!important;font-size:12.5px}
+@media(max-width:420px){.optg{grid-template-columns:1fr}}
+#toast{position:fixed;left:50%;bottom:88px;transform:translateX(-50%);background:var(--btn);color:var(--btnink);padding:10px 16px;border-radius:8px;font-size:14px;font-weight:600;z-index:40;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+.fm h4{margin:10px 0 -2px;font-size:13px;font-weight:800;color:var(--ink)}.fm .chk{display:flex;align-items:center;gap:8px;font-weight:600;color:var(--ink);font-size:13.5px}.fm .chk input{width:20px;height:20px;accent-color:var(--btn)}
+.sug{border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin:0 0 14px}.sug h4{margin:0 0 6px;font-size:13px;font-weight:800}.sug .sr{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:5px 0;font-size:13.5px}.sug .sr span small{display:block;color:var(--mute);font-size:12px}
+.qbar{display:none}
+@media(max-width:640px){.qbar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:15;background:var(--bg);border-top:1px solid var(--line);padding:6px 6px max(6px,env(safe-area-inset-bottom));gap:2px;overflow-x:auto;scrollbar-width:none}
+.qbar button,.qbar a{flex:1 1 auto;min-width:0;min-height:44px;padding:6px 6px;border:0;background:none;color:var(--ink);font:inherit;font-size:12px;font-weight:600;text-decoration:none;display:flex;align-items:center;justify-content:center;border-radius:8px;cursor:pointer}
+.qbar .msg{background:var(--btn);color:var(--btnink)}
+.fab{bottom:calc(66px + env(safe-area-inset-bottom))!important}.stp button{width:30px}.t td.add{padding-left:4px;padding-right:0}#toast{bottom:140px!important}footer{padding-bottom:170px!important}}
+.empty{color:var(--mute);font-size:14px;padding:6px 0 14px}
+.tb{font:inherit;font-size:13px;font-weight:600;min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);cursor:pointer;white-space:nowrap}.tb:hover,.tb[aria-pressed=true]{border-color:var(--ink)}
+.fast{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px;margin-top:14px;border:1px solid var(--line);border-radius:10px;padding:14px 16px;font-size:14px}.fast b{font-weight:700}
+.histl{display:flex;flex-wrap:wrap;align-items:center;gap:8px}.hitem{display:inline-flex;align-items:center;gap:2px}.hx{width:34px;height:34px;border:0;border-radius:99px;background:none;color:var(--mute);font-size:20px;cursor:pointer}.hx:hover{background:var(--head);color:var(--ink)}.hclr{font-size:12.5px;color:var(--mute)}
+.linkb{border:0;background:none;padding:0;font:inherit;color:var(--ink);text-decoration:underline;cursor:pointer}
+#paste{width:min(620px,96vw);max-height:94vh}#paste .cb{padding:20px 20px 22px;overflow:auto;max-height:94vh}#paste h3{margin:0 0 2px;font-size:20px;font-weight:800}#paste .lead{margin:0 0 12px;color:var(--mute);font-size:13.5px}
+#pastet{width:100%;box-sizing:border-box;font:inherit;font-size:16px;padding:10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);resize:vertical}
+#pres{margin-top:14px}.pr{display:grid;gap:6px;padding:9px 0;border-bottom:1px solid var(--line)}.praw{font-size:12.5px;color:var(--mute)}.prm{display:flex;gap:8px}
+.prm input{width:64px;font:inherit;font-size:16px;padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}.prm select{flex:1;min-width:0;font:inherit;font-size:15px;padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}
+.pr.miss select{border-color:#c0392b;color:#c0392b}
+.chkb{border-color:var(--ink);background:var(--sand)}.chkb .sr{flex-wrap:wrap}.chkb .sr span{flex:1 1 220px}.ab.ghost2{border-color:var(--line);font-weight:600}
+body.compact .th,body.compact .sp,body.compact .more,body.compact .cats,body.compact .how,body.compact .fast{display:none!important}
+body.compact .t td{padding-top:5px;padding-bottom:5px}body.compact .ab,body.compact .stp{min-height:32px}body.compact .stp button{height:32px}body.compact .t td.c1{font-size:12px}
+@media(max-width:640px){body.compact .stack tr.i{padding:6px 0}body.compact .stack tr.i td:not(.c0):not(.add):not(.pr){display:none}.bar .tb{flex:1 1 auto;min-height:38px;padding:6px 10px}}
+@media(max-width:520px){.fm{grid-template-columns:1fr}}
+</style>
+<dialog id="pd" aria-label="Product details"><button class="x" data-close aria-label="Close">×</button><div class="pimg"><img id="pdi" alt=""></div><div class="pb"><h3 id="pdn"></h3><p class="pr" id="pdp"></p><p class="spx" id="pds"></p><p class="inc" id="pdc"></p><p class="op" id="pdo"></p><div class="acts"><button class="btn" id="pda">Add to my list</button><a class="btn ghost" href="%%MSG%%">Ask on Messenger</a><a class="btn ghost" id="pdl" href="#">Full page</a></div><p class="note2">Product photo for reference. Actual kit may differ slightly.</p></div></dialog>
+
+<button class="fab hide" id="fab" aria-haspopup="dialog">My list <span class="cnt" id="fabn">0</span></button>
+<dialog id="cart" aria-label="My gear list"><button class="x" data-close aria-label="Close">×</button><div class="cb">
+<h3>My gear list</h3><p class="lead">Send this list to us and we will reply with your quote.</p>
+<ul class="cl" id="cl"></ul><p class="empty hide" id="cempty">Your list is empty. Tap + Add next to any item, or <button type="button" class="linkb" id="pasteb3">paste a gear list</button>.</p>
+<div class="crewb hide" id="crewb"><h4>Tentative crew <small>We assign the crew. Final crew is confirmed in your quote.</small></h4>
+<ul class="cl crl" id="crl"></ul><p class="crn" id="crn"></p></div>
+<div class="sug chkb hide" id="chk"><h4>Before you send</h4><div id="chkl"></div></div>
+<div class="sug hide" id="sug"><h4>Usually rented with</h4><div id="sugl"></div></div>
+<div class="fm">
+<h4 class="full">You</h4>
+<label>Rentee name<input id="f_name" autocomplete="name" placeholder="Your full name"></label>
+<label>Contact number<input id="f_tel" type="tel" autocomplete="tel" inputmode="tel" placeholder="e.g. 0917 123 4567"></label>
+<label class="full">Email<input id="f_email" type="email" autocomplete="email" inputmode="email" placeholder="For your rental agreement and billing"></label>
+<label class="chk full"><input type="checkbox" id="f_student"> I'm a student (50% off equipment with a valid school ID)</label>
+<label class="full hide" id="w_school">School<input id="f_school" autocomplete="off" placeholder="Your school"></label>
+<h4 class="full">Project</h4>
+<label>Production<input id="f_prod" autocomplete="organization" placeholder="Production or company"></label>
+<label>Project code<input id="f_code" autocomplete="off" placeholder="If you have one"></label>
+<label>Billing name for invoice<input id="f_bill" autocomplete="off" placeholder="Company or person to invoice"></label>
+<label>TIN<input id="f_tin" autocomplete="off" inputmode="numeric" placeholder="If you need a BIR invoice"></label>
+<h4 class="full">Shoot</h4>
+<div class="full dr"><span class="drl">Shoot dates</span><div id="drs"></div><button type="button" class="linkb" id="dradd">+ Add separate dates</button><p class="drn" id="drn"></p><input type="hidden" id="f_date"><input type="hidden" id="f_days" value="1"></div>
+<label class="full">Shoot location<input id="f_loc" placeholder="City or venue" autocomplete="off"></label>
+<label class="full">Payment method<select id="f_pay"><option value="">Choose one</option><option>Bank transfer (BPI)</option><option>Cheque (must clear before release)</option><option>Other (tell us in Notes)</option></select></label>
+<label class="full">Notes<textarea id="f_note" placeholder="Crew needs, special requests, anything else"></textarea></label>
+<input id="f_hp" class="hide" tabindex="-1" autocomplete="off" aria-hidden="true">
+</div>
+<div class="tot"><span>List rate per day<small id="totnote">Your quote is usually lower: package and multi-day discounts are applied.</small></span><span id="ctot">₱0</span></div>
+<label class="agree"><input type="checkbox" id="f_terms"> I have read and agree to the <a href="terms.html" target="_blank">rental terms</a>.</label>
+<p class="privn">We use your details only to prepare and manage your rental. See our <a href="terms.html#privacy" target="_blank">privacy notice</a>.</p>
+<button type="button" class="btn submitb" id="submitb">Submit</button>
+<div class="sendopts hide" id="sendopts"><h4>How do you want to send it?</h4>
+<div class="optg"><button class="btn" id="sendm">Send to Arrowhead Messenger page</button>%%XSEND%%<button class="btn ghost" id="copyl">Copy list</button><button class="btn ghost" id="estb">Download estimate (PDF)</button></div>
+<p class="sendst" id="sendst" role="status" aria-live="polite"></p>
+<p class="lead">Messenger: we open our page with your list already typed in the chat box. Just tap send. If the box is empty, paste it (we copy it for you too). Copy list includes a short link that opens this same list, handy for sending to your team.</p></div>
+</div></dialog>
+<dialog id="paste" aria-label="Paste a gear list"><button class="x" data-close aria-label="Close">×</button><div class="cb">
+<h3>Paste a gear list</h3><p class="lead">Paste it the way you wrote it, one item per line or separated by commas. Quantities like "2x", "x2" or "(2)" are picked up.</p>
+<textarea id="pastet" rows="8" placeholder="Sony FX6 x2&#10;DZO Arles primes&#10;2x Nanlite 500C&#10;4 C-stands&#10;Car rigger"></textarea>
+<div class="sendrow"><button type="button" class="btn" id="pmatch">Match my list</button></div>
+<div id="pres"></div>
+<div class="sendrow"><button type="button" class="btn hide" id="padd">Add all to my list</button></div>
+</div></dialog>
+<div id="toast" class="hide" role="status"></div>
+<nav class="qbar" id="qbar" aria-label="Quick links"><button type="button" data-f="cameras">Cameras</button><button type="button" data-f="lenses">Lenses</button><button type="button" data-f="lighting">Lighting</button><button type="button" data-f="stands-and-grip">Grip</button><button type="button" data-f="crew">Crew</button><a href="faq.html">FAQ</a><a href="%%MSG%%" class="msg">Chat</a></nav>
+
+<script>
+{
+const FEED='https://docs.google.com/spreadsheets/d/%%FEED%%/gviz/tq?tqx=out:csv&headers=0&sheet=web';
+const C=%%CONTACT%%;
+const PH=%%PH%%;
+let ROWS=%%ROWS%%;
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const sid=t=>t.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+const nice=t=>t.toLowerCase().replace(/\\b\\w/g,c=>c.toUpperCase()).replace(/ And /g,' and ');
+const peso=n=>'₱'+Math.round(n).toLocaleString('en-US');
+const num=s=>{const m=String(s).replace(/,/g,'').match(/\\d+(\\.\\d+)?/);return m?parseFloat(m[0]):0};
+const onlyA=r=>r[0]&&!r.slice(1,7).some(Boolean);
+const caps=s=>/[A-Z]/.test(s)&&s===s.toUpperCase();
+const isHdr=r=>r[0]==='Item'||r[0]==='Role'||r[2]==='1 camera'||r[4]==='Per unit';
+function kind(h){if(h[2]==='1 camera')return'matrix';if(h[4]==='Per unit')return'exp';if(h[0]==='Role')return'crew';return'std'}
+const COLS={std:[0,1,2,3,4,6],matrix:[0,1,2,3,4,5,6],exp:[0,4],crew:[0,1,4]};
+const REN={'Available':'Qty','Mount / Type':'Mount'};
+
+function parse(rows){
+  rows=rows.map(r=>{r=(r||[]).slice(0,8);while(r.length<8)r.push('');return r.map(v=>String(v??'').trim())});
+  const m={guide:[],ghead:'How to read this list',sections:[],footer:''};
+  let i=rows.findIndex(r=>r[0].toUpperCase()==='HOW TO READ THIS LIST');
+  if(i>=0){m.ghead=rows[i][0];for(i++;i<rows.length&&onlyA(rows[i])&&!caps(rows[i][0])&&!/^CONTENTS/i.test(rows[i][0]);i++)m.guide.push(rows[i][0])}
+  let ci=rows.findIndex(r=>r[0].toUpperCase().startsWith('CONTENTS'));
+  let start=ci>=0?ci+1:0;
+  let cur=null,blk=null,pkg=false;
+  for(let k=start;k<rows.length;k++){
+    const r=rows[k];if(!r.some(Boolean))continue;
+    if(onlyA(r)&&caps(r[0])){cur={title:r[0],blocks:[],notes:[]};m.sections.push(cur);blk=null;pkg=false;continue}
+    if(!cur)continue;
+    if(isHdr(r)){blk={hdr:r,kind:kind(r),rows:[]};cur.blocks.push(blk);pkg=false;continue}
+    if(onlyA(r)){
+      if(/^Arrowhead/.test(r[0])&&k>rows.length-4){m.footer=r[0];continue}
+      if(/[.]$/.test(r[0])){cur.notes.push(r[0]);continue}
+      if(blk){blk.rows.push({g:r[0]});pkg=/package/i.test(r[0]);continue}
+    }
+    if(!blk){blk={hdr:['Item',"What's included",'Mount / Type','Available','Day rate','','Operator',''],kind:'std',rows:[]};cur.blocks.push(blk)}
+    blk.rows.push({c:r,p:pkg||(blk.kind==='matrix')});
+  }
+  return m;
+}
+
+const ITEMS={};
+function render(m){
+  $('#ghead').textContent=m.ghead.charAt(0)+m.ghead.slice(1).toLowerCase();
+  $('#guide').innerHTML=m.guide.map(g=>{
+    if(/^Questions/.test(g))return `<li><b>Questions or need a custom package?</b> <a href="${esc(C.messenger)}">Message us on Messenger</a> and we will put it together for you.</li>`;
+    const j=g.indexOf(':');return '<li>'+(j>0&&j<30?`<b>${esc(g.slice(0,j))}:</b>${esc(g.slice(j+1))}`:esc(g))+'</li>'}).join('');
+  for(const k in ITEMS)delete ITEMS[k];
+  const out=[];
+  for(const s of m.sections){
+    const tabs=s.blocks.map(b=>table(b,s.title)).join('');
+    out.push(`<section class="sec" id="${sid(s.title)}" data-t="${esc(nice(s.title))}"><h2>${esc(nice(s.title))}</h2>${tabs}${s.notes.map(n=>`<p class="note">${esc(n)}</p>`).join('')}</section>`);
+  }
+  $('#secs').innerHTML=out.join('');
+  if(m.footer)$('#foot').textContent=m.footer.replace(/\\s+·\\s+/,' · ')+'. Rates in Philippine Peso.';
+  const PREF={CAMERAS:'Sony FX6 Full Kit',LENSES:'DZOFilm Arles Prime Set','LENS ADAPTERS':'Sigma MC-11 E to EF Adapter','FOCUS, MATTEBOXES AND FILTERS':'Tilta Nucleus M II','CAMERA SUPPORT':'Sachtler Video 20P Tripod','GIMBALS AND STABILIZERS':'DJI Ronin 2 Full Kit','VEHICLE RIGS':'MotoCrane Radical Camera Car Package','VIDEO VILLAGE':'SWIT FM215 HDR Quad Monitor',LIGHTING:'Nanlite 1200C','LIGHT SHAPING':'Nanlite Rapid 90 Parabolic Softbox',POWER:'Toyohama 12KVA Generator','SOUND AND COMMUNICATION':'Sennheiser MKH 416','STANDS AND GRIP':'C-stand','SET UTILITIES':'Jojen 1200W Water Haze Machine'};
+  const TILE={CREW:'photos/crew-icon.jpg?v=6'};
+  $('#cgrid').innerHTML=m.sections.map(s=>{const rows=s.blocks.flatMap(b=>b.rows.filter(r=>r.c));let n=PREF[s.title];if(!n||!PH[n])n=(rows.find(r=>PH[r.c[0]])||{c:[]}).c[0];const ph=TILE[s.title]?{t:TILE[s.title]}:(n&&PH[n]);const t=nice(s.title);
+    return `<button type="button" data-f="${sid(s.title)}"><span class="ci${ph?'':' tx'}">${ph?`<img src="${esc(ph.t)}" alt="" loading="lazy">`:esc(t.charAt(0))}</span><b>${esc(t)}</b><small>${rows.length} ${rows.length===1?'item':'items'}</small></button>`}).join('');
+  const chips=['All',...m.sections.map(s=>nice(s.title))];
+  $('#chips').innerHTML=chips.map((c,i)=>`<button type="button" data-f="${i?sid(c):''}" aria-pressed="${(filter||'')===(i?sid(c):'')}">${esc(c)}</button>`).join('');
+  IDX=null;run();refreshAdds();drawHist();
+}
+function table(b,sec){
+  const k=b.kind,h=b.hdr;
+  const isP=j=>(k==='matrix'&&j>=2&&j<=5)||(k!=='matrix'&&j===4);
+  for(const r of b.rows)if(r.c)for(let j=2;j<=5;j++)if(isP(j)&&/^\\d+(\\.\\d+)?$/.test(r.c[j]))r.c[j]=peso(+r.c[j]);
+  let cols=COLS[k].filter(j=>j===0||b.rows.some(r=>r.c&&r.c[j]));
+  if(k==='matrix')cols=COLS.matrix.filter(j=>j===0||j===6||b.rows.some(r=>r.c&&r.c[j]));
+  const isN=j=>(k==='std'&&(j===3||j===4))||(k==='matrix'&&j>=2&&j<=5)||((k==='exp'||k==='crew')&&j===4);
+  const th=cols.map(j=>`<th class="${isN(j)?'n ':''}c${j}">${esc(REN[h[j]]||h[j])}</th>`).join('')+'<th class="add"><span class="hide">Add</span></th>';
+  const o=[`<table class="t ${k}${k==='std'||k==='matrix'?' stack':''}"><thead><tr>${th}</tr></thead><tbody>`];
+  for(const r of b.rows){
+    if(r.g){o.push(`<tr class="g"><td colspan="${cols.length+1}">${esc(r.g)}</td></tr>`);continue}
+    const c=r.c,name=c[0],ph=PH[name];
+    const opts=k==='matrix'?[2,3,4,5].map(j=>({l:h[j],p:num(c[j])})):[{l:'',p:num(c[4])}];
+    const max=k==='matrix'?1:(k==='std'&&num(c[3])>0?num(c[3]):0);
+    ITEMS[name]={name,kind:k,max,opts,sec,inc:c[1],spec:c[7],op:c[6],ph,unit:k==='exp'?'per unit':(k==='crew'?'per person per day':'per day'),hdr:h,row:c};
+    const tds=cols.map(j=>{
+      let v=esc(c[j]);const cl=(isN(j)?'n ':'')+'c'+j+((k==='std'&&j===4)||(k!=='std'&&isN(j))?' pr':'');
+      if(j===0){
+        const sp=c[7]?`<span class="sp">${esc(c[7])}</span>`:'';
+        const tag=r.p&&k!=='matrix'?'<span class="tag">Set</span>':'';
+        v=`<span class="it">${ph?`<img class="th" src="${esc(ph.t)}" alt="" loading="lazy" decoding="async">`:''}<span class="nm"><b>${v}${tag}</b>${sp}${ph?'<button type="button" class="more">Photo and details</button>':''}</span></span>`;
+      }
+      return `<td class="${cl}" data-l="${esc(REN[h[j]]||h[j])}">${v}</td>`}).join('');
+    if(k==='crew'){o.push(`<tr class="i" data-k="${esc(name)}">${tds}<td class="add"><span class="asg">Assigned by us</span></td></tr>`);continue}
+    o.push(`<tr class="i${r.p?' p':''}${ph?' has':''}" data-k="${esc(name)}">${tds}<td class="add"><span class="adw" data-k="${esc(name)}"><button type="button" class="ab" data-add="${esc(name)}" aria-label="Add ${esc(name)} to my list">+ Add</button><span class="stp hide"><button type="button" data-minus="${esc(name)}" aria-label="Remove one ${esc(name)}">−</button><span class="q">1</span><button type="button" data-plus="${esc(name)}" aria-label="Add one more ${esc(name)}">+</button></span></span></td></tr>`);
+  }
+  o.push('</tbody></table>');return o.join('');
+}
+
+let filter='';
+function run(){
+  const v=$('#q').value.trim().toLowerCase();let total=0;
+  for(const s of document.querySelectorAll('.sec')){
+    const fOK=!filter||s.id===filter;let shown=0;
+    for(const t of s.querySelectorAll('.t')){
+      let tShown=0,lastG=null,gHas=false;
+      for(const tr of t.tBodies[0].rows){
+        if(tr.classList.contains('g')){if(lastG)lastG.classList.toggle('hide',!!v&&!gHas);lastG=tr;gHas=false;continue}
+        const hit=fOK&&(!v||tr.textContent.toLowerCase().includes(v));
+        tr.classList.toggle('hide',!hit);if(hit){tShown++;gHas=true}
+      }
+      if(lastG)lastG.classList.toggle('hide',!!v&&!gHas);
+      t.classList.toggle('hide',!tShown);shown+=tShown;
+    }
+    s.classList.toggle('hide',!shown);total+=shown;
+  }
+  $('#count').textContent=v?total+(total===1?' match':' matches'):'';
+  $('#none').classList.toggle('hide',total>0);
+}
+$('#q').addEventListener('input',run);
+function setFilter(f){filter=f||'';for(const x of $('#chips').children)x.setAttribute('aria-pressed',x.dataset.f===filter);$('#q').value='';run();document.querySelectorAll('.sec').forEach(x=>{x.classList.remove('enter');if(!x.classList.contains('hide')){void x.offsetWidth;x.classList.add('enter')}});const bar=document.querySelector('.bar');window.scrollTo({top:bar.getBoundingClientRect().top+window.scrollY-1,behavior:'smooth'})}
+$('#chips').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setFilter(b.dataset.f)});
+$('#cgrid').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setFilter(b.dataset.f)});
+$('#qbar').addEventListener('click',e=>{const b=e.target.closest('button[data-f]');if(b)setFilter(b.dataset.f)});
+
+/* ---------- list (cart) ---------- */
+const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+let cart=store.get('ah_cart',[]);let form=store.get('ah_form',{});
+const keyOf=(n,o)=>n+'|'+(o||0);
+function save(){store.set('ah_cart',cart);refreshAdds()}
+function add(n){const it=ITEMS[n];if(!it||it.kind==='crew')return;const f=cart.find(x=>x.n===n);if(f){if(it.max&&f.q>=it.max)return toast(it.max===1?`${n} is already in your list`:`We have ${it.max} of these. All ${it.max} are in your list`);f.q++}else cart.push({n,o:0,q:1});save();toast(`Added ${n}`)}
+function clamp(){for(const x of cart){const it=ITEMS[x.n];if(it&&it.max&&x.q>it.max)x.q=it.max}}
+function refreshAdds(){
+  clamp();
+  const inList=new Set(cart.map(x=>x.n));
+  const qty={};for(const x of cart)qty[x.n]=(qty[x.n]||0)+x.q;
+  for(const w of document.querySelectorAll('.adw')){const q=qty[w.dataset.k]||0,it=ITEMS[w.dataset.k];w.querySelector('.ab').classList.toggle('hide',q>0);const st=w.querySelector('.stp');const was=st.classList.contains('hide');st.classList.toggle('hide',!q);if(q&&was&&refreshAdds.ready){st.classList.remove('pop');void st.offsetWidth;st.classList.add('pop')}if(q){st.querySelector('.q').textContent=q;st.querySelector('[data-plus]').disabled=!!(it&&it.max&&q>=it.max)}}
+  for(const b of document.querySelectorAll('#sugl [data-add],#pda')){}
+  const n=cart.reduce((a,x)=>a+x.q,0);const fn=$('#fabn');if(refreshAdds.ready&&String(n)!==fn.textContent&&n){fn.classList.remove('bump');void fn.offsetWidth;fn.classList.add('bump')}fn.textContent=n;refreshAdds.ready=true;$('#fab').classList.toggle('hide',!n);
+  if($('#cart').open)drawCart();
+}
+function days(){return Math.max(1,parseInt($('#f_days').value)||1)}
+function drawCart(){
+  cart=cart.filter(x=>ITEMS[x.n]&&ITEMS[x.n].kind!=='crew');clamp();
+  $('#cempty').classList.toggle('hide',cart.length>0);
+  let tot=0;
+  $('#cl').innerHTML=cart.map((x,i)=>{const it=ITEMS[x.n],o=it.opts[x.o]||it.opts[0];const line=o.p*x.q;if(it.kind!=='exp')tot+=line;
+    const sel=it.kind==='matrix'?`<br><select data-o="${i}" aria-label="Number of cameras">${it.opts.map((p,j)=>`<option value="${j}"${j===x.o?' selected':''}>${esc(p.l)} · ${peso(p.p)}</option>`).join('')}</select>`:'';
+    return `<li><div><div class="cn">${esc(x.n)}</div><div class="cp">${o.p?peso(o.p)+' '+it.unit:'Rate on request'}${it.max>1?` · ${it.max} available`:''}</div>${sel}</div><span class="qty"><button type="button" data-d="${i}" aria-label="Less">−</button><span>${x.q}</span><button type="button" data-u="${i}" aria-label="More"${it.max&&x.q>=it.max?' disabled':''}>+</button></span><button type="button" class="rm" data-r="${i}">Remove</button></li>`}).join('');
+  tot+=drawCrew();
+  const stu=$('#f_student').checked;let eq=0;for(const x of cart){const it=ITEMS[x.n],o=it.opts[x.o]||it.opts[0];if(it.kind!=='exp'&&it.kind!=='crew')eq+=o.p*x.q}
+  $('#ctot').textContent=peso(stu?tot-eq/2:tot);
+  $('#totnote').textContent=stu?'Student rate: 50% off equipment shown. Bring a valid school ID.':'Your quote is usually lower: package and multi-day discounts are applied.';
+  drawSug();drawCheck();
+}
+const SUG=[
+ [/PYXIS|FX6/i,['DZOFilm Arles Prime Set','Tilta Nucleus M II','Tilta Mirage Mattebox Full Kit','188Wh V-mount Battery','Accsoon CineView SDI Transmitter']],
+ [/Prime Set|Zoom Set|Anamorphic Set/i,['Tilta Nucleus M II','Tilta Mirage Mattebox Full Kit','Vaxis Black Mist Set']],
+ [/Mattebox/i,['Vaxis Black Mist Set','Vaxis Pure Mist Set','Neewer 4x5.65 ND Filter Kit']],
+ [/Ronin 2 Full Kit/i,['Ronin 2 Stand','Accsoon CineView SDI Transmitter']],
+ [/RS4 Pro|RS3 Pro/i,['Tilta Nucleus Nano II','Accsoon CineView HDMI Transmitter','Ronin RS4 / RS3 Stand']],
+ [/Jimmy Jib/i,['Sandbag','Accsoon CineView SDI Transmitter']],
+ [/Nanlux 1200B|Nanlite 1200C|Nanlite 720|Nanlite 500/i,['Hi-roller Stand','Nanlite Rapid 90 Parabolic Softbox','Nanlite Fresnel','Sandbag']],
+ [/Nanlite 300|Nanlite 120|Nanlite 60B/i,['C-stand','Lantern Softbox','Nanlite Fresnel','Sandbag']],
+ [/Butterfly|Tubular Frame/i,['Hi-roller Stand','Sandbag']],
+ [/Playback/i,['Foldable VTR Cart','Production Cart, Medium (1.5x3ft)']],
+ [/Sennheiser|AT875R/i,['Carbon Fiber Boom Pole','TASCAM Portacapture X8 Recorder']],
+ [/TASCAM/i,['Deity TC-1 Timecode']],
+ [/Generator/i,['30m Generator Cable','Extension Cables and Reels']],
+ [/Oil Haze/i,['Haze Liquid (Oil)']],[/Water Haze/i,['Haze Liquid (Water)']],[/Smoke Machine/i,['Smoke Liquid (Oil)']],
+];
+function drawSug(){
+  const have=new Set(cart.map(x=>x.n)),out=[];
+  for(const x of cart)for(const [re,list] of SUG)if(re.test(x.n))for(const n of list)if(ITEMS[n]&&!have.has(n)&&!out.includes(n))out.push(n);
+  const top=out.slice(0,4);$('#sug').classList.toggle('hide',!top.length);
+  $('#sugl').innerHTML=top.map(n=>{const it=ITEMS[n],o=it.opts[0];return `<div class="sr"><span>${esc(n)}<small>${o.p?peso(o.p)+' '+it.unit:''}</small></span><button type="button" class="ab" data-add="${esc(n)}">+ Add</button></div>`}).join('');
+}
+function parts(){const g=[],cr=[],ex=[];for(const x of cart){const it=ITEMS[x.n];if(!it)continue;const o=it.opts[x.o]||it.opts[0];const l=`${x.q}x ${x.n}${it.kind==='matrix'?' ('+o.l+')':''}`;if(it.kind==='crew')continue;(it.kind==='exp'?ex:g).push(l)}for(const c of (CREW||[]))cr.push(`${c.q}x ${c.n}`);return {g,cr,ex}}
+const v=id=>{const e=$(id);return e.type==='checkbox'?e.checked:e.value.trim()};
+function listText(){
+  const {g,cr,ex}=parts();
+  const L=['Hi Arrowhead! I would like a quote for this list.',''];
+  const add=(l,id)=>{if(v(id))L.push(l+': '+v(id))};
+  add('Rentee name','#f_name');add('Contact number','#f_tel');add('Email','#f_email');
+  if(v('#f_student'))L.push('Student: Yes'+(v('#f_school')?' ('+v('#f_school')+')':'')+', will show school ID');
+  add('Production','#f_prod');add('Project code','#f_code');add('Billing name','#f_bill');add('TIN','#f_tin');
+  add('Shoot date(s)','#f_date');L.push('Shoot days: '+days());add('Shoot location','#f_loc');
+  add('Payment method','#f_pay');
+  if(g.length)L.push('','Gear:',...g.map(x=>'- '+x));if(cr.length)L.push('','Tentative crew (Arrowhead to confirm):',...cr.map(x=>'- '+x));if(ex.length)L.push('','Expendables:',...ex.map(x=>'- '+x));
+  if(v('#f_note'))L.push('','Notes: '+v('#f_note'));
+  L.push('','Open this list on our site: '+shareURL(),'(Sent from arrowheadcinepoint.com)');
+  return L.join('\\n');
+}
+/* log each sent list to the Requests sheet (once per identical list) */
+const REQ=C.requests||'';
+function logReq(via){
+  saveHist();if(!REQ)return;const t=listText();let h=0;for(const ch of t)h=(h*31+ch.charCodeAt(0))|0;
+  if(store.get('ah_last',0)===h)return;store.set('ah_last',h);
+  const {g,cr,ex}=parts();
+  const d={hp:$('#f_hp').value,name:v('#f_name'),tel:v('#f_tel'),email:v('#f_email'),student:v('#f_student'),school:v('#f_school'),prod:v('#f_prod'),code:v('#f_code'),bill:v('#f_bill'),tin:v('#f_tin'),date:v('#f_date'),days:days(),loc:v('#f_loc'),mode:'',addr:'',pay:v('#f_pay'),gear:g.join('\\n'),crew:cr.join('\\n'),exp:ex.join('\\n'),total:$('#ctot').textContent,note:v('#f_note'),terms:$('#f_terms').checked,items:cart.map(x=>{const it=ITEMS[x.n],o=it.opts[x.o]||it.opts[0];return {n:x.n+(it.kind==='matrix'?' ('+o.l+')':''),q:x.q,k:it.kind,m:it.max||0}}).concat((CREW||[]).map(c=>({n:c.n,q:c.q,k:'crew'}))),crewmode:CREWMODE,ranges:(Array.isArray(form.f_ranges)?form.f_ranges:[]).filter(r=>r[0]||r[1]),via,text:t};
+  try{fetch(REQ,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(d),keepalive:true}).catch(()=>{})}catch(e){}
+}
+function ready(){if(!cart.length){toast('Add some gear first');return false}if(!$('#f_terms').checked){toast('Please agree to the rental terms first');$('.agree').classList.add('need');$('#f_terms').focus();return false}$('.agree').classList.remove('need');if(!$('#f_name').value.trim()||!$('#f_tel').value.trim()){toast('Please add your name and contact number');($('#f_name').value.trim()?$('#f_tel'):$('#f_name')).focus();return false}return true}
+async function copy(t){try{await navigator.clipboard.writeText(t);return true}catch(e){const a=document.createElement('textarea');a.value=t;a.style.position='fixed';a.style.opacity='0';document.body.appendChild(a);a.select();let ok=false;try{ok=document.execCommand('copy')}catch(_){}a.remove();return ok}}
+let tt;function toast(m){const t=$('#toast');const dl=document.querySelector('dialog[open]');(dl||document.body).appendChild(t);t.textContent=m;t.classList.remove('hide');clearTimeout(tt);tt=setTimeout(()=>t.classList.add('hide'),2200)}
+const fields=['f_name','f_tel','f_email','f_student','f_school','f_prod','f_code','f_bill','f_tin','f_date','f_days','f_loc','f_pay','f_note'];
+function toggles(){$('#w_school').classList.toggle('hide',!$('#f_student').checked)}
+for(const f of fields){const el=document.getElementById(f);const ck=el.type==='checkbox';if(form[f]!=null){if(ck)el.checked=!!form[f];else el.value=form[f]}el.addEventListener((el.tagName==='SELECT'||ck)?'change':'input',()=>{form[f]=ck?el.checked:el.value;store.set('ah_form',form);toggles();if(f==='f_days'||f==='f_student'||f==='f_loc')drawCart()})}
+toggles();
+function openDlg(d){try{d.showModal()}catch(e){d.setAttribute('open','')}}
+$('#fab').addEventListener('click',()=>{drawCart();openDlg($('#cart'))});
+$('#cl').addEventListener('click',e=>{const t=e.target;let i;
+  if((i=t.dataset.u)!=null){const it=ITEMS[cart[i].n];if(it.max&&cart[i].q>=it.max)return toast(`We have ${it.max} of these`);cart[i].q++}else if((i=t.dataset.d)!=null){cart[i].q--;if(cart[i].q<1)cart.splice(i,1)}else if((i=t.dataset.r)!=null)cart.splice(i,1);else return;save();drawCart()});
+$('#cl').addEventListener('change',e=>{const i=e.target.dataset.o;if(i!=null){cart[i].o=+e.target.value;save();drawCart()}});
+function flash(b,ok,msg){const t=b.dataset.t||(b.dataset.t=b.textContent);b.textContent=(ok?'\u2713 ':'')+msg;b.classList.toggle('done',ok);b.classList.toggle('fail',!ok);setStatus(ok,msg);clearTimeout(b._t);b._t=setTimeout(()=>{b.textContent=t;b.classList.remove('done','fail')},2600)}
+function setStatus(ok,msg){const e=$('#sendst');e.textContent=(ok?'\u2713 ':'')+msg;e.className='sendst '+(ok?'ok':'bad')}
+$('#copyl').addEventListener('click',async e=>{const B=e.currentTarget;if(!ready())return;logReq('Copy list');const ok=await copy(listText());flash(B,ok,ok?'List and link copied':'Could not copy')});
+function msgURL(){const base=C.messenger+(C.messenger.includes('?')?'&':'?')+'text=';let t=listText();
+  if((base+encodeURIComponent(t)).length>2000){const {g,cr,ex}=parts();t=['Hi Arrowhead! Quote request from '+v('#f_name')+' ('+v('#f_tel')+')'+(v('#f_date')?', '+v('#f_date'):'')+', '+days()+' day(s).',...g,...cr,...ex].join('\\n');
+    while((base+encodeURIComponent(t)).length>2000)t=t.slice(0,t.lastIndexOf('\\n'));t+='\\n(Full list copied, please paste below)'}
+  return base+encodeURIComponent(t)}
+$('#sendm').addEventListener('click',async e=>{const B=e.currentTarget;if(!ready())return;logReq('Messenger');const ok=await copy(listText());flash(B,true,'Opening Messenger with your list. Just tap send');setTimeout(()=>{location.href=msgURL()},1200)});
+const hc=n=>{let h=5381;for(const ch of n)h=((h<<5)+h+ch.charCodeAt(0))>>>0;return h.toString(36).slice(-5)};
+function shareURL(){const parts=cart.map(x=>hc(x.n)+(x.q>1||x.o?'*'+x.q:'')+(x.o?'-'+x.o:''));const d=days();
+  return location.origin+location.pathname+'#l='+parts.join('.')+(d>1?'~'+d:'')}
+function estimate(){const w=window.open('','_blank');if(!w)return toast('Allow pop-ups to download the estimate');
+  const d=days(),stu=$('#f_student').checked;let rows='',eq=0,cr=0,ex=0;
+  for(const x of cart){const it=ITEMS[x.n];if(!it)continue;const o=it.opts[x.o]||it.opts[0];const nm=x.n+(it.kind==='matrix'?' ('+o.l+')':'');const line=o.p*x.q;
+    if(it.kind==='crew')cr+=line;else if(it.kind==='exp')ex+=line;else eq+=line;
+    rows+=`<tr><td>${esc(nm)}</td><td class=n>${x.q}</td><td class=n>${o.p?peso(o.p):'On request'}</td><td class=n>${o.p?peso(line):''}</td></tr>`}
+  drawCrew();if(CREW.length){rows+=`<tr><td colspan=4><b>Tentative crew</b> <span class=mute>(we assign the crew; final crew is confirmed in your quote)</span></td></tr>`;for(const c of CREW){const p=(ITEMS[c.n].opts[0]||{}).p||0;cr+=p*c.q;rows+=`<tr><td>${esc(c.n)}</td><td class=n>${c.q}</td><td class=n>${peso(p)}</td><td class=n>${peso(p*c.q)}</td></tr>`}}
+  const eqd=stu?eq/2:eq;const day=eqd+cr;
+  w.document.write(`<!doctype html><html><head><meta charset=utf-8><title>Arrowhead estimate</title><style>body{font-family:Arial,sans-serif;color:#111;max-width:760px;margin:30px auto;padding:0 20px;font-size:13px}h1{font-size:20px;margin:0}table{width:100%;border-collapse:collapse;margin:14px 0}td,th{border-bottom:1px solid #ddd;padding:6px 4px;text-align:left}.n{text-align:right;white-space:nowrap}.tot td{font-weight:700;border:0}.mute{color:#666}@media print{button{display:none}}</style></head><body>
+  <h1>Arrowhead Cinepoint Audio Visual Rental</h1><p class=mute>List rate estimate · ${new Date().toLocaleDateString('en-PH',{year:'numeric',month:'long',day:'numeric'})} · arrowheadcinepoint.com</p>
+  <p>${[esc(v('#f_prod')),v('#f_date')?'Shoot: '+esc(v('#f_date')):'',d+' shoot day'+(d>1?'s':'')].filter(Boolean).join(' · ')}${v('#f_name')?'<br>Prepared for '+esc(v('#f_name')):''}</p>
+  <table><tr><th>Item</th><th class=n>Qty</th><th class=n>Rate</th><th class=n>Per day</th></tr>${rows}</table>
+  <table><tr class=tot><td>Equipment per day${stu?' (student 50% off)':''}</td><td class=n>${peso(eqd)}</td></tr><tr class=tot><td>Tentative crew per day</td><td class=n>${peso(cr)}</td></tr>${ex?`<tr class=tot><td>Expendables (billed as used)</td><td class=n>${peso(ex)}</td></tr>`:''}<tr class=tot><td>List rate per day</td><td class=n>${peso(day)}</td></tr></table>
+  <p class=mute>This is a list-rate estimate for budgeting, not a quote. Your actual quote is usually lower: package and multi-day discounts are applied. Rates are in Philippine Peso, per 14-hour shoot day. Subject to availability and our rental terms.</p>
+  <button onclick="print()">Save as PDF / Print</button><script>setTimeout(()=>print(),400)<\\/script></body></html>`);w.document.close()}
+$('#estb').addEventListener('click',()=>{if(!cart.length)return toast('Add some gear first');estimate()});
+$('#submitb').addEventListener('click',()=>{if(!ready())return;const o=$('#sendopts');o.classList.remove('hide');o.scrollIntoView({behavior:'smooth',block:'nearest'})});
+if($('#linkl'))$('#linkl').addEventListener('click',async e=>{const b=e.currentTarget;if(!cart.length)return toast('Add some gear first');const u=shareURL();if(navigator.share&&/Mobi/i.test(navigator.userAgent)){try{await navigator.share({title:'Arrowhead gear list',url:u});return}catch(e){}}{const ok=await copy(u);flash(b,ok,ok?'Share link copied':'Could not copy the link')}});
+function loadShared(){const s2=location.hash.match(/^#l=([\\w.*~-]+)/);
+  if(s2){const map={};for(const n in ITEMS)map[hc(n)]=n;const [lst,d]=s2[1].split('~');
+    cart=lst.split('.').map(t=>{const m=t.match(/^(\\w+)(?:\\*(\\d+))?(?:-(\\d+))?$/);return m&&map[m[1]]?{n:map[m[1]],q:Math.max(1,+m[2]||1),o:+m[3]||0}:null}).filter(Boolean);
+    if(d){$('#f_days').value=d;form.f_days=d;store.set('ah_form',form)}
+    save();history.replaceState(null,'',location.pathname);drawCart();openDlg($('#cart'));toast('Shared list loaded. Add your details, then submit');return}
+  const m=location.hash.match(/^#list=([\\w-]+)/);if(!m)return;
+  try{const j=JSON.parse(decodeURIComponent(escape(atob(m[1].replace(/-/g,'+').replace(/_/g,'/')))));
+    cart=(j.c||[]).filter(x=>ITEMS[x[0]]).map(x=>({n:x[0],o:+x[1]||0,q:Math.max(1,+x[2]||1)}));
+    for(const [k,val] of Object.entries(j.f||{})){const e=document.getElementById(k);if(e&&fields.includes(k)){e.value=val;form[k]=val}}
+    store.set('ah_form',form);save();toggles();history.replaceState(null,'',location.pathname);drawCart();openDlg($('#cart'));toast('Shared list loaded. Add your name and contact, then send')}catch(e){}}
+for(const [id,u] of [['sendv',t=>'viber://forward?text='+encodeURIComponent(t)],['sendw',t=>'https://wa.me/'+C.whatsapp+'?text='+encodeURIComponent(t)]]){const b=document.getElementById(id);if(b)b.addEventListener('click',()=>{if(!ready())return;logReq(id==='sendv'?'Viber':'WhatsApp');flash(b,true,'Opening '+(id==='sendv'?'Viber':'WhatsApp')+' with your list');setTimeout(()=>{location.href=u(listText())},900)})}
+
+/* ---------- photo dialog ---------- */
+const pd=$('#pd');let pdk='';
+function openP(k){const it=ITEMS[k];if(!it)return;pdk=k;const o=it.opts[0];
+  $('#pdi').src=it.ph?it.ph.f:'';$('#pdi').alt=k;$('.pimg').classList.toggle('hide',!it.ph);$('#pdn').textContent=k;
+  $('#pdp').textContent=it.kind==='matrix'?it.opts.map(p=>p.l+': '+peso(p.p)).join(' · ')+' per day':(o.p?peso(o.p)+' '+it.unit:'');
+  $('#pds').textContent=it.spec||'';$('#pdc').textContent=it.inc?(it.kind==='crew'?it.inc:"Includes: "+it.inc):'';$('#pdo').textContent=it.op?'Goes out with: '+it.op:'';$('#pdl').href='gear/'+sid(k)+'.html';$('#pdl').classList.toggle('hide',it.kind==='crew');openDlg(pd)}
+$('#pda').addEventListener('click',()=>{add(pdk);pd.close()});
+document.addEventListener('click',e=>{
+  const a=e.target.closest('[data-add]');if(a){add(a.dataset.add);return}
+  const pl=e.target.closest('[data-plus]');if(pl){add(pl.dataset.plus);return}
+  const mi=e.target.closest('[data-minus]');if(mi){const n=mi.dataset.minus,f=cart.find(x=>x.n===n);if(f){f.q--;if(f.q<1){cart=cart.filter(x=>x!==f);toast(`Removed ${n}`)}save()}return}
+  if(e.target.closest('[data-close]')){e.target.closest('dialog').close();return}
+  if(e.target.tagName==='DIALOG'){e.target.close();return}
+  const tr=e.target.closest('tr.has');if(tr&&(e.target.closest('.th')||e.target.closest('.nm b')||e.target.closest('.more')))openP(tr.dataset.k)});
+
+%%TOOLS%%
+/* ---------- data: built-in, then live from the rate sheet ---------- */
+let filterInit=filter;
+render(parse(ROWS));loadShared();
+(function(){const h=location.hash;let m;if(m=h.match(/^#c=([\\w-]+)/)){history.replaceState(null,'',location.pathname);setTimeout(()=>setFilter(m[1]),50)}else if(m=h.match(/^#add=(\\w+)/)){const map={};for(const n in ITEMS)map[hc(n)]=n;history.replaceState(null,'',location.pathname);if(map[m[1]]){add(map[m[1]]);drawCart();openDlg($('#cart'))}}else if(h==='#paste'){history.replaceState(null,'',location.pathname);setTimeout(()=>openPaste(),100)}else if(m=h.match(/^#q=(.+)/)){history.replaceState(null,'',location.pathname);$('#q').value=decodeURIComponent(m[1]);run()}})();
+function csv(t){const out=[];let row=[],f='',q=false;for(let i=0;i<t.length;i++){const c=t[i];if(q){if(c==='"'){if(t[i+1]==='"'){f+='"';i++}else q=false}else f+=c}else if(c==='"')q=true;else if(c===','){row.push(f);f=''}else if(c==='\\n'){row.push(f);out.push(row);row=[];f=''}else if(c!=='\\r')f+=c}if(f||row.length){row.push(f);out.push(row)}return out}
+fetch(FEED,{cache:'no-store'}).then(r=>r.ok?r.text():Promise.reject()).then(t=>{
+  const rows=csv(t);const m=parse(rows);
+  const nItems=m.sections.reduce((a,s)=>a+s.blocks.reduce((b,x)=>b+x.rows.filter(r=>r.c).length,0),0);
+  if(m.sections.length<8||nItems<80||/#REF!|#N\\/A|Loading/.test(t.slice(0,4000)))return;
+  if(JSON.stringify(rows)===JSON.stringify(ROWS))return;
+  ROWS=rows;render(m);$('#upd').textContent='Rates are live from our rate sheet';
+}).catch(()=>{});
+}
+</script>
+</body></html>'''
+
+TERMS = HEAD + '''<style>
+.doc{max-width:760px}
+.doc h2{font-size:20px;font-weight:800;margin:32px 0 8px}
+.doc p,.doc li{font-size:15px}
+.doc ul{padding-left:20px;margin:0 0 8px}.doc li{margin:4px 0}
+.back{display:inline-block;margin-top:24px;font-weight:600}
+.small{color:var(--mute);font-size:13px}
+</style></head><body>
+<header class="plate"><div class="wrap hd"><img src="%%LOGO%%" alt="Arrowhead Cinepoint logo"><div><h1>Rental terms &amp; student rates</h1><p>Arrowhead Cinepoint Audio Visual Rental · North Caloocan, Metro Manila</p></div></div></header>
+<main class="wrap doc">
+<a class="back" href="gear.html">← Back to gear &amp; rates</a>
+<p class="small">A summary of our rental agreement. The signed rental agreement and billing statement for your job are what apply to that job.</p>
+
+<h2>Rates and shoot days</h2>
+<ul>
+<li>Rates on the rate card are per shoot day, in Philippine Peso.</li>
+<li>A working day is 14 hours, from call time to wrap, including setup and pack-up.</li>
+<li>Renting for several days costs less per day than a single-day rental. Package pricing is available on request.</li>
+<li>Students from any school get 50% off equipment rental with a valid school ID. <a href="#students">How it works</a>.</li>
+<li>Your quote is based on your final gear list, shoot days and location. Confirmations by message are binding.</li>
+</ul>
+
+<h2>Operators and crew</h2>
+<ul>
+<li>All equipment goes out with an Arrowhead operator, unless agreed otherwise for special shoot cases.</li>
+<li>Overtime beyond 14 hours is ₱200 per person per hour, billed per started hour.</li>
+<li>Our crew need 8 straight hours of rest between shifts. Any shortfall in rest is billed as overtime.</li>
+<li>Jobs outside Metro Manila add ₱500 per crew member per day.</li>
+<li>Production provides transport, generator fuel, meals and, where needed, accommodation for our crew, plus a safe and accessible work area.</li>
+</ul>
+
+<h2>Payment</h2>
+<ul>
+<li>100% of the total is due on or before the payment due date. Full payment or verified proof of transfer is needed before release, unless agreed otherwise in writing.</li>
+<li>There is a 3-day grace period. After it, a 2% monthly finance fee, computed daily, applies from the original due date. Repeated late payment ends credit terms.</li>
+<li>No post-dated cheques. A cheque must clear before release. A returned cheque costs ₱1,500 plus bank charges.</li>
+<li>If we have to collect an overdue amount, attorney's fees of 25% of the amount due, plus costs, are added.</li>
+<li>A BIR-registered invoice is issued once payment clears. Our bank details are on your billing statement.</li>
+</ul>
+
+<h2>Release and use</h2>
+<ul>
+<li>Before release, we may ask for a valid ID, a security deposit or proof of insurance. Your details are used only for verification, billing and equipment recovery, in line with the Data Privacy Act.</li>
+<li>Equipment is for the stated production only, used by competent operators. Without our written consent it may not be sub-rented, lent, moved to another production or taken outside the Philippines.</li>
+</ul>
+
+<h2>Late return</h2>
+<ul>
+<li>Equipment returned after the agreed time is charged the full daily rate for each day or part-day it is late.</li>
+<li>Equipment not returned within 24 hours of our written demand, or within 3 days of the return date without written agreement, is treated as lost.</li>
+</ul>
+
+<h2>Loss and damage</h2>
+<ul>
+<li>From release until return, the renter is responsible for the equipment and liable for any loss, theft or damage, except damage caused solely by our crew.</li>
+<li>Repairable damage is charged at repair cost. Loss, theft or damage beyond repair is charged at the current cost of a new equivalent. The daily rate is also charged for each day the item is out of service, up to 30 days.</li>
+<li>Report theft or loss to us immediately, and to the police within 24 hours.</li>
+<li>We inspect returned equipment within 48 hours. Damage found then is charged to the renter.</li>
+<li>If our crew's safety advice on weather, rigging or site conditions is ignored, the renter is fully liable for any resulting loss or damage.</li>
+</ul>
+
+<h2>If equipment fails</h2>
+<ul>
+<li>All equipment is tested before release. If an item fails, we repair or replace it, or refund that item's rental for the affected days.</li>
+<li>We are not liable for lost footage or data, delays, lost shoot days or other indirect loss. Our total liability is capped at the rental fee for the booking. Please back up your media.</li>
+</ul>
+
+<h2>Cancellation and rescheduling</h2>
+<ul>
+<li>24 to 72 hours before call time: 30% of the total.</li>
+<li>Less than 24 hours before call time: 50%.</li>
+<li>After dispatch, or a no-show: 100%.</li>
+<li>One reschedule is allowed with at least 48 hours' notice. Otherwise, a reschedule counts as a cancellation.</li>
+</ul>
+
+<h2 id="students">Student rates</h2>
+<ul>
+<li>Students from any school get <b>50% off equipment rental</b>, for school projects, thesis films and student shorts.</li>
+<li>Tick <b>"I'm a student"</b> in your gear list, then show a valid school ID when we confirm your booking.</li>
+<li>The discount is on equipment. Crew, overtime and expendables are at regular rates.</li>
+</ul>
+
+<h2>Pick-up, delivery and expendables</h2>
+<ul>
+<li>We are based in North Caloocan, at the northern edge of Metro Manila. Please allow extra travel time for pick-up and return. Delivery can be arranged.</li>
+<li>Expendables such as tape and haze liquid are billed for what is used on the day.</li>
+</ul>
+
+<h2 id="privacy">Privacy notice</h2>
+<p>Arrowhead Cinepoint Audio Visual Rental follows the Data Privacy Act of 2012 (Republic Act No. 10173).</p>
+<ul>
+<li><b>What we collect.</b> When you send a list from this site: your name, contact number, email, production and billing name, TIN, shoot dates and location, your gear list and notes. For students, your school. We do not collect payment card details on this site.</li>
+<li><b>Why.</b> To prepare your quote, rental agreement and billing statement, check gear availability, assign crew, contact you about your booking, and issue official receipts and BIR forms.</li>
+<li><b>Who sees it.</b> Only the Arrowhead team handling your booking (owner, operations and equipment custodian). It is stored in our Google Workspace files and email. We do not sell or share it with anyone else, except our accountant or the government when the law requires it.</li>
+<li><b>How long.</b> For as long as your booking and billing are open, then only as long as tax and accounting rules require.</li>
+<li><b>Your rights.</b> You can ask what we hold about you, ask us to correct it, or ask us to delete it when we no longer need it for your booking or the law. You can also file a complaint with the National Privacy Commission.</li>
+<li><b>Contact.</b> Our data protection contact is Adam Dumaguin, owner. Message us on <a href="%%MSG%%">Messenger</a>, Viber or WhatsApp at 0916 687 6334.</li>
+</ul>
+
+<h2>Questions</h2>
+<p>Message us on <a href="%%MSG%%">Messenger</a>, Viber or WhatsApp at 0916 687 6334.</p>
+<a class="back" href="gear.html">← Back to gear &amp; rates</a>
+</main>
+<footer class="wrap">Arrowhead Cinepoint Audio Visual Rental · Caloocan City</footer>
+</body></html>'''
+
+STUDENTS = HEAD + '''<style>
+.doc{max-width:760px}.doc h2{font-size:20px;font-weight:800;margin:30px 0 8px}.doc p,.doc li{font-size:15px}.doc ul,.doc ol{padding-left:20px}.doc li{margin:5px 0}
+.big{font-size:clamp(28px,5vw,44px);font-weight:800;margin:26px 0 4px;line-height:1.1}.back{display:inline-block;margin-top:24px;font-weight:600}
+</style></head><body>
+<header class="plate"><div class="wrap hd"><img src="%%LOGO%%" alt="Arrowhead Cinepoint logo"><div><h1>Student rates</h1><p>Arrowhead Cinepoint Audio Visual Rental · North Caloocan, Metro Manila</p></div></div></header>
+<main class="wrap doc">
+<a class="back" href="gear.html">← Back to gear &amp; rates</a>
+<p class="big">50% off equipment rental</p>
+<p>For students from any school, for school projects, thesis films and student shorts.</p>
+<h2>How it works</h2>
+<ol>
+<li>Build your gear list on the <a href="gear.html">gear &amp; rates page</a> and tick <b>"I'm a student"</b> in your list. The list shows your student rate.</li>
+<li>Send the list to us on Messenger, Viber or WhatsApp.</li>
+<li>Show a valid school ID when we confirm your booking.</li>
+</ol>
+<h2>Good to know</h2>
+<ul>
+<li>The 50% discount is on equipment rental. Crew, overtime and expendables are at regular rates.</li>
+<li>All equipment goes out with an Arrowhead operator, unless agreed otherwise.</li>
+<li>Our usual <a href="terms.html">rental terms</a> apply, including payment before release.</li>
+</ul>
+<h2>Questions?</h2>
+<p>Message us on <a href="%%MSG%%">Messenger</a>, Viber or WhatsApp at 0916 687 6334. We are happy to help you plan your shoot.</p>
+<a class="back" href="gear.html">← Back to gear &amp; rates</a>
+</main>
+<footer class="wrap">Arrowhead Cinepoint Audio Visual Rental · Caloocan City</footer>
+</body></html>'''
+
+FAQS = [
+ ("How do I get a quote?", 'Add the gear you need on the <a href="gear.html">gear &amp; rates page</a> with the + Add button, open <b>My list</b>, fill in your details and tap <b>Send to Messenger page</b>. You can also send it on Viber or WhatsApp. We reply with your quote.'),
+ ("Why is my quote lower than the list rate?", "The rate card shows our list rates. Your quote applies package and multi-day discounts, so it usually comes in lower."),
+ ("Does the equipment come with an operator?", "Yes. All equipment goes out with an Arrowhead operator, unless agreed otherwise for special shoot cases. Operator and crew day rates are in the Crew section of the rate card."),
+ ("What counts as a shoot day?", "A shoot day is 14 hours, from call time to wrap, including setup and pack-up. Overtime beyond 14 hours is ₱200 per person per hour, billed per started hour."),
+ ("Does the quantity on the rate card mean it is free on my date?", "No. The quantity is how many we have in total. We confirm availability for your dates when we reply to your list."),
+ ("Where are you, and do you deliver?", "We are based in North Caloocan, at the northern edge of Metro Manila. You can pick up from us, or ask for delivery when you send your list."),
+ ("Do I choose the crew?", "No. We assign the crew from your gear list. Your list shows a tentative crew so you can see the cost, and we confirm the final crew in your quote. Gear like the Ronin 2, car mounts, playback, Maxi stand, jib, dolly and generators always goes out with its operator."),
+ ("Do you work outside Metro Manila?", "Yes. Jobs outside Metro Manila add ₱500 per crew member per day."),
+ ("Do students get a discount?", 'Yes. Students from any school get 50% off equipment rental with a valid school ID. Tick <b>"I\'m a student"</b> in your list. <a href="terms.html#students">More on student rates</a>.'),
+ ("How do I pay?", "100% of the total is due on or before the payment due date, and full payment or proof of transfer is needed before release unless agreed in writing. We take bank transfer, and cheques must clear before release (no post-dated cheques). A BIR-registered invoice is issued once payment clears."),
+ ("What do you need from me before release?", "We may ask for a valid ID, a security deposit or proof of insurance. Your details are used only for verification, billing and equipment recovery."),
+ ("What if I need to cancel or reschedule?", "Cancelling 24 to 72 hours before call time costs 30% of the total, less than 24 hours 50%, and after dispatch or a no-show 100%. One reschedule is allowed with at least 48 hours' notice."),
+ ("What if equipment fails or gets damaged?", 'All equipment is tested before release. If an item fails, we repair or replace it, or refund that item for the affected days. Loss or damage during the rental is charged to the renter. See the <a href="terms.html">rental terms</a> for details.'),
+ ("Are expendables included?", "No. Expendables like tape and haze liquid are billed for what is used on the day."),
+]
+FAQ_HTML = HEAD + """<style>
+.doc{max-width:760px}.back{display:inline-block;margin-top:24px;font-weight:600}
+.faq details{border-bottom:1px solid var(--line);padding:4px 0}.faq summary{cursor:pointer;font-weight:700;font-size:16px;padding:14px 28px 14px 0;list-style:none;position:relative}
+.faq summary::-webkit-details-marker{display:none}.faq summary::after{content:'+';position:absolute;right:4px;top:12px;font-size:20px;font-weight:600;color:var(--mute)}
+.faq details[open] summary::after{content:'−'}.faq p{margin:0 0 16px;font-size:15px;color:var(--ink)}
+</style></head><body>
+<header class="plate"><div class="wrap hd"><img src="%%LOGO%%" alt="Arrowhead Cinepoint logo"><div><h1>Frequently asked questions</h1><p>Arrowhead Cinepoint Audio Visual Rental · North Caloocan, Metro Manila</p></div></div></header>
+<main class="wrap doc"><a class="back" href="gear.html">← Back to gear &amp; rates</a>
+<div class="faq" style="margin-top:14px">""" + "".join(f"<details><summary>{q}</summary><p>{a}</p></details>" for q,a in FAQS) + """</div>
+<p style="margin-top:22px">Still have a question? <a href="%%MSG%%">Message us on Messenger</a>, or Viber / WhatsApp at 0916 687 6334.</p>
+<a class="back" href="gear.html">← Back to gear &amp; rates</a></main>
+<footer class="wrap">Arrowhead Cinepoint Audio Visual Rental · Caloocan City</footer>
+</body></html>"""
+
+def xlinks(cls):
+    o = ''
+    if CONTACT['viber']: o += f'<a class="{cls}" href="viber://chat?number=%2B{CONTACT["viber"]}">Viber</a>'
+    if CONTACT['whatsapp']: o += f'<a class="{cls}" href="https://wa.me/{CONTACT["whatsapp"]}">WhatsApp</a>'
+    if CONTACT['phone']: o += f'<a class="{cls}" href="tel:{CONTACT["phone"].replace(" ", "")}">Call {CONTACT["phone"]}</a>'
+    return o
+xsend = ''
+if CONTACT['viber']: xsend += '<button class="btn ghost" id="sendv">Send on Viber</button>'
+if CONTACT['whatsapp']: xsend += '<button class="btn ghost" id="sendw">Send on WhatsApp</button>'
+
+def nav_html(path):
+    p = '../' * path.count('/')
+    cur = 'home' if path == '' else 'gear' if (path.startswith('gear')) else 'terms' if path.startswith('terms') else 'faq' if path.startswith('faq') else ''
+    L = [('home', p or './', 'Home'), ('gear', p + 'gear.html', 'Gear &amp; rates'), ('terms', p + 'terms.html', '<span class="lg">Terms &amp; student rates</span><span class="sm">Terms</span>'), ('faq', p + 'faq.html', 'FAQ')]
+    links = ''.join(f'<a href="{h}"' + (' aria-current="page"' if k == cur else '') + f'>{t}</a>' for k, h, t in L)
+    return (f'<header class="topnav"><div class="wrap"><a class="logo" href="{p or "./"}"><img src="%%LOGO%%" alt="">Arrowhead Cinepoint</a>'
+            f'<nav aria-label="Main">{links}</nav><a class="msg" href="%%MSG%%">Message us</a></div></header>')
+MOTION_JS = "<script>(function(){\nvar rm=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;\n// photos fade in as they load\nvar sel='.th img,.ci img,.card img,.cat2 img,.pic img,.wkp img,#pdi';\nfunction mark(i){if(i.complete&&i.naturalWidth)i.classList.add('ld')}\nfunction prep(root){if(rm)return;(root||document).querySelectorAll(sel).forEach(function(i){if(!i.classList.contains('fi')){i.classList.add('fi');mark(i)}})}\ndocument.addEventListener('load',function(e){var t=e.target;if(t&&t.tagName==='IMG')t.classList.add('ld')},true);\nprep();new MutationObserver(function(m){m.forEach(function(r){r.addedNodes.forEach(function(n){if(n.nodeType===1){if(n.matches&&n.matches(sel)&&!n.classList.contains('fi')){n.classList.add('fi');mark(n)}else prep(n)}})})}).observe(document.body,{childList:true,subtree:true});\n// sections fade up on scroll (home and gear detail pages)\nif(!rm&&'IntersectionObserver' in window){var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}})},{rootMargin:'0px 0px -8% 0px'});\ndocument.querySelectorAll('main .sec2, .item').forEach(function(el){el.classList.add('rv');io.observe(el)})}\n// dialogs animate out before closing\nif(!rm&&window.HTMLDialogElement){var C=HTMLDialogElement.prototype.close;HTMLDialogElement.prototype.close=function(v){var d=this;if(!d.open||d.classList.contains('closing'))return C.call(d,v);d.classList.add('closing');setTimeout(function(){d.classList.remove('closing');C.call(d,v)},150)}}\n})();</script>"
+DEF_DESC = 'Camera, lens, lighting, grip and crew rental in Metro Manila. See day rates, build your gear list and get a quote from Arrowhead Cinepoint, North Caloocan.'
+def fill(t, title, desc=DEF_DESC, path=''):
+    if 'class="topnav"' not in t: t = t.replace('<body>', '<body>' + nav_html(path), 1)
+    i = t.rfind('</body>')
+    if i >= 0 and 'prefers-reduced-motion: reduce' not in t: t = t[:i] + MOTION_JS + t[i:]
+    return (t.replace('%%DESC%%', desc).replace('%%CANON%%', SITE + path).replace('%%TITLE%%', title).replace('%%SITE%%', SITE).replace('%%LOGO%%', LOGO)
+             .replace('%%MSG%%', CONTACT['messenger']).replace('%%UPDATED%%', UPDATED)
+             .replace('%%XLINKS%%', xlinks('')).replace('%%XBTNS%%', xlinks('btn ghost')).replace('%%XSEND%%', xsend)
+             .replace('%%FEED%%', FEED_ID)
+             .replace('%%CONTACT%%', json.dumps(CONTACT))
+             .replace('%%PH%%', json.dumps(PH, ensure_ascii=False).replace('</', '<\\/'))
+             .replace('%%TOOLS%%', open(D + 'tools_js.txt').read()).replace('%%ROWS%%', json.dumps(ROWS, ensure_ascii=False).replace('</', '<\\/')))
+
+open(D + 'web/gear.html', 'w').write(fill(INDEX, 'Gear and day rates · Arrowhead Cinepoint', 'Day rates for cameras, cinema lens sets, LED lighting, grip, car rigs and crew. Build your list and get a quote from Arrowhead Cinepoint, Metro Manila.', 'gear.html'))
+open(D + 'web/faq.html', 'w').write(fill(FAQ_HTML, 'FAQ · Arrowhead Cinepoint', 'Answers about renting gear from Arrowhead Cinepoint: quotes, payment, pick-up, crew, student rates and more.', 'faq.html'))
+open(D + 'web/terms.html', 'w').write(fill(TERMS, 'Rental terms and student rates · Arrowhead Cinepoint', 'Rental terms of Arrowhead Cinepoint Audio Visual Rental, plus 50% student rates on equipment with a valid school ID.', 'terms.html'))
+open(D + 'web/students.html', 'w').write('<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Student rates</title><meta http-equiv="refresh" content="0; url=terms.html#students"><link rel="canonical" href="terms.html#students"></head><body><a href="terms.html#students">Student rates</a></body></html>')
+print('ok', len(PH), len(ROWS))

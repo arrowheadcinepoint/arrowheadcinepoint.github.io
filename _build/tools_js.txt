@@ -1,0 +1,179 @@
+/* ---------- paste a gear list ---------- */
+const STOP=new Set(['x','pcs','pc','pcs.','units','unit','and','with','w','the','a','of','for','pls','please','need','kit','full','set','sets','qty','nos','no','piece','pieces','day','days']);
+const toks=s=>String(s).toLowerCase().replace(/[’']/g,'').split(/[^a-z0-9#.]+/).map(t=>t.replace(/^[#.]+|[.]+$/g,'')).filter(Boolean).map(t=>t.length>3&&/ies$/.test(t)?t.slice(0,-3)+'y':(t.length>3&&/[^s]s$/.test(t)?t.slice(0,-1):t));
+const compact=s=>String(s).toLowerCase().replace(/[^a-z0-9]/g,'');
+let IDX=null;
+function buildIdx(){IDX=Object.values(ITEMS).filter(it=>it.kind!=='crew').map(it=>{const tk=toks(it.name);return {n:it.name,tk:new Set(tk),all:tk,cp:compact(it.name),sec:it.sec}})}
+function score(line){
+  const lt=toks(line).filter(t=>!STOP.has(t));if(!lt.length)return [];
+  const big=[];for(let i=0;i<lt.length-1;i++)big.push(lt[i]+lt[i+1]);
+  const out=[];
+  for(const e of IDX){let s=0,hitDigit=false,hits=0;
+    for(const t of lt){const w=/\d/.test(t)?3:(t.length<=2?0.6:1);
+      if(e.tk.has(t)){s+=w;hits++;if(/\d/.test(t))hitDigit=true}
+      else if(t.length>=3&&e.cp.includes(t)){s+=w*0.7;hits++;if(/\d/.test(t))hitDigit=true}
+      else if(/\d/.test(t))s-=0.8}
+    for(const b of big)if(b.length>=4&&e.cp.includes(b))s+=0.8;
+    const miss=e.all.filter(t=>!STOP.has(t)&&!lt.some(x=>x===t||(x.length>=3&&t.includes(x))||(t.length>=3&&x.includes(t)))).length;
+    s-=miss*0.25;
+    if(compact(line).includes(e.cp)&&e.cp.length>=5)s+=2;
+    if(/kit|set|package/i.test(e.n))s+=0.2;
+    if(hits&&(s>=1.4||hitDigit))out.push({n:e.n,s})}
+  return out.sort((a,b)=>b.s-a.s).slice(0,4)}
+function splitLines(txt){
+  const out=[];
+  for(let l of txt.split(/\n|;|\u2022|\t/)){l=l.trim();if(!l)continue;let d=0,cur='';
+    for(const ch of l){if(ch==='('||ch==='[')d++;if(ch===')'||ch===']')d=Math.max(0,d-1);if(ch===','&&!d){out.push(cur);cur=''}else cur+=ch}out.push(cur)}
+  return out.map(l=>l.trim().replace(/^[-*\u2013\u2014]+\s*/,'').replace(/^\d{1,2}[.)]\s+/,'').trim()).filter(l=>l&&!/^(gear|crew|camera|cameras|lighting|grip|lights|lens(es)?|sound|expendables|notes?|gear list)\s*:?\s*$/i.test(l)&&!isHead(l))}
+const isHead=l=>/:\s*$/.test(l)||(l===l.toUpperCase()&&!/\d/.test(l)&&l.length<=32&&/CAMERA|LENS|POWER|VIDEO|LIGHT|GRIP|STAND|UTILIT|CONSUMABLE|SOUND|AUDIO|CREW|EXPENDABLE|SUPPORT|ACCESSOR|MISC|VILLAGE|CONTROL|SHAPING|FILTER|GIMBAL|MONITOR|OTHERS?/.test(l));
+function qtyOf(l){let m;
+  if(m=l.match(/^\s*(\d{1,2})\s*(x|pcs?|units?|×)\s*/i))return [+m[1],l.slice(m[0].length)];
+  if(m=l.match(/(^|[\s,(-])(x|×)\s*(\d{1,2})\s*\)?\s*$/i))return [+m[3],l.slice(0,m.index)];
+  if(m=l.match(/\s*\(\s*(\d{1,2})\s*(pcs?|x)?\s*\)\s*$/i))return [+m[1],l.slice(0,m.index)];
+  if(m=l.match(/^\s*(\d)\s+(?=[a-z])/i))return [+m[1],l.slice(m[0].length)];
+  return [1,l]}
+let PROWS=[];
+function matchPaste(){
+  if(!IDX)buildIdx();
+  PROWS=splitLines($('#pastet').value).slice(0,80).map(raw=>{const [q,rest]=qtyOf(raw);const c=score(rest);return {raw,q,c,pick:c.length&&c[0].s>=1.4?0:-1}});
+  drawPaste()}
+function drawPaste(){
+  const ok=PROWS.filter(r=>r.pick>=0).length;
+  $('#pres').innerHTML=PROWS.length?`<p class="lead">Matched ${ok} of ${PROWS.length}. Check each line, change the match if needed, then add them all.</p>`+PROWS.map((r,i)=>{
+    const opts=r.c.map((c,j)=>`<option value="${j}"${j===r.pick?' selected':''}>${esc(c.n)}</option>`).join('')+`<option value="-1"${r.pick<0?' selected':''}>Not on the list, ask Arrowhead</option>`;
+    return `<div class="pr${r.pick<0?' miss':''}"><div class="praw">${esc(r.raw)}</div><div class="prm"><input type="number" min="1" max="99" value="${r.q}" data-pq="${i}" aria-label="Quantity"><select data-ps="${i}" aria-label="Match for ${esc(r.raw)}">${opts}</select></div></div>`}).join(''):'';
+  $('#padd').classList.toggle('hide',!PROWS.length)}
+$('#pres').addEventListener('change',e=>{const t=e.target;if(t.dataset.ps!=null){PROWS[t.dataset.ps].pick=+t.value;t.closest('.pr').classList.toggle('miss',+t.value<0)}if(t.dataset.pq!=null)PROWS[t.dataset.pq].q=Math.max(1,Math.min(99,+t.value||1))});
+function openPaste(){$('#pres').innerHTML='';$('#padd').classList.add('hide');openDlg($('#paste'));setTimeout(()=>$('#pastet').focus(),50)}
+for(const id of ['pasteb','pasteb2','pasteb3']){const b=document.getElementById(id);if(b)b.addEventListener('click',()=>{if($('#cart').open)$('#cart').close();openPaste()})}
+$('#pmatch').addEventListener('click',()=>{if(!$('#pastet').value.trim())return toast('Paste your gear list first');matchPaste()});
+$('#padd').addEventListener('click',()=>{let n=0;const miss=[];
+  for(const r of PROWS){if(r.pick<0){miss.push(r.raw);continue}const nm=r.c[r.pick].n,it=ITEMS[nm];if(!it)continue;
+    const f=cart.find(x=>x.n===nm);let q=r.q;if(f)f.q+=q;else cart.push({n:nm,o:0,q});n++}
+  clamp();
+  if(miss.length){const add='Not on the rate card, please advise: '+miss.join(', ');const cur=$('#f_note').value.trim();if(!cur.includes(add)){$('#f_note').value=(cur?cur+'\n':'')+add;form.f_note=$('#f_note').value;store.set('ah_form',form)}}
+  save();$('#paste').close();$('#pastet').value='';drawCart();openDlg($('#cart'));
+  toast(`Added ${n} ${n===1?'item':'items'}`+(miss.length?`. ${miss.length} unmatched added to Notes`:''))});
+
+/* ---------- did you forget? ---------- */
+const firstIn=(names)=>names.find(n=>ITEMS[n]);
+function checks(){
+  const have=new Set(cart.map(x=>x.n)),sec=new Set(cart.map(x=>ITEMS[x.n]&&ITEMS[x.n].sec)),out=[];
+  const its=cart.map(x=>ITEMS[x.n]).filter(Boolean);
+  const cams=its.filter(it=>it.sec==='CAMERAS');
+  if(cams.length&&!sec.has('LENSES')&&!cams.some(it=>/lens|mm\b|zoom/i.test(it.inc||'')))out.push({t:'You have a camera but no lens yet.',f:'lenses',fl:'Browse lenses'});
+  const lights=its.filter(it=>it.sec==='LIGHTING');
+  if(lights.length&&!sec.has('STANDS AND GRIP')){const s=firstIn(['C-stand','Hi-roller Stand','Wind up stand']);out.push({t:'You have lights but no stands.',a:s,f:'stands-and-grip',fl:'Browse grip'})}
+  if(lights.some(it=>/1200|720|500/.test(it.name))&&!sec.has('POWER')){out.push({t:'Big lights usually need a generator or power on location.',f:'power',fl:'Browse power'})}
+  if(lights.length&&!have.has('Sandbag')&&ITEMS['Sandbag']&&sec.has('STANDS AND GRIP'))out.push({t:'Sandbags keep stands safe outdoors.',a:'Sandbag'});
+  return out.slice(0,5)}
+function drawCheck(){const c=checks();$('#chk').classList.toggle('hide',!c.length);
+  $('#chkl').innerHTML=c.map(o=>{const it=o.a&&ITEMS[o.a];return `<div class="sr"><span>${esc(o.t)}${it?`<small>${esc(o.a)}${it.opts[0].p?' · '+peso(it.opts[0].p)+' '+it.unit:''}</small>`:''}</span>${it?`<button type="button" class="ab" data-add="${esc(o.a)}">+ Add</button>`:''}${o.f?`<button type="button" class="ab ghost2" data-goto="${o.f}">${esc(o.fl)}</button>`:''}</div>`}).join('')}
+document.addEventListener('click',e=>{const g=e.target.closest('[data-goto]');if(g){$('#cart').close();setFilter(g.dataset.goto)}});
+
+/* ---------- last lists (reorder) ---------- */
+function saveHist(){if(!cart.length)return;const h=store.get('ah_hist',[]);const sig=JSON.stringify(cart.map(x=>[x.n,x.o,x.q]));
+  const rec={d:Date.now(),p:$('#f_prod').value.trim(),c:cart.map(x=>[x.n,x.o,x.q])};const k=h.findIndex(r=>JSON.stringify(r.c)===sig);if(k>=0)h.splice(k,1);h.unshift(rec);store.set('ah_hist',h.slice(0,5));drawHist()}
+function drawHist(){const h=store.get('ah_hist',[]).filter(r=>r.c.some(x=>ITEMS[x[0]]));
+  const fmt=r=>{const n=r.c.reduce((a,x)=>a+x[2],0);return `${r.p?esc(r.p)+' · ':''}${new Date(r.d).toLocaleDateString('en-PH',{month:'short',day:'numeric'})} · ${n} ${n===1?'item':'items'}`};
+  $('#hist').classList.toggle('hide',!h.length);
+  $('#histl').innerHTML=h.slice(0,3).map((r,i)=>`<span class="hitem"><button type="button" class="ab" data-hist="${i}">Reorder: ${fmt(r)}</button><button type="button" class="hx" data-histx="${i}" aria-label="Remove this list from history">×</button></span>`).join('')+'<button type="button" class="linkb hclr" data-histclr>Clear history</button>'}
+document.addEventListener('click',e=>{const x=e.target.closest('[data-histx]');if(x){const h=store.get('ah_hist',[]).filter(r=>r.c.some(y=>ITEMS[y[0]]));const r=h[+x.dataset.histx];store.set('ah_hist',store.get('ah_hist',[]).filter(q=>q!==r&&JSON.stringify(q)!==JSON.stringify(r)));drawHist();toast('Removed from history');return}
+  if(e.target.closest('[data-histclr]')){store.set('ah_hist',[]);drawHist();toast('History cleared')}});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-hist]');if(!b)return;const r=store.get('ah_hist',[]).filter(r=>r.c.some(x=>ITEMS[x[0]]))[+b.dataset.hist];if(!r)return;
+  cart=r.c.filter(x=>ITEMS[x[0]]).map(x=>({n:x[0],o:+x[1]||0,q:+x[2]||1}));save();drawCart();openDlg($('#cart'));toast('Last list loaded. Update your dates, then send')});
+
+/* ---------- compact view ---------- */
+function setCompact(on){document.body.classList.toggle('compact',on);$('#compactb').setAttribute('aria-pressed',on);$('#compactb').textContent=on?'Photo view':'Compact view';store.set('ah_compact',on)}
+$('#compactb').addEventListener('click',()=>setCompact(!document.body.classList.contains('compact')));
+setCompact(!!store.get('ah_compact',false));
+
+/* ---------- tentative crew (Marvin's method: roles come from the gear) ---------- */
+var CREW=[];var CREWMODE='crew';
+const MM=/manila|metro|ncr|quezon|\bqc\b|makati|taguig|bgc|pasig|mandaluyong|san juan|marikina|caloocan|malabon|navotas|valenzuela|pasay|para[ñn]aque|las pi[ñn]as|muntinlupa|alabang|pateros|ortigas|cubao|fairview|novaliches/i;
+function outOfTown(){const l=$('#f_loc').value.trim();return !!l&&!MM.test(l)}
+function computeCrew(mode){
+  const its=cart.map(x=>({it:ITEMS[x.n],q:x.q,n:x.n})).filter(o=>o.it&&o.it.kind!=='crew'&&o.it.kind!=='exp');
+  if(!its.length)return [];
+  const has=re=>its.filter(o=>re.test(o.n)).reduce((a,o)=>a+o.q,0);
+  const R=[];const put=(n,q,why)=>{if(!ITEMS[n]||q<1)return;const f=R.find(r=>r.n===n);if(f)f.q+=q;else R.push({n,q,why})};
+  const moto=has(/MotoCrane/i);
+  /* gear that always goes out with its operator */
+  if(has(/Ronin 2 Full Kit/i))put('Ronin R2 Technician',1,'The Ronin 2 goes out with its technician');
+  if(has(/Hard Rig|Hydra|Mamba/i)){put('Car Rigger',1,'Car mounts are rigged by our car rigger');put('Car Rig Grip (Utility)',has(/Hard Rig|Hydra/i)?2:1,'Helps rig and de-rig the car mount')}
+  const pb=has(/Playback$/i),vtr=has(/VTR Rack System/i);
+  if(pb||vtr){put('Video Assist Operator (with system)',1,'The playback system goes out with its operator');put('Video Assist Assistant',has(/SWIT Playback/i)?2:1,'Runs cables and monitors for playback')}
+  const maxi=has(/Maxi Stand/i);if(maxi)put('Maxi Operator',maxi,'The Maxi stand goes out with its operator');
+  const dd=has(/Doorway Dolly/i);if(dd)put('Doorway Dolly Operator',1,'The doorway dolly goes out with its operator');
+  const jib=has(/Jimmy Jib/i);if(jib)put('Jib Operator',1,'The jib goes out with its operator');
+  const g12=has(/12KVA/i),g4=has(/4KVA/i);
+  if(g12||g4)put('Generator Operator / Power Lead',1,'Generators run with a power lead');
+  if(g12)put('Generator Operator Assistant',1,'Cable runs for the 12KVA generator');
+  const rest=its.filter(o=>!/MotoCrane/i.test(o.n));
+  if(mode==='crew'){
+    const cams=has(/PYXIS|FX6/i),rs=has(/RS4 Pro|RS3 Pro/i);
+    if(cams){if(rs){put('Camera and RS3/4 Ronin Technician',1,'Runs the camera and the RS gimbal');if(cams>1)put('Camera Technician',cams-1,'One per camera')}else put('Camera Technician',cams,cams>1?'One per camera':'Looks after the camera package')}
+    else if(rs)put('Camera and RS3/4 Ronin Technician',1,'Builds and balances the RS gimbal');
+    else if(its.some(o=>o.it.sec==='LENSES'))put('Camera Department Utility',1,'Looks after the lenses');
+    if(!pb&&!vtr&&(cams||has(/Monitor|Transmitter/i)))put('Video Assist Operator (patch only)',1,'Patches the monitors for video village');
+    const big=has(/1200|720|F600Bi/i),bigF=has(/(12x12|20x20) (Butterfly|Tubular Frame)/i);
+    const mid=has(/Nanlite (500|300)|F22C|FL200R|MixPanel/i);
+    const small=its.filter(o=>o.it.sec==='LIGHTING').reduce((a,o)=>a+o.q,0)-big-mid;
+    const st=has(/C-stand|Hi-roller|Wind-up|Combo Stand|8x8 Butterfly|10x10 Butterfly/i);
+    let g=0,why='';
+    if(big||bigF){g=big+bigF>=6?6:big+bigF>=4?5:4;why='Big lighting and grip load (1200-class lights or 12x12/20x20 frames)'}
+    else if(mid>=2||st>=4){g=3;why='Medium lighting and grip kit'}
+    else if(mid||small>=3||st){g=2;why='Small lighting kit and stands'}
+    else if(small){g=1;why='A few small lights'}
+    put('Grip / Lighting Technician',g,why);
+    if(dd)put('Dolly Grip (Utility)',1,'Pushes and lays track for the dolly');
+    if(jib)put('Jib Grip (Utility)',1,'Counterweights and assists the jib');
+    if(rest.length){const n=R.reduce((a,r)=>a+r.q,0)+1;R.unshift(n>=10?{n:'Head Crew (Team of 10+)',q:1,why:'Leads a crew of 10 or more'}:{n:'Head Crew',q:1,why:'Leads the crew and checks the gear out and back'})}
+  }else if(rest.length){
+    const val=rest.reduce((a,o)=>a+((o.it.opts[0]||{}).p||0)*o.q,0),cnt=rest.reduce((a,o)=>a+o.q,0);
+    const two=val>=60000||cnt>=25||outOfTown();
+    put('Caretaker',two?2:1,two?(outOfTown()?'Out of town: two caretakers look after the gear':'Large package: two caretakers look after the gear'):'Releases the gear and looks after it on set');
+  }
+  const ORD=['Head Crew','Camera','Ronin','Video','Grip','Dolly','Jib','Maxi','Car R','Generator','Caretaker'];const oi=n=>{const i=ORD.findIndex(k=>n.startsWith(k));return i<0?99:i};
+  return R.filter(r=>ITEMS[r.n]).sort((x,y)=>oi(x.n)-oi(y.n));
+}
+function drawCrew(){
+  CREW=cart.length?computeCrew(CREWMODE||'gear'):[];
+  const box=$('#crewb');box.classList.toggle('hide',!cart.length);
+  for(const r of document.querySelectorAll('input[name=cm]'))r.checked=r.value===CREWMODE;
+  let t=0;
+  $('#crl').innerHTML=CREW.map(c=>{const p=(ITEMS[c.n].opts[0]||{}).p||0;t+=p*c.q;return `<li><div><div class="cn">${esc(c.n)}</div><div class="cp">${p?peso(p)+' per person per day':''}<span class="why">${esc(c.why)}</span></div></div><span class="cq">× ${c.q}</span></li>`}).join('');
+  const moto=cart.some(x=>/MotoCrane/i.test(x.n));
+  $('#crn').textContent='Operators, grips and camera crew based on your gear. A crew day is 14 hours.'+(moto?' The MotoCrane package already includes its own crew.':'')+(outOfTown()?' Out of town: add ₱500 per crew member per day. We check crew availability first.':'');
+  return t;
+}
+document.addEventListener('change',e=>{if(e.target.name==='cm'){CREWMODE=e.target.value;store.set('ah_crewmode',CREWMODE);drawCart()}});
+
+/* ---------- shoot dates: pick dates, days are counted for you ---------- */
+const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const MON=['January','February','March','April','May','June','July','August','September','October','November','December'];
+function fmtRange(s,e){const f=d=>MON[d.getMonth()]+' '+d.getDate();if(+s===+e)return f(s)+', '+s.getFullYear();
+  if(s.getFullYear()===e.getFullYear()&&s.getMonth()===e.getMonth())return f(s)+'-'+e.getDate()+', '+s.getFullYear();
+  if(s.getFullYear()===e.getFullYear())return f(s)+' - '+f(e)+', '+s.getFullYear();return f(s)+', '+s.getFullYear()+' - '+f(e)+', '+e.getFullYear()}
+function drRows(){return [...document.querySelectorAll('#drs .drr')]}
+function drRow(a,b){const r=document.createElement('div');r.className='drr';
+  r.innerHTML='<label>From<input type="date" class="d1"></label><label><span>To <small>(if more than 1 day)</small></span><input type="date" class="d2"></label><button type="button" class="drx" aria-label="Remove these dates">×</button>';
+  r.querySelector('.d1').value=a||'';r.querySelector('.d2').value=b||'';$('#drs').appendChild(r);drMarks();return r}
+function drMarks(){const rs=drRows();rs.forEach((r,i)=>{r.querySelector('.drx').hidden=rs.length<2;r.querySelector('.d2').min=r.querySelector('.d1').value||''})}
+function drSync(){
+  const R=drRows().map(r=>[r.querySelector('.d1').value,r.querySelector('.d2').value]);
+  const set=new Set(),txt=[];
+  for(const [a,b] of R){if(!a&&!b)continue;let s=new Date((a||b)+'T00:00'),e=new Date((b||a)+'T00:00');if(e<s)[s,e]=[e,s];
+    if((e-s)/864e5>60)e=new Date(+s+60*864e5);
+    for(const d=new Date(s);d<=e;d.setDate(d.getDate()+1))set.add(ymd(d));txt.push(fmtRange(s,e))}
+  form.f_ranges=R;form.f_date=txt.join(', ');$('#f_date').value=form.f_date;
+  if(set.size){$('#f_days').value=set.size;form.f_days=String(set.size)}
+  store.set('ah_form',form);
+  const dd=days();$('#drn').textContent=set.size?`${set.size} shoot day${set.size>1?'s':''}`:(dd>1?`${dd} shoot days so far. Pick your dates to update.`:'');
+  if($('#cart').open)drawCart();
+}
+$('#drs').addEventListener('change',e=>{if(e.target.matches('.d1')){const r=e.target.closest('.drr'),d2=r.querySelector('.d2');if(d2.value&&d2.value<e.target.value)d2.value=''}drMarks();drSync()});
+$('#drs').addEventListener('click',e=>{const x=e.target.closest('.drx');if(x){x.closest('.drr').remove();drMarks();drSync()}});
+$('#dradd').addEventListener('click',()=>{drRow().querySelector('.d1').focus()});
+(function(){const R=Array.isArray(form.f_ranges)?form.f_ranges.filter(x=>x[0]||x[1]):[];
+  if(R.length){R.forEach(x=>drRow(x[0],x[1]));drSync()}else{drRow();if(!form.f_ranges){form.f_date='';$('#f_date').value=''}drSync()}})();

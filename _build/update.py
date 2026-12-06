@@ -1,0 +1,43 @@
+"""Rebuild arrowheadcinepoint.com from the live rate card.
+
+Run by .github/workflows/rebuild.yml. Fetches the "web" tab of the feed sheet,
+and if the rate card changed (or FORCE=1), regenerates every page and copies
+the output to the site root. Photos are read from, and preview cards written to,
+the site's photos/ folder.
+"""
+import csv, io, json, os, shutil, subprocess, sys, urllib.request
+
+B = os.path.dirname(os.path.abspath(__file__))          # _build/
+ROOT = os.path.dirname(B)                                 # site root
+FEED = 'https://docs.google.com/spreadsheets/d/1HCFDMZSZoKRnO9D4_hnoIUbN78VPEn457L9GnopXOQg/gviz/tq?tqx=out:csv&headers=0&sheet=web'
+
+req = urllib.request.Request(FEED, headers={'User-Agent': 'Mozilla/5.0 arrowhead-rebuild'})
+raw = open(os.environ['FEED_FILE']).read() if os.environ.get('FEED_FILE') else urllib.request.urlopen(req, timeout=60).read().decode('utf-8')
+rows = list(csv.reader(io.StringIO(raw)))
+if len(rows) < 50 or not any('Rate Card' in ' '.join(r) or 'RATE CARD' in ' '.join(r).upper() for r in rows[:5]):
+    sys.exit('Feed looks wrong (%d rows), not rebuilding.' % len(rows))
+fp = os.path.join(B, 'feed.json')
+old = json.load(open(fp)) if os.path.exists(fp) else None
+if old == rows and os.environ.get('FORCE') != '1':
+    print('Rate card unchanged.'); sys.exit(0)
+json.dump(rows, open(fp, 'w'), ensure_ascii=False)
+
+web = os.path.join(B, 'web')
+if os.path.islink(web) or os.path.isfile(web): os.remove(web)
+shutil.rmtree(web, ignore_errors=True)
+os.makedirs(os.path.join(web, 'gear'))
+os.symlink(os.path.join(ROOT, 'photos'), os.path.join(web, 'photos'))
+for f in ('og.png', 'favicon.png', 'apple-touch-icon.png'):
+    if os.path.exists(os.path.join(ROOT, f)): shutil.copy(os.path.join(ROOT, f), web)
+subprocess.check_call([sys.executable, os.path.join(B, 'gen_home.py')], env=dict(os.environ, AH_DIR=B + '/'))
+
+n = 0
+for dp, dn, fn in os.walk(web):
+    if os.path.islink(dp): continue
+    dn[:] = [d for d in dn if not os.path.islink(os.path.join(dp, d))]
+    for f in fn:
+        src = os.path.join(dp, f); rel = os.path.relpath(src, web)
+        if f.endswith(('.html', '.xml', '.txt')):
+            dst = os.path.join(ROOT, rel); os.makedirs(os.path.dirname(dst), exist_ok=True); shutil.copy(src, dst); n += 1
+shutil.rmtree(web, ignore_errors=True)
+print('Rebuilt %d pages.' % n)
