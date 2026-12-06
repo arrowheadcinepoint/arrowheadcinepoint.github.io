@@ -119,7 +119,7 @@ dialog{border:0;padding:0;border-radius:12px;background:var(--bg);color:var(--in
 .cl{list-style:none;margin:0 0 14px;padding:0;border-top:1px solid var(--line)}
 .cl li{display:grid;grid-template-columns:1fr auto auto;gap:6px 10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
 .cl .cn{font-weight:600;font-size:14px}.cl .cp{font-size:12.5px;color:var(--mute)}
-.qty{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:99px}.qty button{width:36px;height:36px;border:0;background:none;color:var(--ink);font-size:18px;cursor:pointer;border-radius:99px}.qty span{min-width:22px;text-align:center;font-weight:600;font-variant-numeric:tabular-nums}
+.qty{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:99px}.qty button{width:36px;height:36px;border:0;background:none;color:var(--ink);font-size:18px;cursor:pointer;border-radius:99px}.qty button:disabled{opacity:.3;cursor:not-allowed}.qty span{min-width:22px;text-align:center;font-weight:600;font-variant-numeric:tabular-nums}
 .rm{border:0;background:none;color:var(--mute);text-decoration:underline;font:inherit;font-size:12.5px;cursor:pointer;padding:6px}
 .cl select{font:inherit;font-size:13px;padding:4px 6px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);margin-top:4px}
 .fm{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}.fm label{display:grid;gap:4px;font-size:12.5px;font-weight:600;color:var(--mute)}.fm .full{grid-column:1/-1}
@@ -225,7 +225,8 @@ function table(b,sec){
     if(r.g){o.push(`<tr class="g"><td colspan="${cols.length+1}">${esc(r.g)}</td></tr>`);continue}
     const c=r.c,name=c[0],ph=PH[name];
     const opts=k==='matrix'?[2,3,4,5].map(j=>({l:h[j],p:num(c[j])})):[{l:'',p:num(c[4])}];
-    ITEMS[name]={name,kind:k,opts,sec,inc:c[1],spec:c[7],op:c[6],ph,unit:k==='exp'?'per unit':(k==='crew'?'per person per day':'per day'),hdr:h,row:c};
+    const max=k==='matrix'?1:(k==='std'&&num(c[3])>0?num(c[3]):0);
+    ITEMS[name]={name,kind:k,max,opts,sec,inc:c[1],spec:c[7],op:c[6],ph,unit:k==='exp'?'per unit':(k==='crew'?'per person per day':'per day'),hdr:h,row:c};
     const tds=cols.map(j=>{
       let v=esc(c[j]);const cl=(isN(j)?'n ':'')+'c'+j+((k==='std'&&j===4)||(k!=='std'&&isN(j))?' pr':'');
       if(j===0){
@@ -267,8 +268,10 @@ const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e)
 let cart=store.get('ah_cart',[]);let form=store.get('ah_form',{});
 const keyOf=(n,o)=>n+'|'+(o||0);
 function save(){store.set('ah_cart',cart);refreshAdds()}
-function add(n){const it=ITEMS[n];if(!it)return;const f=cart.find(x=>x.n===n);if(f)f.q++;else cart.push({n,o:0,q:1});save();toast(`Added ${n}`)}
+function add(n){const it=ITEMS[n];if(!it)return;const f=cart.find(x=>x.n===n);if(f){if(it.max&&f.q>=it.max)return toast(it.max===1?`${n} is already in your list`:`We have ${it.max} of these. All ${it.max} are in your list`);f.q++}else cart.push({n,o:0,q:1});save();toast(`Added ${n}`)}
+function clamp(){for(const x of cart){const it=ITEMS[x.n];if(it&&it.max&&x.q>it.max)x.q=it.max}}
 function refreshAdds(){
+  clamp();
   const inList=new Set(cart.map(x=>x.n));
   for(const b of document.querySelectorAll('[data-add]')){const on=inList.has(b.dataset.add);b.classList.toggle('on',on);b.textContent=on?'✓ Added':'+ Add'}
   const n=cart.reduce((a,x)=>a+x.q,0);$('#fabn').textContent=n;$('#fab').classList.toggle('hide',!n);
@@ -276,12 +279,12 @@ function refreshAdds(){
 }
 function days(){return Math.max(1,parseInt($('#f_days').value)||1)}
 function drawCart(){
-  cart=cart.filter(x=>ITEMS[x.n]);
+  cart=cart.filter(x=>ITEMS[x.n]);clamp();
   $('#cempty').classList.toggle('hide',cart.length>0);
   let tot=0;
   $('#cl').innerHTML=cart.map((x,i)=>{const it=ITEMS[x.n],o=it.opts[x.o]||it.opts[0];const line=o.p*x.q;if(it.kind!=='exp')tot+=line;
     const sel=it.kind==='matrix'?`<br><select data-o="${i}" aria-label="Number of cameras">${it.opts.map((p,j)=>`<option value="${j}"${j===x.o?' selected':''}>${esc(p.l)} · ${peso(p.p)}</option>`).join('')}</select>`:'';
-    return `<li><div><div class="cn">${esc(x.n)}</div><div class="cp">${o.p?peso(o.p)+' '+it.unit:'Rate on request'}</div>${sel}</div><span class="qty"><button type="button" data-d="${i}" aria-label="Less">−</button><span>${x.q}</span><button type="button" data-u="${i}" aria-label="More">+</button></span><button type="button" class="rm" data-r="${i}">Remove</button></li>`}).join('');
+    return `<li><div><div class="cn">${esc(x.n)}</div><div class="cp">${o.p?peso(o.p)+' '+it.unit:'Rate on request'}${it.max>1?` · ${it.max} available`:''}</div>${sel}</div><span class="qty"><button type="button" data-d="${i}" aria-label="Less">−</button><span>${x.q}</span><button type="button" data-u="${i}" aria-label="More"${it.max&&x.q>=it.max?' disabled':''}>+</button></span><button type="button" class="rm" data-r="${i}">Remove</button></li>`}).join('');
   $('#ctot').textContent=peso(tot);
 }
 function listText(){
@@ -305,7 +308,7 @@ for(const f of fields){const el=document.getElementById(f);if(form[f]!=null)el.v
 function openDlg(d){try{d.showModal()}catch(e){d.setAttribute('open','')}}
 $('#fab').addEventListener('click',()=>{drawCart();openDlg($('#cart'))});
 $('#cl').addEventListener('click',e=>{const t=e.target;let i;
-  if((i=t.dataset.u)!=null)cart[i].q++;else if((i=t.dataset.d)!=null){cart[i].q--;if(cart[i].q<1)cart.splice(i,1)}else if((i=t.dataset.r)!=null)cart.splice(i,1);else return;save();drawCart()});
+  if((i=t.dataset.u)!=null){const it=ITEMS[cart[i].n];if(it.max&&cart[i].q>=it.max)return toast(`We have ${it.max} of these`);cart[i].q++}else if((i=t.dataset.d)!=null){cart[i].q--;if(cart[i].q<1)cart.splice(i,1)}else if((i=t.dataset.r)!=null)cart.splice(i,1);else return;save();drawCart()});
 $('#cl').addEventListener('change',e=>{const i=e.target.dataset.o;if(i!=null){cart[i].o=+e.target.value;save();drawCart()}});
 $('#copyl').addEventListener('click',async()=>{if(!cart.length)return toast('Add some gear first');toast(await copy(listText())?'List copied':'Could not copy, please select and copy')});
 $('#sendm').addEventListener('click',async()=>{if(!cart.length)return toast('Add some gear first');await copy(listText());toast('List copied. Paste it in the chat');setTimeout(()=>{location.href=C.messenger},700)});
