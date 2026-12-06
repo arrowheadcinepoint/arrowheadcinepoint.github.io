@@ -192,6 +192,7 @@ dialog{border:0;padding:0;border-radius:12px;background:var(--bg);color:var(--in
 .submitb{display:block;width:100%;margin-top:14px;min-height:52px;font-size:16px}
 .sendopts{margin-top:12px;border:1px solid var(--line);border-radius:10px;padding:14px}.optg .btn.done{background:#1e7e34;border-color:#1e7e34;color:#fff}.optg .btn.fail{border-color:#c0392b;color:#c0392b}.sendst{margin:10px 0 0;font-size:13.5px;font-weight:700;min-height:0}.sendst:empty{display:none}.sendst.ok{color:#1e7e34}.sendst.bad{color:#c0392b}
 .asg{font-size:11.5px;font-weight:700;color:var(--mute);white-space:nowrap}.crewb{margin:14px 0 4px;border:1px solid var(--line);border-radius:10px;padding:12px 14px}.crewb h4{margin:0 0 8px;font-size:14px;font-weight:800}.crewb h4 small{display:block;font-weight:500;font-size:12px;opacity:.7;margin-top:2px}.seg{display:flex;gap:6px;margin:0 0 8px}.seg label{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;border:1px solid var(--line);border-radius:8px;padding:8px 6px;font-size:13px;font-weight:700;cursor:pointer}.seg label:has(input:checked){border-color:currentColor;background:rgba(0,0,0,.04)}.seg input{margin:0}.crl{margin:0!important}.crl li{grid-template-columns:1fr auto!important}.crl li{padding:7px 0!important}.crl .cq{font-weight:800;font-size:14px;white-space:nowrap}.crl .why{display:block;font-size:12px;opacity:.7;margin-top:2px}.crn{margin:8px 0 0;font-size:12.5px;opacity:.8}
+.dr{display:grid;gap:6px}.drl{font-size:12.5px;font-weight:600;color:var(--mute)}.drr{display:grid;grid-template-columns:1fr 1fr 32px;gap:8px;align-items:end}.drr label{min-width:0}.drr input{width:100%;min-width:0}.drr small{font-weight:500;white-space:nowrap;font-size:11px}.drx{height:40px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--mute);font-size:18px;cursor:pointer}.drx[hidden]{visibility:hidden;display:block}#dradd{justify-self:start;font-size:13px}.drn{margin:0;font-size:13px;font-weight:700;color:var(--ink)}.drn:empty{display:none}
 .sendopts h4{margin:0 0 10px;font-size:14px;font-weight:800}
 .optg{display:grid;grid-template-columns:1fr 1fr;gap:8px}.optg .btn{width:100%;justify-content:center;text-align:center}.optg #sendm{grid-column:1/-1}.sendopts .lead{margin:10px 0 0!important;font-size:12.5px}
 @media(max-width:420px){.optg{grid-template-columns:1fr}}
@@ -242,8 +243,7 @@ body.compact .t td{padding-top:5px;padding-bottom:5px}body.compact .ab,body.comp
 <label>Billing name for invoice<input id="f_bill" autocomplete="off" placeholder="Company or person to invoice"></label>
 <label>TIN<input id="f_tin" autocomplete="off" inputmode="numeric" placeholder="If you need a BIR invoice"></label>
 <h4 class="full">Shoot</h4>
-<label>Shoot date(s)<input id="f_date" placeholder="e.g. Dec 18-19" autocomplete="off"></label>
-<label>Number of shoot days<input id="f_days" type="number" min="1" inputmode="numeric" value="1"></label>
+<div class="full dr"><span class="drl">Shoot dates</span><div id="drs"></div><button type="button" class="linkb" id="dradd">+ Add separate dates</button><p class="drn" id="drn"></p><input type="hidden" id="f_date"><input type="hidden" id="f_days" value="1"></div>
 <label class="full">Shoot location<input id="f_loc" placeholder="City or venue" autocomplete="off"></label>
 <label class="full">Payment method<select id="f_pay"><option value="">Choose one</option><option>Bank transfer (BPI)</option><option>Cheque (must clear before release)</option><option>Other (tell us in Notes)</option></select></label>
 <label class="full">Notes<textarea id="f_note" placeholder="Crew needs, special requests, anything else"></textarea></label>
@@ -681,6 +681,35 @@ function drawCrew(){
   return t;
 }
 document.addEventListener('change',e=>{if(e.target.name==='cm'){CREWMODE=e.target.value;store.set('ah_crewmode',CREWMODE);drawCart()}});
+
+/* ---------- shoot dates: pick dates, days are counted for you ---------- */
+const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const MON=['January','February','March','April','May','June','July','August','September','October','November','December'];
+function fmtRange(s,e){const f=d=>MON[d.getMonth()]+' '+d.getDate();if(+s===+e)return f(s)+', '+s.getFullYear();
+  if(s.getFullYear()===e.getFullYear()&&s.getMonth()===e.getMonth())return f(s)+'-'+e.getDate()+', '+s.getFullYear();
+  if(s.getFullYear()===e.getFullYear())return f(s)+' - '+f(e)+', '+s.getFullYear();return f(s)+', '+s.getFullYear()+' - '+f(e)+', '+e.getFullYear()}
+function drRows(){return [...document.querySelectorAll('#drs .drr')]}
+function drRow(a,b){const r=document.createElement('div');r.className='drr';
+  r.innerHTML='<label>From<input type="date" class="d1"></label><label><span>To <small>(if more than 1 day)</small></span><input type="date" class="d2"></label><button type="button" class="drx" aria-label="Remove these dates">×</button>';
+  r.querySelector('.d1').value=a||'';r.querySelector('.d2').value=b||'';$('#drs').appendChild(r);drMarks();return r}
+function drMarks(){const rs=drRows();rs.forEach((r,i)=>{r.querySelector('.drx').hidden=rs.length<2;r.querySelector('.d2').min=r.querySelector('.d1').value||''})}
+function drSync(){
+  const R=drRows().map(r=>[r.querySelector('.d1').value,r.querySelector('.d2').value]);
+  const set=new Set(),txt=[];
+  for(const [a,b] of R){if(!a&&!b)continue;let s=new Date((a||b)+'T00:00'),e=new Date((b||a)+'T00:00');if(e<s)[s,e]=[e,s];
+    if((e-s)/864e5>60)e=new Date(+s+60*864e5);
+    for(const d=new Date(s);d<=e;d.setDate(d.getDate()+1))set.add(ymd(d));txt.push(fmtRange(s,e))}
+  form.f_ranges=R;form.f_date=txt.join(', ');$('#f_date').value=form.f_date;
+  if(set.size){$('#f_days').value=set.size;form.f_days=String(set.size)}
+  store.set('ah_form',form);
+  const dd=days();$('#drn').textContent=set.size?`${set.size} shoot day${set.size>1?'s':''}`:(dd>1?`${dd} shoot days so far. Pick your dates to update.`:'');
+  if($('#cart').open)drawCart();
+}
+$('#drs').addEventListener('change',e=>{if(e.target.matches('.d1')){const r=e.target.closest('.drr'),d2=r.querySelector('.d2');if(d2.value&&d2.value<e.target.value)d2.value=''}drMarks();drSync()});
+$('#drs').addEventListener('click',e=>{const x=e.target.closest('.drx');if(x){x.closest('.drr').remove();drMarks();drSync()}});
+$('#dradd').addEventListener('click',()=>{drRow().querySelector('.d1').focus()});
+(function(){const R=Array.isArray(form.f_ranges)?form.f_ranges.filter(x=>x[0]||x[1]):[];
+  if(R.length){R.forEach(x=>drRow(x[0],x[1]));drSync()}else{drRow();if(!form.f_ranges){form.f_date='';$('#f_date').value=''}drSync()}})();
 
 /* ---------- data: built-in, then live from the rate sheet ---------- */
 let filterInit=filter;
