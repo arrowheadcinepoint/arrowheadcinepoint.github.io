@@ -173,8 +173,6 @@ dialog{border:0;padding:0;border-radius:12px;background:var(--bg);color:var(--in
 <label>Shoot date(s)<input id="f_date" placeholder="e.g. Dec 18-19" autocomplete="off"></label>
 <label>Number of shoot days<input id="f_days" type="number" min="1" inputmode="numeric" value="1"></label>
 <label class="full">Shoot location<input id="f_loc" placeholder="City or venue" autocomplete="off"></label>
-<label class="full">Pick-up or delivery<select id="f_mode"><option value="">Choose one</option><option>Pick-up from Arrowhead</option><option>Delivery</option></select></label>
-<label class="full hide" id="w_addr">Delivery address<input id="f_addr" autocomplete="street-address" placeholder="Where we deliver"></label>
 <label class="full">Payment method<select id="f_pay"><option value="">Choose one</option><option>Bank transfer (BPI)</option><option>Cheque (must clear before release)</option><option>Other (tell us in Notes)</option></select></label>
 <label class="full">Notes<textarea id="f_note" placeholder="Crew needs, special requests, anything else"></textarea></label>
 <input id="f_hp" class="hide" tabindex="-1" autocomplete="off" aria-hidden="true">
@@ -366,7 +364,7 @@ function listText(){
   if(v('#f_student'))L.push('Student: Yes'+(v('#f_school')?' ('+v('#f_school')+')':'')+', will show school ID');
   add('Production','#f_prod');add('Project code','#f_code');add('Billing name','#f_bill');add('TIN','#f_tin');
   add('Shoot date(s)','#f_date');L.push('Shoot days: '+days());add('Shoot location','#f_loc');
-  add('Pick-up or delivery','#f_mode');if(v('#f_mode')==='Delivery')add('Delivery address','#f_addr');add('Payment method','#f_pay');
+  add('Payment method','#f_pay');
   if(g.length)L.push('','Gear:',...g.map(x=>'- '+x));if(cr.length)L.push('','Crew:',...cr.map(x=>'- '+x));if(ex.length)L.push('','Expendables:',...ex.map(x=>'- '+x));
   if(v('#f_note'))L.push('','Notes: '+v('#f_note'));
   L.push('','(Sent from arrowheadcinepoint.com)');
@@ -378,14 +376,14 @@ function logReq(via){
   if(!REQ)return;const t=listText();let h=0;for(const ch of t)h=(h*31+ch.charCodeAt(0))|0;
   if(store.get('ah_last',0)===h)return;store.set('ah_last',h);
   const {g,cr,ex}=parts();
-  const d={hp:$('#f_hp').value,name:v('#f_name'),tel:v('#f_tel'),email:v('#f_email'),student:v('#f_student'),school:v('#f_school'),prod:v('#f_prod'),code:v('#f_code'),bill:v('#f_bill'),tin:v('#f_tin'),date:v('#f_date'),days:days(),loc:v('#f_loc'),mode:v('#f_mode'),addr:v('#f_mode')==='Delivery'?v('#f_addr'):'',pay:v('#f_pay'),gear:g.join('\n'),crew:cr.join('\n'),exp:ex.join('\n'),total:$('#ctot').textContent,note:v('#f_note'),via,text:t};
+  const d={hp:$('#f_hp').value,name:v('#f_name'),tel:v('#f_tel'),email:v('#f_email'),student:v('#f_student'),school:v('#f_school'),prod:v('#f_prod'),code:v('#f_code'),bill:v('#f_bill'),tin:v('#f_tin'),date:v('#f_date'),days:days(),loc:v('#f_loc'),mode:'',addr:'',pay:v('#f_pay'),gear:g.join('\n'),crew:cr.join('\n'),exp:ex.join('\n'),total:$('#ctot').textContent,note:v('#f_note'),via,text:t};
   try{fetch(REQ,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(d),keepalive:true}).catch(()=>{})}catch(e){}
 }
 function ready(){if(!cart.length){toast('Add some gear first');return false}if(!$('#f_name').value.trim()||!$('#f_tel').value.trim()){toast('Please add your name and contact number');($('#f_name').value.trim()?$('#f_tel'):$('#f_name')).focus();return false}return true}
 async function copy(t){try{await navigator.clipboard.writeText(t);return true}catch(e){const a=document.createElement('textarea');a.value=t;a.style.position='fixed';a.style.opacity='0';document.body.appendChild(a);a.select();let ok=false;try{ok=document.execCommand('copy')}catch(_){}a.remove();return ok}}
 let tt;function toast(m){const t=$('#toast');t.textContent=m;t.classList.remove('hide');clearTimeout(tt);tt=setTimeout(()=>t.classList.add('hide'),2200)}
-const fields=['f_name','f_tel','f_email','f_student','f_school','f_prod','f_code','f_bill','f_tin','f_date','f_days','f_loc','f_mode','f_addr','f_pay','f_note'];
-function toggles(){$('#w_school').classList.toggle('hide',!$('#f_student').checked);$('#w_addr').classList.toggle('hide',$('#f_mode').value!=='Delivery')}
+const fields=['f_name','f_tel','f_email','f_student','f_school','f_prod','f_code','f_bill','f_tin','f_date','f_days','f_loc','f_pay','f_note'];
+function toggles(){$('#w_school').classList.toggle('hide',!$('#f_student').checked)}
 for(const f of fields){const el=document.getElementById(f);const ck=el.type==='checkbox';if(form[f]!=null){if(ck)el.checked=!!form[f];else el.value=form[f]}el.addEventListener((el.tagName==='SELECT'||ck)?'change':'input',()=>{form[f]=ck?el.checked:el.value;store.set('ah_form',form);toggles();if(f==='f_days'||f==='f_student')drawCart()})}
 toggles();
 function openDlg(d){try{d.showModal()}catch(e){d.setAttribute('open','')}}
@@ -395,7 +393,7 @@ $('#cl').addEventListener('click',e=>{const t=e.target;let i;
 $('#cl').addEventListener('change',e=>{const i=e.target.dataset.o;if(i!=null){cart[i].o=+e.target.value;save();drawCart()}});
 $('#copyl').addEventListener('click',async()=>{if(!ready())return;logReq('Copy list');toast(await copy(listText())?'List copied':'Could not copy, please select and copy')});
 $('#sendm').addEventListener('click',async()=>{if(!ready())return;logReq('Messenger');await copy(listText());toast('List copied. Paste it in the chat');setTimeout(()=>{location.href=C.messenger},700)});
-function shareURL(){const keep=['f_prod','f_code','f_date','f_days','f_loc','f_mode','f_note'];const f={};for(const k of keep){const e=document.getElementById(k);if(e.value)f[k]=e.value}
+function shareURL(){const keep=['f_prod','f_code','f_date','f_days','f_loc','f_note'];const f={};for(const k of keep){const e=document.getElementById(k);if(e.value)f[k]=e.value}
   const j=JSON.stringify({c:cart.map(x=>[x.n,x.o,x.q]),f});const b=btoa(unescape(encodeURIComponent(j))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
   return location.origin+location.pathname+'#list='+b}
 $('#linkl').addEventListener('click',async()=>{if(!cart.length)return toast('Add some gear first');const u=shareURL();if(navigator.share&&/Mobi/i.test(navigator.userAgent)){try{await navigator.share({title:'Arrowhead gear list',url:u});return}catch(e){}}toast(await copy(u)?'Share link copied':'Could not copy the link')});
