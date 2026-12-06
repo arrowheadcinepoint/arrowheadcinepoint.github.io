@@ -193,7 +193,7 @@ body.compact .t td{padding-top:5px;padding-bottom:5px}body.compact .ab,body.comp
 <input id="f_hp" class="hide" tabindex="-1" autocomplete="off" aria-hidden="true">
 </div>
 <div class="tot"><span>List rate per day<small id="totnote">Your quote is usually lower: package and multi-day discounts are applied.</small></span><span id="ctot">₱0</span></div>
-<div class="sendrow"><button class="btn" id="sendm">Send to Messenger page</button><button class="btn ghost" id="sendv">Send on Viber</button><button class="btn ghost" id="sendw">Send on WhatsApp</button><button class="btn ghost" id="linkl">Copy share link</button><button class="btn ghost" id="copyl">Copy list</button></div>
+<div class="sendrow"><button class="btn" id="sendm">Send to Messenger page</button><button class="btn ghost" id="sendv">Send on Viber</button><button class="btn ghost" id="sendw">Send on WhatsApp</button><button class="btn ghost" id="copyl">Copy list</button></div>
 <p class="lead" style="margin-top:10px">We copy your list. On our Messenger page, paste it into the chat and send.</p>
 </div></dialog>
 <dialog id="paste" aria-label="Paste a gear list"><button class="x" data-close aria-label="Close">×</button><div class="cb">
@@ -418,7 +418,7 @@ $('#sendm').addEventListener('click',async()=>{if(!ready())return;logReq('Messen
 function shareURL(){const keep=['f_prod','f_code','f_date','f_days','f_loc','f_note'];const f={};for(const k of keep){const e=document.getElementById(k);if(e.value)f[k]=e.value}
   const j=JSON.stringify({c:cart.map(x=>[x.n,x.o,x.q]),f});const b=btoa(unescape(encodeURIComponent(j))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
   return location.origin+location.pathname+'#list='+b}
-$('#linkl').addEventListener('click',async()=>{if(!cart.length)return toast('Add some gear first');const u=shareURL();if(navigator.share&&/Mobi/i.test(navigator.userAgent)){try{await navigator.share({title:'Arrowhead gear list',url:u});return}catch(e){}}toast(await copy(u)?'Share link copied':'Could not copy the link')});
+if($('#linkl'))$('#linkl').addEventListener('click',async()=>{if(!cart.length)return toast('Add some gear first');const u=shareURL();if(navigator.share&&/Mobi/i.test(navigator.userAgent)){try{await navigator.share({title:'Arrowhead gear list',url:u});return}catch(e){}}toast(await copy(u)?'Share link copied':'Could not copy the link')});
 function loadShared(){const m=location.hash.match(/^#list=([\w-]+)/);if(!m)return;
   try{const j=JSON.parse(decodeURIComponent(escape(atob(m[1].replace(/-/g,'+').replace(/_/g,'/')))));
     cart=(j.c||[]).filter(x=>ITEMS[x[0]]).map(x=>({n:x[0],o:+x[1]||0,q:Math.max(1,+x[2]||1)}));
