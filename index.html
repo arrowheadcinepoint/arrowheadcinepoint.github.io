@@ -123,10 +123,10 @@ dialog{border:0;padding:0;border-radius:12px;background:var(--bg);color:var(--in
 .rm{border:0;background:none;color:var(--mute);text-decoration:underline;font:inherit;font-size:12.5px;cursor:pointer;padding:6px}
 .cl select{font:inherit;font-size:13px;padding:4px 6px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);margin-top:4px}
 .fm{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}.fm label{display:grid;gap:4px;font-size:12.5px;font-weight:600;color:var(--mute)}.fm .full{grid-column:1/-1}
-.fm input,.fm textarea{font:inherit;font-size:16px;padding:9px 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);font-weight:400}
+.fm input,.fm textarea,.fm select{font:inherit;font-size:16px;padding:9px 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);font-weight:400}
 .fm textarea{min-height:64px;resize:vertical}
 .tot{display:flex;justify-content:space-between;gap:10px;font-weight:700;padding:10px 12px;background:var(--sand);border-radius:6px;font-size:14px}
-.tot small{display:block;font-weight:500;color:var(--mute);font-size:12px;margin-top:2px}
+.tot>span:first-child{flex:1}.tot>span:last-child{flex:none;white-space:nowrap}.tot small{display:block;font-weight:500;color:var(--mute);font-size:12px;margin-top:2px}
 .sendrow{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
 #toast{position:fixed;left:50%;bottom:88px;transform:translateX(-50%);background:var(--btn);color:var(--btnink);padding:10px 16px;border-radius:8px;font-size:14px;font-weight:600;z-index:40;box-shadow:0 8px 24px rgba(0,0,0,.25)}
 .empty{color:var(--mute);font-size:14px;padding:6px 0 14px}
@@ -139,11 +139,15 @@ dialog{border:0;padding:0;border-radius:12px;background:var(--bg);color:var(--in
 <h3>My gear list</h3><p class="lead">Send this list to us and we will reply with your quote.</p>
 <ul class="cl" id="cl"></ul><p class="empty hide" id="cempty">Your list is empty. Tap + Add next to any item.</p>
 <div class="fm">
+<label>Rentee name<input id="f_name" autocomplete="name" placeholder="Your full name"></label>
+<label>Contact number<input id="f_tel" type="tel" autocomplete="tel" inputmode="tel" placeholder="e.g. 0917 123 4567"></label>
+<label>Production<input id="f_prod" autocomplete="organization" placeholder="Production or company"></label>
+<label>Project code<input id="f_code" autocomplete="off" placeholder="If you have one"></label>
 <label>Shoot date(s)<input id="f_date" placeholder="e.g. Dec 18-19" autocomplete="off"></label>
 <label>Number of shoot days<input id="f_days" type="number" min="1" inputmode="numeric" value="1"></label>
-<label>Location<input id="f_loc" placeholder="City or venue" autocomplete="off"></label>
-<label>Name / production<input id="f_name" autocomplete="name"></label>
-<label class="full">Notes<textarea id="f_note" placeholder="Crew needs, pick-up or delivery, anything else"></textarea></label>
+<label class="full">Shoot location<input id="f_loc" placeholder="City or venue" autocomplete="off"></label>
+<label class="full">Payment method<select id="f_pay"><option value="">Choose one</option><option>Bank transfer (BPI)</option><option>Cheque (must clear before release)</option><option>Other (tell us in Notes)</option></select></label>
+<label class="full">Notes<textarea id="f_note" placeholder="Crew needs, pick-up or delivery, call time, anything else"></textarea></label>
 </div>
 <div class="tot"><span>List rate per day<small>Your quote is usually lower: package and multi-day discounts are applied.</small></span><span id="ctot">₱0</span></div>
 <div class="sendrow"><button class="btn" id="sendm">Copy list and open Messenger</button><button class="btn ghost" id="sendv">Send on Viber</button><button class="btn ghost" id="sendw">Send on WhatsApp</button><button class="btn ghost" id="sharel">Share list</button><button class="btn ghost" id="copyl">Copy list</button></div>
@@ -292,29 +296,29 @@ function listText(){
   for(const x of cart){const it=ITEMS[x.n];if(!it)continue;const o=it.opts[x.o]||it.opts[0];const l=`- ${x.q}x ${x.n}${it.kind==='matrix'?' ('+o.l+')':''}`;(it.kind==='crew'?cr:it.kind==='exp'?ex:g).push(l)}
   const v=id=>$(id).value.trim();
   const L=['Hi Arrowhead! I would like a quote for this list.',''];
-  if(v('#f_name'))L.push('Name / production: '+v('#f_name'));
-  if(v('#f_date'))L.push('Shoot date(s): '+v('#f_date'));
-  L.push('Shoot days: '+days());
-  if(v('#f_loc'))L.push('Location: '+v('#f_loc'));
+  const add=(l,id)=>{if(v(id))L.push(l+': '+v(id))};
+  add('Rentee name','#f_name');add('Contact number','#f_tel');add('Production','#f_prod');add('Project code','#f_code');
+  add('Shoot date(s)','#f_date');L.push('Shoot days: '+days());add('Shoot location','#f_loc');add('Payment method','#f_pay');
   if(g.length)L.push('','Gear:',...g);if(cr.length)L.push('','Crew:',...cr);if(ex.length)L.push('','Expendables:',...ex);
   if(v('#f_note'))L.push('','Notes: '+v('#f_note'));
   L.push('','(Sent from arrowheadcinepoint.github.io)');
   return L.join('\n');
 }
+function ready(){if(!cart.length){toast('Add some gear first');return false}if(!$('#f_name').value.trim()||!$('#f_tel').value.trim()){toast('Please add your name and contact number');($('#f_name').value.trim()?$('#f_tel'):$('#f_name')).focus();return false}return true}
 async function copy(t){try{await navigator.clipboard.writeText(t);return true}catch(e){const a=document.createElement('textarea');a.value=t;a.style.position='fixed';a.style.opacity='0';document.body.appendChild(a);a.select();let ok=false;try{ok=document.execCommand('copy')}catch(_){}a.remove();return ok}}
 let tt;function toast(m){const t=$('#toast');t.textContent=m;t.classList.remove('hide');clearTimeout(tt);tt=setTimeout(()=>t.classList.add('hide'),2200)}
-const fields=['f_date','f_days','f_loc','f_name','f_note'];
-for(const f of fields){const el=document.getElementById(f);if(form[f]!=null)el.value=form[f];el.addEventListener('input',()=>{form[f]=el.value;store.set('ah_form',form);if(f==='f_days')drawCart()})}
+const fields=['f_name','f_tel','f_prod','f_code','f_date','f_days','f_loc','f_pay','f_note'];
+for(const f of fields){const el=document.getElementById(f);if(form[f]!=null)el.value=form[f];el.addEventListener(el.tagName==='SELECT'?'change':'input',()=>{form[f]=el.value;store.set('ah_form',form);if(f==='f_days')drawCart()})}
 function openDlg(d){try{d.showModal()}catch(e){d.setAttribute('open','')}}
 $('#fab').addEventListener('click',()=>{drawCart();openDlg($('#cart'))});
 $('#cl').addEventListener('click',e=>{const t=e.target;let i;
   if((i=t.dataset.u)!=null){const it=ITEMS[cart[i].n];if(it.max&&cart[i].q>=it.max)return toast(`We have ${it.max} of these`);cart[i].q++}else if((i=t.dataset.d)!=null){cart[i].q--;if(cart[i].q<1)cart.splice(i,1)}else if((i=t.dataset.r)!=null)cart.splice(i,1);else return;save();drawCart()});
 $('#cl').addEventListener('change',e=>{const i=e.target.dataset.o;if(i!=null){cart[i].o=+e.target.value;save();drawCart()}});
-$('#copyl').addEventListener('click',async()=>{if(!cart.length)return toast('Add some gear first');toast(await copy(listText())?'List copied':'Could not copy, please select and copy')});
-$('#sendm').addEventListener('click',async()=>{if(!cart.length)return toast('Add some gear first');await copy(listText());toast('List copied. Paste it in the chat');setTimeout(()=>{location.href=C.messenger},700)});
+$('#copyl').addEventListener('click',async()=>{if(!ready())return;toast(await copy(listText())?'List copied':'Could not copy, please select and copy')});
+$('#sendm').addEventListener('click',async()=>{if(!ready())return;await copy(listText());toast('List copied. Paste it in the chat');setTimeout(()=>{location.href=C.messenger},700)});
 const sh=$('#sharel');if(!navigator.share)sh.classList.add('hide');
-sh.addEventListener('click',async()=>{if(!cart.length)return toast('Add some gear first');try{await navigator.share({title:'Arrowhead gear list',text:listText()})}catch(e){}});
-for(const [id,u] of [['sendv',t=>'viber://forward?text='+encodeURIComponent(t)],['sendw',t=>'https://wa.me/'+C.whatsapp+'?text='+encodeURIComponent(t)]]){const b=document.getElementById(id);if(b)b.addEventListener('click',()=>{if(!cart.length)return toast('Add some gear first');location.href=u(listText())})}
+sh.addEventListener('click',async()=>{if(!ready())return;try{await navigator.share({title:'Arrowhead gear list',text:listText()})}catch(e){}});
+for(const [id,u] of [['sendv',t=>'viber://forward?text='+encodeURIComponent(t)],['sendw',t=>'https://wa.me/'+C.whatsapp+'?text='+encodeURIComponent(t)]]){const b=document.getElementById(id);if(b)b.addEventListener('click',()=>{if(!ready())return;location.href=u(listText())})}
 
 /* ---------- photo dialog ---------- */
 const pd=$('#pd');let pdk='';
