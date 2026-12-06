@@ -174,9 +174,9 @@ function parse(rows){
   rows=rows.map(r=>{r=(r||[]).slice(0,8);while(r.length<8)r.push('');return r.map(v=>String(v??'').trim())});
   const m={guide:[],ghead:'How to read this list',sections:[],footer:''};
   let i=rows.findIndex(r=>r[0].toUpperCase()==='HOW TO READ THIS LIST');
-  if(i>=0){m.ghead=rows[i][0];for(i++;i<rows.length&&rows[i][0];i++)m.guide.push(rows[i][0])}
+  if(i>=0){m.ghead=rows[i][0];for(i++;i<rows.length&&onlyA(rows[i])&&!caps(rows[i][0])&&!/^CONTENTS/i.test(rows[i][0]);i++)m.guide.push(rows[i][0])}
   let ci=rows.findIndex(r=>r[0].toUpperCase().startsWith('CONTENTS'));
-  let start=ci>=0?ci+1:0;while(start<rows.length&&rows[start].some(Boolean))start++;
+  let start=ci>=0?ci+1:0;
   let cur=null,blk=null,pkg=false;
   for(let k=start;k<rows.length;k++){
     const r=rows[k];if(!r.some(Boolean))continue;
