@@ -226,7 +226,6 @@ body.compact .t td{padding-top:5px;padding-bottom:5px}body.compact .ab,body.comp
 <h3>My gear list</h3><p class="lead">Send this list to us and we will reply with your quote.</p>
 <ul class="cl" id="cl"></ul><p class="empty hide" id="cempty">Your list is empty. Tap + Add next to any item, or <button type="button" class="linkb" id="pasteb3">paste a gear list</button>.</p>
 <div class="crewb hide" id="crewb"><h4>Tentative crew <small>We assign the crew. Final crew is confirmed in your quote.</small></h4>
-<div class="seg" role="radiogroup" aria-label="Crew"><label><input type="radio" name="cm" value="gear"> Gear only</label><label><input type="radio" name="cm" value="crew"> With our crew</label></div>
 <ul class="cl crl" id="crl"></ul><p class="crn" id="crn"></p></div>
 <div class="sug chkb hide" id="chk"><h4>Before you send</h4><div id="chkl"></div></div>
 <div class="sug hide" id="sug"><h4>Usually rented with</h4><div id="sugl"></div></div>
@@ -451,7 +450,7 @@ function listText(){
   add('Production','#f_prod');add('Project code','#f_code');add('Billing name','#f_bill');add('TIN','#f_tin');
   add('Shoot date(s)','#f_date');L.push('Shoot days: '+days());add('Shoot location','#f_loc');
   add('Payment method','#f_pay');
-  if(g.length)L.push('','Gear:',...g.map(x=>'- '+x));if(cr.length)L.push('',CREWMODE==='crew'?'Tentative crew (Arrowhead to confirm):':'Gear only. Tentative crew (Arrowhead to confirm):',...cr.map(x=>'- '+x));if(ex.length)L.push('','Expendables:',...ex.map(x=>'- '+x));
+  if(g.length)L.push('','Gear:',...g.map(x=>'- '+x));if(cr.length)L.push('','Tentative crew (Arrowhead to confirm):',...cr.map(x=>'- '+x));if(ex.length)L.push('','Expendables:',...ex.map(x=>'- '+x));
   if(v('#f_note'))L.push('','Notes: '+v('#f_note'));
   L.push('','Open this list on our site: '+shareURL(),'(Sent from arrowheadcinepoint.com)');
   return L.join('\n');
@@ -623,7 +622,7 @@ $('#compactb').addEventListener('click',()=>setCompact(!document.body.classList.
 setCompact(!!store.get('ah_compact',false));
 
 /* ---------- tentative crew (Marvin's method: roles come from the gear) ---------- */
-var CREW=[];var CREWMODE=store.get('ah_crewmode','gear');
+var CREW=[];var CREWMODE='crew';
 const MM=/manila|metro|ncr|quezon|\bqc\b|makati|taguig|bgc|pasig|mandaluyong|san juan|marikina|caloocan|malabon|navotas|valenzuela|pasay|para[ñn]aque|las pi[ñn]as|muntinlupa|alabang|pateros|ortigas|cubao|fairview|novaliches/i;
 function outOfTown(){const l=$('#f_loc').value.trim();return !!l&&!MM.test(l)}
 function computeCrew(mode){
@@ -678,7 +677,7 @@ function drawCrew(){
   let t=0;
   $('#crl').innerHTML=CREW.map(c=>{const p=(ITEMS[c.n].opts[0]||{}).p||0;t+=p*c.q;return `<li><div><div class="cn">${esc(c.n)}</div><div class="cp">${p?peso(p)+' per person per day':''}<span class="why">${esc(c.why)}</span></div></div><span class="cq">× ${c.q}</span></li>`}).join('');
   const moto=cart.some(x=>/MotoCrane/i.test(x.n));
-  $('#crn').textContent=(CREWMODE==='crew'?'Operators, grips and camera crew based on your gear. A crew day is 14 hours.':'Gear only: a caretaker releases the gear and looks after it. Gear that needs an operator always goes out with one.')+(moto?' The MotoCrane package already includes its own crew.':'')+(outOfTown()?' Out of town: add ₱500 per crew member per day. We check crew availability first.':'');
+  $('#crn').textContent='Operators, grips and camera crew based on your gear. A crew day is 14 hours.'+(moto?' The MotoCrane package already includes its own crew.':'')+(outOfTown()?' Out of town: add ₱500 per crew member per day. We check crew availability first.':'');
   return t;
 }
 document.addEventListener('change',e=>{if(e.target.name==='cm'){CREWMODE=e.target.value;store.set('ah_crewmode',CREWMODE);drawCart()}});
