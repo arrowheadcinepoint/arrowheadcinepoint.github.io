@@ -156,7 +156,7 @@ dialog{border:0;padding:0;border-radius:12px;background:var(--bg);color:var(--in
 .empty{color:var(--mute);font-size:14px;padding:6px 0 14px}
 .tb{font:inherit;font-size:13px;font-weight:600;min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);cursor:pointer;white-space:nowrap}.tb:hover,.tb[aria-pressed=true]{border-color:var(--ink)}
 .fast{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px;margin-top:14px;border:1px solid var(--line);border-radius:10px;padding:14px 16px;font-size:14px}.fast b{font-weight:700}
-.histl{display:flex;flex-wrap:wrap;gap:8px}
+.histl{display:flex;flex-wrap:wrap;align-items:center;gap:8px}.hitem{display:inline-flex;align-items:center;gap:2px}.hx{width:34px;height:34px;border:0;border-radius:99px;background:none;color:var(--mute);font-size:20px;cursor:pointer}.hx:hover{background:var(--head);color:var(--ink)}.hclr{font-size:12.5px;color:var(--mute)}
 .linkb{border:0;background:none;padding:0;font:inherit;color:var(--ink);text-decoration:underline;cursor:pointer}
 #paste{width:min(620px,96vw);max-height:94vh}#paste .cb{padding:20px 20px 22px;overflow:auto;max-height:94vh}#paste h3{margin:0 0 2px;font-size:20px;font-weight:800}#paste .lead{margin:0 0 12px;color:var(--mute);font-size:13.5px}
 #pastet{width:100%;box-sizing:border-box;font:inherit;font-size:16px;padding:10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);resize:vertical}
@@ -538,7 +538,9 @@ function saveHist(){if(!cart.length)return;const h=store.get('ah_hist',[]);const
 function drawHist(){const h=store.get('ah_hist',[]).filter(r=>r.c.some(x=>ITEMS[x[0]]));
   const fmt=r=>{const n=r.c.reduce((a,x)=>a+x[2],0);return `${r.p?esc(r.p)+' · ':''}${new Date(r.d).toLocaleDateString('en-PH',{month:'short',day:'numeric'})} · ${n} ${n===1?'item':'items'}`};
   $('#hist').classList.toggle('hide',!h.length);
-  $('#histl').innerHTML=h.slice(0,3).map((r,i)=>`<button type="button" class="ab" data-hist="${i}">Reorder: ${fmt(r)}</button>`).join('')}
+  $('#histl').innerHTML=h.slice(0,3).map((r,i)=>`<span class="hitem"><button type="button" class="ab" data-hist="${i}">Reorder: ${fmt(r)}</button><button type="button" class="hx" data-histx="${i}" aria-label="Remove this list from history">×</button></span>`).join('')+'<button type="button" class="linkb hclr" data-histclr>Clear history</button>'}
+document.addEventListener('click',e=>{const x=e.target.closest('[data-histx]');if(x){const h=store.get('ah_hist',[]).filter(r=>r.c.some(y=>ITEMS[y[0]]));const r=h[+x.dataset.histx];store.set('ah_hist',store.get('ah_hist',[]).filter(q=>q!==r&&JSON.stringify(q)!==JSON.stringify(r)));drawHist();toast('Removed from history');return}
+  if(e.target.closest('[data-histclr]')){store.set('ah_hist',[]);drawHist();toast('History cleared')}});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-hist]');if(!b)return;const r=store.get('ah_hist',[]).filter(r=>r.c.some(x=>ITEMS[x[0]]))[+b.dataset.hist];if(!r)return;
   cart=r.c.filter(x=>ITEMS[x[0]]).map(x=>({n:x[0],o:+x[1]||0,q:+x[2]||1}));save();drawCart();openDlg($('#cart'));toast('Last list loaded. Update your dates, then send')});
 
