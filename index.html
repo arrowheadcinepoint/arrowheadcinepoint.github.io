@@ -59,6 +59,8 @@ footer{margin:44px 0 0;padding:22px 0 110px;border-top:1px solid var(--line);col
 <main class="wrap">
 <section class="guide" aria-label="How to read this list"><h2><span id="ghead">How to read this list</span><span class="upd" id="upd">Rates updated 6 December 2026</span></h2><ul id="guide"></ul></section>
 <ol class="how" aria-label="How to get a quote"><li><b>Add gear</b> to your list with the + button.</li><li><b>Set your shoot days</b> and details in the list.</li><li><b>Send it</b> to us on Messenger. We reply with your quote.</li></ol>
+<section class="fast" aria-label="Quick start"><div><b>Already have a gear list?</b> Paste it from your notes or shot list and we match it to our gear.</div><button type="button" class="btn" id="pasteb2">Paste a gear list</button></section>
+<section class="fast hide" id="hist" aria-label="Your recent lists"><div><b>Renting again?</b> Start from a list you sent before.</div><div id="histl" class="histl"></div></section>
 <section class="cats" aria-label="Browse by category"><h2>Browse by category</h2><div class="cgrid" id="cgrid"></div></section>
 </main>
 
@@ -73,7 +75,7 @@ footer{margin:44px 0 0;padding:22px 0 110px;border-top:1px solid var(--line);col
 .chips button[aria-pressed=true]{background:var(--btn);color:var(--btnink);border-color:var(--btn)}
 #count{font-size:13px;color:var(--mute)}
 </style>
-<div class="bar"><div class="wrap"><input id="q" type="search" placeholder="Search gear or crew, e.g. FX6, Nanlite, gimbal" aria-label="Search the rate card" autocomplete="off"><span id="count" aria-live="polite"></span><div class="chips" id="chips" role="group" aria-label="Filter by category"></div></div></div>
+<div class="bar"><div class="wrap"><input id="q" type="search" placeholder="Search gear or crew, e.g. FX6, Nanlite, gimbal" aria-label="Search the rate card" autocomplete="off"><span id="count" aria-live="polite"></span><button type="button" class="tb" id="pasteb">Paste a gear list</button><button type="button" class="tb" id="compactb" aria-pressed="false">Compact view</button><div class="chips" id="chips" role="group" aria-label="Filter by category"></div></div></div>
 
 <style>
 .sec h2{margin:34px 0 10px;font-size:clamp(20px,2.6vw,26px);font-weight:800}
@@ -148,6 +150,19 @@ dialog{border:0;padding:0;border-radius:12px;background:var(--bg);color:var(--in
 .qbar .msg{background:var(--btn);color:var(--btnink)}
 .fab{bottom:calc(66px + env(safe-area-inset-bottom))!important}.stp button{width:30px}.t td.add{padding-left:4px;padding-right:0}#toast{bottom:140px!important}footer{padding-bottom:170px!important}}
 .empty{color:var(--mute);font-size:14px;padding:6px 0 14px}
+.tb{font:inherit;font-size:13px;font-weight:600;min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);cursor:pointer;white-space:nowrap}.tb:hover,.tb[aria-pressed=true]{border-color:var(--ink)}
+.fast{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px;margin-top:14px;border:1px solid var(--line);border-radius:10px;padding:14px 16px;font-size:14px}.fast b{font-weight:700}
+.histl{display:flex;flex-wrap:wrap;gap:8px}
+.linkb{border:0;background:none;padding:0;font:inherit;color:var(--ink);text-decoration:underline;cursor:pointer}
+#paste{width:min(620px,96vw);max-height:94vh}#paste .cb{padding:20px 20px 22px;overflow:auto;max-height:94vh}#paste h3{margin:0 0 2px;font-size:20px;font-weight:800}#paste .lead{margin:0 0 12px;color:var(--mute);font-size:13.5px}
+#pastet{width:100%;box-sizing:border-box;font:inherit;font-size:16px;padding:10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);resize:vertical}
+#pres{margin-top:14px}.pr{display:grid;gap:6px;padding:9px 0;border-bottom:1px solid var(--line)}.praw{font-size:12.5px;color:var(--mute)}.prm{display:flex;gap:8px}
+.prm input{width:64px;font:inherit;font-size:16px;padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}.prm select{flex:1;min-width:0;font:inherit;font-size:15px;padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}
+.pr.miss select{border-color:#c0392b;color:#c0392b}
+.chkb{border-color:var(--ink);background:var(--sand)}.chkb .sr{flex-wrap:wrap}.chkb .sr span{flex:1 1 220px}.ab.ghost2{border-color:var(--line);font-weight:600}
+body.compact .th,body.compact .sp,body.compact .more,body.compact .cats,body.compact .how,body.compact .fast{display:none!important}
+body.compact .t td{padding-top:5px;padding-bottom:5px}body.compact .ab,body.compact .stp{min-height:32px}body.compact .stp button{height:32px}body.compact .t td.c1{font-size:12px}
+@media(max-width:640px){body.compact .stack tr.i{padding:6px 0}body.compact .stack tr.i td:not(.c0):not(.add):not(.pr){display:none}.bar .tb{flex:1 1 auto;min-height:38px;padding:6px 10px}}
 @media(max-width:520px){.fm{grid-template-columns:1fr}}
 </style>
 <dialog id="pd" aria-label="Product details"><button class="x" data-close aria-label="Close">×</button><div class="pimg"><img id="pdi" alt=""></div><div class="pb"><h3 id="pdn"></h3><p class="pr" id="pdp"></p><p class="spx" id="pds"></p><p class="inc" id="pdc"></p><p class="op" id="pdo"></p><div class="acts"><button class="btn" id="pda">Add to my list</button><a class="btn ghost" href="https://m.me/61586393670468">Ask on Messenger</a></div><p class="note2">Product photo for reference. Actual kit may differ slightly.</p></div></dialog>
@@ -155,7 +170,8 @@ dialog{border:0;padding:0;border-radius:12px;background:var(--bg);color:var(--in
 <button class="fab hide" id="fab" aria-haspopup="dialog">My list <span class="cnt" id="fabn">0</span></button>
 <dialog id="cart" aria-label="My gear list"><button class="x" data-close aria-label="Close">×</button><div class="cb">
 <h3>My gear list</h3><p class="lead">Send this list to us and we will reply with your quote.</p>
-<ul class="cl" id="cl"></ul><p class="empty hide" id="cempty">Your list is empty. Tap + Add next to any item.</p>
+<ul class="cl" id="cl"></ul><p class="empty hide" id="cempty">Your list is empty. Tap + Add next to any item, or <button type="button" class="linkb" id="pasteb3">paste a gear list</button>.</p>
+<div class="sug chkb hide" id="chk"><h4>Before you send</h4><div id="chkl"></div></div>
 <div class="sug hide" id="sug"><h4>Usually rented with</h4><div id="sugl"></div></div>
 <div class="fm">
 <h4 class="full">You</h4>
@@ -180,6 +196,13 @@ dialog{border:0;padding:0;border-radius:12px;background:var(--bg);color:var(--in
 <div class="tot"><span>List rate per day<small id="totnote">Your quote is usually lower: package and multi-day discounts are applied.</small></span><span id="ctot">₱0</span></div>
 <div class="sendrow"><button class="btn" id="sendm">Send to Messenger page</button><button class="btn ghost" id="sendv">Send on Viber</button><button class="btn ghost" id="sendw">Send on WhatsApp</button><button class="btn ghost" id="linkl">Copy share link</button><button class="btn ghost" id="copyl">Copy list</button></div>
 <p class="lead" style="margin-top:10px">We copy your list. On our Messenger page, paste it into the chat and send.</p>
+</div></dialog>
+<dialog id="paste" aria-label="Paste a gear list"><button class="x" data-close aria-label="Close">×</button><div class="cb">
+<h3>Paste a gear list</h3><p class="lead">Paste it the way you wrote it, one item per line or separated by commas. Quantities like "2x", "x2" or "(2)" are picked up.</p>
+<textarea id="pastet" rows="8" placeholder="Sony FX6 x2&#10;DZO Arles primes&#10;2x Nanlite 500C&#10;4 C-stands&#10;Car rigger"></textarea>
+<div class="sendrow"><button type="button" class="btn" id="pmatch">Match my list</button></div>
+<div id="pres"></div>
+<div class="sendrow"><button type="button" class="btn hide" id="padd">Add all to my list</button></div>
 </div></dialog>
 <div id="toast" class="hide" role="status"></div>
 <nav class="qbar" id="qbar" aria-label="Quick links"><button type="button" data-f="cameras">Cameras</button><button type="button" data-f="lenses">Lenses</button><button type="button" data-f="lighting">Lighting</button><button type="button" data-f="stands-and-grip">Grip</button><button type="button" data-f="crew">Crew</button><a href="faq.html">FAQ</a><a href="https://m.me/61586393670468" class="msg">Chat</a></nav>
@@ -247,7 +270,7 @@ function render(m){
     return `<button type="button" data-f="${sid(s.title)}"><span class="ci${ph?'':' tx'}">${ph?`<img src="${esc(ph.t)}" alt="" loading="lazy">`:esc(t.charAt(0))}</span><b>${esc(t)}</b><small>${rows.length} ${rows.length===1?'item':'items'}</small></button>`}).join('');
   const chips=['All',...m.sections.map(s=>nice(s.title))];
   $('#chips').innerHTML=chips.map((c,i)=>`<button type="button" data-f="${i?sid(c):''}" aria-pressed="${(filter||'')===(i?sid(c):'')}">${esc(c)}</button>`).join('');
-  run();refreshAdds();
+  IDX=null;run();refreshAdds();drawHist();
 }
 function table(b,sec){
   const k=b.kind,h=b.hdr;
@@ -330,7 +353,7 @@ function drawCart(){
   const stu=$('#f_student').checked;let eq=0;for(const x of cart){const it=ITEMS[x.n],o=it.opts[x.o]||it.opts[0];if(it.kind!=='exp'&&it.kind!=='crew')eq+=o.p*x.q}
   $('#ctot').textContent=peso(stu?tot-eq/2:tot);
   $('#totnote').textContent=stu?'Student rate: 50% off equipment shown. Bring a valid school ID.':'Your quote is usually lower: package and multi-day discounts are applied.';
-  drawSug();
+  drawSug();drawCheck();
 }
 const SUG=[
  [/PYXIS|FX6/i,['DZOFilm Arles Prime Set','Tilta Nucleus M II','Tilta Mirage Mattebox Full Kit','188Wh V-mount Battery','Accsoon CineView SDI Transmitter']],
@@ -373,7 +396,7 @@ function listText(){
 /* log each sent list to the Requests sheet (once per identical list) */
 const REQ=C.requests||'';
 function logReq(via){
-  if(!REQ)return;const t=listText();let h=0;for(const ch of t)h=(h*31+ch.charCodeAt(0))|0;
+  saveHist();if(!REQ)return;const t=listText();let h=0;for(const ch of t)h=(h*31+ch.charCodeAt(0))|0;
   if(store.get('ah_last',0)===h)return;store.set('ah_last',h);
   const {g,cr,ex}=parts();
   const d={hp:$('#f_hp').value,name:v('#f_name'),tel:v('#f_tel'),email:v('#f_email'),student:v('#f_student'),school:v('#f_school'),prod:v('#f_prod'),code:v('#f_code'),bill:v('#f_bill'),tin:v('#f_tin'),date:v('#f_date'),days:days(),loc:v('#f_loc'),mode:'',addr:'',pay:v('#f_pay'),gear:g.join('\n'),crew:cr.join('\n'),exp:ex.join('\n'),total:$('#ctot').textContent,note:v('#f_note'),via,text:t};
@@ -418,6 +441,96 @@ document.addEventListener('click',e=>{
   if(e.target.closest('[data-close]')){e.target.closest('dialog').close();return}
   if(e.target.tagName==='DIALOG'){e.target.close();return}
   const tr=e.target.closest('tr.has');if(tr&&(e.target.closest('.th')||e.target.closest('.nm b')||e.target.closest('.more')))openP(tr.dataset.k)});
+
+/* ---------- paste a gear list ---------- */
+const STOP=new Set(['x','pcs','pc','pcs.','units','unit','and','with','w','the','a','of','for','pls','please','need','kit','full','set','sets','qty','nos','no','piece','pieces','day','days']);
+const toks=s=>String(s).toLowerCase().replace(/[’']/g,'').split(/[^a-z0-9#.]+/).map(t=>t.replace(/^[#.]+|[.]+$/g,'')).filter(Boolean).map(t=>t.length>3&&/ies$/.test(t)?t.slice(0,-3)+'y':(t.length>3&&/[^s]s$/.test(t)?t.slice(0,-1):t));
+const compact=s=>String(s).toLowerCase().replace(/[^a-z0-9]/g,'');
+let IDX=null;
+function buildIdx(){IDX=Object.values(ITEMS).map(it=>{const tk=toks(it.name);return {n:it.name,tk:new Set(tk),all:tk,cp:compact(it.name),sec:it.sec}})}
+function score(line){
+  const lt=toks(line).filter(t=>!STOP.has(t));if(!lt.length)return [];
+  const big=[];for(let i=0;i<lt.length-1;i++)big.push(lt[i]+lt[i+1]);
+  const out=[];
+  for(const e of IDX){let s=0,hitDigit=false,hits=0;
+    for(const t of lt){const w=/\d/.test(t)?3:(t.length<=2?0.6:1);
+      if(e.tk.has(t)){s+=w;hits++;if(/\d/.test(t))hitDigit=true}
+      else if(t.length>=3&&e.cp.includes(t)){s+=w*0.7;hits++;if(/\d/.test(t))hitDigit=true}
+      else if(/\d/.test(t))s-=0.8}
+    for(const b of big)if(b.length>=4&&e.cp.includes(b))s+=0.8;
+    const miss=e.all.filter(t=>!STOP.has(t)&&!lt.some(x=>x===t||(x.length>=3&&t.includes(x))||(t.length>=3&&x.includes(t)))).length;
+    s-=miss*0.25;
+    if(compact(line).includes(e.cp)&&e.cp.length>=5)s+=2;
+    if(/kit|set|package/i.test(e.n))s+=0.2;
+    if(hits&&(s>=1.4||hitDigit))out.push({n:e.n,s})}
+  return out.sort((a,b)=>b.s-a.s).slice(0,4)}
+function splitLines(txt){
+  const out=[];
+  for(let l of txt.split(/\n|;|\u2022|\t/)){l=l.trim();if(!l)continue;let d=0,cur='';
+    for(const ch of l){if(ch==='('||ch==='[')d++;if(ch===')'||ch===']')d=Math.max(0,d-1);if(ch===','&&!d){out.push(cur);cur=''}else cur+=ch}out.push(cur)}
+  return out.map(l=>l.trim().replace(/^[-*\u2013\u2014]+\s*/,'').replace(/^\d{1,2}[.)]\s+/,'').trim()).filter(l=>l&&!/^(gear|crew|camera|cameras|lighting|grip|lights|lens(es)?|sound|expendables|notes?|gear list)\s*:?\s*$/i.test(l))}
+function qtyOf(l){let m;
+  if(m=l.match(/^\s*(\d{1,2})\s*(x|pcs?|units?|×)\s*/i))return [+m[1],l.slice(m[0].length)];
+  if(m=l.match(/\s*(x|×)\s*(\d{1,2})\s*$/i))return [+m[2],l.slice(0,m.index)];
+  if(m=l.match(/\s*\(\s*(\d{1,2})\s*(pcs?|x)?\s*\)\s*$/i))return [+m[1],l.slice(0,m.index)];
+  if(m=l.match(/^\s*(\d)\s+(?=[a-z])/i))return [+m[1],l.slice(m[0].length)];
+  return [1,l]}
+let PROWS=[];
+function matchPaste(){
+  if(!IDX)buildIdx();
+  PROWS=splitLines($('#pastet').value).slice(0,80).map(raw=>{const [q,rest]=qtyOf(raw);const c=score(rest);return {raw,q,c,pick:c.length&&c[0].s>=1.4?0:-1}});
+  drawPaste()}
+function drawPaste(){
+  const ok=PROWS.filter(r=>r.pick>=0).length;
+  $('#pres').innerHTML=PROWS.length?`<p class="lead">Matched ${ok} of ${PROWS.length}. Check each line, change the match if needed, then add them all.</p>`+PROWS.map((r,i)=>{
+    const opts=r.c.map((c,j)=>`<option value="${j}"${j===r.pick?' selected':''}>${esc(c.n)}</option>`).join('')+`<option value="-1"${r.pick<0?' selected':''}>Not on the list, ask Arrowhead</option>`;
+    return `<div class="pr${r.pick<0?' miss':''}"><div class="praw">${esc(r.raw)}</div><div class="prm"><input type="number" min="1" max="99" value="${r.q}" data-pq="${i}" aria-label="Quantity"><select data-ps="${i}" aria-label="Match for ${esc(r.raw)}">${opts}</select></div></div>`}).join(''):'';
+  $('#padd').classList.toggle('hide',!PROWS.length)}
+$('#pres').addEventListener('change',e=>{const t=e.target;if(t.dataset.ps!=null){PROWS[t.dataset.ps].pick=+t.value;t.closest('.pr').classList.toggle('miss',+t.value<0)}if(t.dataset.pq!=null)PROWS[t.dataset.pq].q=Math.max(1,Math.min(99,+t.value||1))});
+function openPaste(){$('#pres').innerHTML='';$('#padd').classList.add('hide');openDlg($('#paste'));setTimeout(()=>$('#pastet').focus(),50)}
+for(const id of ['pasteb','pasteb2','pasteb3']){const b=document.getElementById(id);if(b)b.addEventListener('click',()=>{if($('#cart').open)$('#cart').close();openPaste()})}
+$('#pmatch').addEventListener('click',()=>{if(!$('#pastet').value.trim())return toast('Paste your gear list first');matchPaste()});
+$('#padd').addEventListener('click',()=>{let n=0;const miss=[];
+  for(const r of PROWS){if(r.pick<0){miss.push(r.raw);continue}const nm=r.c[r.pick].n,it=ITEMS[nm];if(!it)continue;
+    const f=cart.find(x=>x.n===nm);let q=r.q;if(f)f.q+=q;else cart.push({n:nm,o:0,q});n++}
+  clamp();
+  if(miss.length){const add='Not on the rate card, please advise: '+miss.join(', ');const cur=$('#f_note').value.trim();if(!cur.includes(add)){$('#f_note').value=(cur?cur+'\n':'')+add;form.f_note=$('#f_note').value;store.set('ah_form',form)}}
+  save();$('#paste').close();$('#pastet').value='';drawCart();openDlg($('#cart'));
+  toast(`Added ${n} ${n===1?'item':'items'}`+(miss.length?`. ${miss.length} unmatched added to Notes`:''))});
+
+/* ---------- did you forget? ---------- */
+const CREWOF=op=>{if(!op||/^(operator|full crew)/i.test(op))return null;const l=op.toLowerCase();return Object.values(ITEMS).find(it=>it.kind==='crew'&&it.name.toLowerCase().startsWith(l))||null};
+const firstIn=(names)=>names.find(n=>ITEMS[n]);
+function checks(){
+  const have=new Set(cart.map(x=>x.n)),sec=new Set(cart.map(x=>ITEMS[x.n]&&ITEMS[x.n].sec)),out=[];
+  const its=cart.map(x=>ITEMS[x.n]).filter(Boolean);
+  const cams=its.filter(it=>it.sec==='CAMERAS');
+  if(cams.length&&!sec.has('LENSES')&&!cams.some(it=>/lens|mm\b|zoom/i.test(it.inc||'')))out.push({t:'You have a camera but no lens yet.',f:'lenses',fl:'Browse lenses'});
+  const lights=its.filter(it=>it.sec==='LIGHTING');
+  if(lights.length&&!sec.has('STANDS AND GRIP')){const s=firstIn(['C-stand','Hi-roller Stand','Wind up stand']);out.push({t:'You have lights but no stands.',a:s,f:'stands-and-grip',fl:'Browse grip'})}
+  if(lights.some(it=>/1200|720|500/.test(it.name))&&!sec.has('POWER')){out.push({t:'Big lights usually need a generator or power on location.',f:'power',fl:'Browse power'})}
+  if(lights.length&&!have.has('Sandbag')&&ITEMS['Sandbag']&&sec.has('STANDS AND GRIP'))out.push({t:'Sandbags keep stands safe outdoors.',a:'Sandbag'});
+  for(const it of its){const c=CREWOF(it.op);if(c&&!have.has(c.name)&&!out.some(o=>o.a===c.name))out.push({t:`${it.name} usually goes out with a ${it.op}.`,a:c.name})}
+  if(its.some(it=>it.sec==='CAMERAS')&&!its.some(it=>it.kind==='crew')&&!$('#f_student').checked&&ITEMS['Camera Technician'])out.push({t:'Need someone to look after the camera on set?',a:'Camera Technician'});
+  return out.slice(0,5)}
+function drawCheck(){const c=checks();$('#chk').classList.toggle('hide',!c.length);
+  $('#chkl').innerHTML=c.map(o=>{const it=o.a&&ITEMS[o.a];return `<div class="sr"><span>${esc(o.t)}${it?`<small>${esc(o.a)}${it.opts[0].p?' · '+peso(it.opts[0].p)+' '+it.unit:''}</small>`:''}</span>${it?`<button type="button" class="ab" data-add="${esc(o.a)}">+ Add</button>`:''}${o.f?`<button type="button" class="ab ghost2" data-goto="${o.f}">${esc(o.fl)}</button>`:''}</div>`}).join('')}
+document.addEventListener('click',e=>{const g=e.target.closest('[data-goto]');if(g){$('#cart').close();setFilter(g.dataset.goto)}});
+
+/* ---------- last lists (reorder) ---------- */
+function saveHist(){if(!cart.length)return;const h=store.get('ah_hist',[]);const sig=JSON.stringify(cart.map(x=>[x.n,x.o,x.q]));
+  const rec={d:Date.now(),p:$('#f_prod').value.trim(),c:cart.map(x=>[x.n,x.o,x.q])};const k=h.findIndex(r=>JSON.stringify(r.c)===sig);if(k>=0)h.splice(k,1);h.unshift(rec);store.set('ah_hist',h.slice(0,5));drawHist()}
+function drawHist(){const h=store.get('ah_hist',[]).filter(r=>r.c.some(x=>ITEMS[x[0]]));
+  const fmt=r=>{const n=r.c.reduce((a,x)=>a+x[2],0);return `${r.p?esc(r.p)+' · ':''}${new Date(r.d).toLocaleDateString('en-PH',{month:'short',day:'numeric'})} · ${n} ${n===1?'item':'items'}`};
+  $('#hist').classList.toggle('hide',!h.length);
+  $('#histl').innerHTML=h.slice(0,3).map((r,i)=>`<button type="button" class="ab" data-hist="${i}">Reorder: ${fmt(r)}</button>`).join('')}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-hist]');if(!b)return;const r=store.get('ah_hist',[]).filter(r=>r.c.some(x=>ITEMS[x[0]]))[+b.dataset.hist];if(!r)return;
+  cart=r.c.filter(x=>ITEMS[x[0]]).map(x=>({n:x[0],o:+x[1]||0,q:+x[2]||1}));save();drawCart();openDlg($('#cart'));toast('Last list loaded. Update your dates, then send')});
+
+/* ---------- compact view ---------- */
+function setCompact(on){document.body.classList.toggle('compact',on);$('#compactb').setAttribute('aria-pressed',on);$('#compactb').textContent=on?'Photo view':'Compact view';store.set('ah_compact',on)}
+$('#compactb').addEventListener('click',()=>setCompact(!document.body.classList.contains('compact')));
+setCompact(!!store.get('ah_compact',false));
 
 /* ---------- data: built-in, then live from the rate sheet ---------- */
 let filterInit=filter;
