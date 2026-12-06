@@ -41,6 +41,43 @@ footer{margin:44px 0 0;padding:22px 0 110px;border-top:1px solid var(--line);col
 @media(max-width:640px){.topnav .wrap{flex-wrap:wrap;gap:6px;padding-block:10px}.topnav .logo{font-size:13.5px}.topnav nav{width:100%;margin:0 calc(-1*max(4vw,14px));padding:0 max(4vw,14px)}.topnav nav a{font-size:13px;padding:7px 11px}}
 .topnav .sm{display:none}@media(max-width:640px){.topnav .sm{display:inline}.topnav .lg{display:none}.topnav nav{gap:2px}.topnav nav a{padding:7px 9px;font-size:12.5px}.topnav nav{order:3}.topnav a.msg{font-size:12.5px;padding:7px 12px}}
 .plate .hd>img{display:none}.plate .hd{grid-template-columns:minmax(0,1fr)}
+
+/* ---------- motion ---------- */
+@media (prefers-reduced-motion:no-preference){
+@view-transition{navigation:auto}
+.topnav{view-transition-name:topnav}
+.topnav nav a[aria-current=page]{view-transition-name:navpill}
+::view-transition-old(root){animation:vtOut .14s ease-in both}
+::view-transition-new(root){animation:vtIn .22s ease-out both}
+::view-transition-group(navpill){animation-duration:.28s;animation-timing-function:cubic-bezier(.2,.8,.2,1)}
+@keyframes vtOut{to{opacity:0}}
+@keyframes vtIn{from{opacity:0;transform:translateY(8px)}}
+html{scroll-behavior:smooth}
+dialog[open]{animation:dlgIn .22s cubic-bezier(.2,.8,.2,1)}
+dialog[open]::backdrop{animation:bdIn .22s ease-out}
+dialog.closing{animation:dlgOut .16s ease-in forwards}
+dialog.closing::backdrop{animation:bdOut .16s ease-in forwards}
+@keyframes dlgIn{from{opacity:0;transform:translateY(10px) scale(.97)}}
+@keyframes dlgOut{to{opacity:0;transform:translateY(8px) scale(.98)}}
+@keyframes bdIn{from{opacity:0}}@keyframes bdOut{to{opacity:0}}
+@media(max-width:640px){@keyframes dlgIn{from{opacity:.4;transform:translateY(60px)}}@keyframes dlgOut{to{opacity:0;transform:translateY(60px)}}}
+.btn,.tb,.ab,.stp button,.cgrid button,.chips button,.topnav a,.fab,.cat2,.card,.chip{transition:transform .12s ease,border-color .15s,background-color .15s,box-shadow .2s}
+.btn:active,.tb:active,.ab:active,.stp button:active,.cgrid button:active,.chips button:active,.fab:active,.cat2:active,.card:active{transform:scale(.96)}
+@media(hover:hover){.card:hover,.cat2:hover,.cgrid button:hover{transform:translateY(-2px);box-shadow:0 6px 18px rgba(0,0,0,.08)}}
+.stp.pop{animation:pop .22s cubic-bezier(.2,.9,.3,1.4)}
+@keyframes pop{from{transform:scale(.7);opacity:.3}}
+#fabn.bump{animation:bump .35s cubic-bezier(.2,.9,.3,1.6)}
+@keyframes bump{40%{transform:scale(1.45)}}
+.sec.enter{animation:secIn .3s ease-out both}.sec.enter tr.i{animation:rowIn .32s ease-out both}
+.sec.enter tr.i:nth-child(2){animation-delay:.02s}.sec.enter tr.i:nth-child(3){animation-delay:.04s}.sec.enter tr.i:nth-child(4){animation-delay:.06s}.sec.enter tr.i:nth-child(5){animation-delay:.08s}.sec.enter tr.i:nth-child(n+6){animation-delay:.1s}
+@keyframes secIn{from{opacity:0}}@keyframes rowIn{from{opacity:0;transform:translateY(10px)}}
+.rv{opacity:0;transform:translateY(16px);transition:opacity .45s ease,transform .45s cubic-bezier(.2,.8,.2,1)}.rv.in{opacity:1;transform:none}
+.fi{opacity:0;transition:opacity .3s ease}.fi.ld{opacity:1}
+#toast:not(.hide){animation:toastIn .24s cubic-bezier(.2,.8,.2,1)}
+@keyframes toastIn{from{opacity:0;transform:translate(-50%,12px)}}
+.sendst:not(:empty){animation:toastIn2 .22s ease-out}@keyframes toastIn2{from{opacity:0;transform:translateY(-4px)}}
+.optg .btn.done{animation:pop .22s ease-out}
+}
 .topnav a:focus-visible{outline:2px solid #fff;outline-offset:2px}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:10px 16px;border-radius:99px;font:inherit;font-weight:700;font-size:14px;text-decoration:none;border:1px solid var(--btn);background:var(--btn);color:var(--btnink);cursor:pointer}
 .btn.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
@@ -53,6 +90,11 @@ footer{margin:44px 0 0;padding:22px 0 110px;border-top:1px solid var(--line);col
 .card:hover{border-color:var(--ink)}.card .ph{aspect-ratio:4/3;background:#fff;border-radius:8px;display:flex;align-items:center;justify-content:center;overflow:hidden}.card .ph img{width:86%;height:86%;object-fit:contain}
 .card b{font-size:14.5px;line-height:1.3}.card small{color:var(--mute);font-size:12.5px}.card .pr{font-weight:700;font-size:13.5px;margin-top:auto}
 @media(max-width:520px){.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.card{padding:8px}.card b{font-size:13px}.card small{display:none}.top .links a{font-size:12px;padding:5px 10px;min-height:32px}}
+.catg{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px}
+.cat2{display:grid;grid-template-columns:44px minmax(0,1fr);grid-template-rows:auto auto;column-gap:10px;align-items:center;padding:6px 10px 6px 6px;border:1px solid var(--line);border-radius:10px;text-decoration:none;color:inherit;min-height:56px}.cat2:hover{border-color:var(--ink)}
+.cat2 .ci{grid-row:1/3;width:44px;height:44px;background:#fff;border-radius:6px;display:flex;align-items:center;justify-content:center;overflow:hidden}.cat2 .ci img{width:92%;height:92%;object-fit:contain}
+.cat2 b{font-size:13px;line-height:1.2;align-self:end}.cat2 small{color:var(--mute);font-size:11.5px;align-self:start}
+@media(max-width:520px){.catg{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.cat2 b{font-size:12.5px}}
 .foot2{margin-top:56px;padding:26px 0 110px;border-top:1px solid var(--line);color:var(--mute);font-size:13px;display:flex;flex-wrap:wrap;gap:8px 22px}.foot2 a{color:var(--mute)}
 </style><style>
 .top{background:var(--plate);color:#fff}.top .wrap{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding-block:14px}.top a.home{display:flex;align-items:center;gap:10px;color:#fff;text-decoration:none;font-weight:800;font-size:14px}.top img{width:34px}.top .links{margin:0}
@@ -74,4 +116,17 @@ footer{margin:44px 0 0;padding:22px 0 110px;border-top:1px solid var(--line);col
 <section class="sec2"><h2>More in Expendables</h2><div class="grid"><a class="card" href="masking-tape.html"><span class="ph"><img src="../photos/masking-tape.jpg?v=6" alt="" loading=lazy></span><b>Masking Tape</b><span class="pr">₱100 per unit</span></a><a class="card" href="gi-wire-16-roll.html"><span class="ph"><img src="../photos/gi-wire-16-roll.jpg?v=6" alt="" loading=lazy></span><b>GI Wire #16 Roll</b><span class="pr">₱500 per unit</span></a><a class="card" href="smoke-liquid-oil.html"><span class="ph"><img src="../photos/smoke-liquid-oil.jpg?v=6" alt="" loading=lazy></span><b>Smoke Liquid (Oil)</b><span class="pr">₱1,000 per unit</span></a><a class="card" href="haze-liquid-oil.html"><span class="ph"></span><b>Haze Liquid (Oil)</b><span class="pr">₱1,200 per unit</span></a></div></section>
 </main>
 <footer class="wrap foot2"><span>Arrowhead Cinepoint Audio Visual Rental · Caloocan City, Metro Manila</span><a href="../gear.html">Gear &amp; rates</a><a href="../terms.html">Rental terms</a><a href="../faq.html">FAQ</a></footer>
-</body></html>
+<script>(function(){
+var rm=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+// photos fade in as they load
+var sel='.th img,.ci img,.card img,.cat2 img,.pic img,.wkp img,#pdi';
+function mark(i){if(i.complete&&i.naturalWidth)i.classList.add('ld')}
+function prep(root){if(rm)return;(root||document).querySelectorAll(sel).forEach(function(i){if(!i.classList.contains('fi')){i.classList.add('fi');mark(i)}})}
+document.addEventListener('load',function(e){var t=e.target;if(t&&t.tagName==='IMG')t.classList.add('ld')},true);
+prep();new MutationObserver(function(m){m.forEach(function(r){r.addedNodes.forEach(function(n){if(n.nodeType===1){if(n.matches&&n.matches(sel)&&!n.classList.contains('fi')){n.classList.add('fi');mark(n)}else prep(n)}})})}).observe(document.body,{childList:true,subtree:true});
+// sections fade up on scroll (home and gear detail pages)
+if(!rm&&'IntersectionObserver' in window){var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}})},{rootMargin:'0px 0px -8% 0px'});
+document.querySelectorAll('main .sec2, .item').forEach(function(el){el.classList.add('rv');io.observe(el)})}
+// dialogs animate out before closing
+if(!rm&&window.HTMLDialogElement){var C=HTMLDialogElement.prototype.close;HTMLDialogElement.prototype.close=function(v){var d=this;if(!d.open||d.classList.contains('closing'))return C.call(d,v);d.classList.add('closing');setTimeout(function(){d.classList.remove('closing');C.call(d,v)},150)}}
+})();</script></body></html>
