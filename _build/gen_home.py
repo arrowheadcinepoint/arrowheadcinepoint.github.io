@@ -135,8 +135,8 @@ LD = {"@context": "https://schema.org", "@type": "LocalBusiness", "name": "Arrow
       "address": {"@type": "PostalAddress", "addressLocality": "Caloocan City", "addressRegion": "Metro Manila", "addressCountry": "PH"},
       "areaServed": "Metro Manila", "sameAs": [CONTACT['facebook']]}
 CL = json.load(open(D + 'clients.json'))
-CL_ORDER = ['Pizzabox Productions', 'Arcade', 'FR:GM:NT', 'Artillerie', 'This Side Up', 'Pocket Media Productions', 'TBA Studios', 'Tatler Philippines', 'Alasingko Media', 'Equinox Manila']
-CLIENT_LOGOS = ''.join(f'<div><img src="{CL[n]["f"]}" alt="{esc(n)}" title="{esc(n)}" width="{CL[n]["w"]}" height="{CL[n]["h"]}" loading="lazy"></div>' for n in CL_ORDER if n in CL)
+CL_ORDER = ['Pizzabox Productions', 'Arcade', 'FR:GM:NT', 'Artillerie', 'This Side Up', 'Pocket Media Productions', 'TBA Studios', 'Tatler Philippines', 'Eccholine', 'Equinox Manila']
+CLIENT_LOGOS = ''.join(f'<div><img src="{CL[n]["f"]}" alt="{esc(n)}" title="{esc(n)}{", Belgium production company" if n=="Eccholine" else ""}" width="{CL[n]["w"]}" height="{CL[n]["h"]}" loading="lazy"></div>' for n in CL_ORDER if n in CL)
 HOME = head('Arrowhead Cinepoint · Camera, lighting and grip rental in Metro Manila',
             'Camera, cinema lens, lighting, grip, car rig and crew rental in Metro Manila. Live day rates, paste your gear list, and get a quote on Messenger. North Caloocan.',
             '', extra='<script type="application/ld+json">' + json.dumps(LD, ensure_ascii=False) + '</script>') + COMMON_CSS + '''<style>
@@ -156,7 +156,7 @@ HOME = head('Arrowhead Cinepoint · Camera, lighting and grip rental in Metro Ma
 .chips2{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 6px}.chip{font-size:12px;font-weight:600;border:1px solid var(--line);border-radius:99px;padding:3px 9px;text-decoration:none}.chip:hover{border-color:var(--ink)}
 .ig{font-size:12.5px;font-weight:700;margin-top:auto;padding-top:4px}
 .more{margin-top:14px}
-.logos{background:var(--plate);border-radius:14px;padding:clamp(18px,3vw,30px);display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:clamp(18px,3vw,30px) 14px;align-items:center}.logos div{display:flex;align-items:center;justify-content:center;min-height:70px}.logos img{max-width:100%;height:auto}
+.logos{background:var(--plate);border-radius:14px;overflow:hidden;display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:1px;border:1px solid #2e2e2e;background:#2e2e2e}.logos div{display:flex;align-items:center;justify-content:center;min-height:104px;padding:22px 20px;background:var(--plate);transition:background .2s}.logos div:hover{background:#262626}.logos img{max-width:100%;max-height:44px;width:auto;height:auto;opacity:.8;transition:opacity .2s}.logos div:hover img{opacity:1}.logos div.wide img{max-height:52px}.trust .note{margin:14px 0 0;color:var(--mute);font-size:13.5px}
 .tgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}.tgrid div{border-top:2px solid var(--ink);padding-top:10px}.tgrid small{display:block;font-size:11.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);margin-bottom:4px}.tgrid p{margin:0;font-size:15.5px;font-weight:700;line-height:1.5}
 .films{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}.films div{background:var(--plate);color:#fff;border-radius:12px;padding:18px 16px}.films b{display:block;font-size:18px;font-weight:800}.films span{color:#bdbdbd;font-size:13.5px}
 .lead2{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px;align-items:start;border:1px solid var(--line);border-radius:14px;padding:clamp(18px,3vw,28px)}.lead2 h2{margin:0 0 6px}.lead2 p{margin:0 0 8px;color:var(--mute)}.lead2 ul{margin:0;padding-left:18px;font-size:14.5px}
@@ -178,7 +178,7 @@ HOME = head('Arrowhead Cinepoint · Camera, lighting and grip rental in Metro Ma
 <div><b>Logistics</b><p>Pull-out, transport, setup and returns are handled, with every item accounted for.</p></div>
 <div><b>Flexibility</b><p>From a focused unit to multi-department packages, scaled to your shoot.</p></div>
 </div></section>
-<section class="sec2 trust"><h2>Productions we work with</h2><div class="logos">''' + CLIENT_LOGOS + '''</div></section>
+<section class="sec2 trust"><h2>Productions we work with</h2><div class="logos">''' + CLIENT_LOGOS + '''</div><p class="note">From Metro Manila agencies and studios to international productions, including Eccholine, a production company from Belgium.</p></section>
 %%LEAD%%
 <section class="sec2"><h2>How booking works</h2><ol class="steps">
 <li><b>Build your list</b>Add gear on the rates page, or paste the list you already have. We work out the crew from your gear.</li>

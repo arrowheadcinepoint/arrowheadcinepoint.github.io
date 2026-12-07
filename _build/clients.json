@@ -34,11 +34,6 @@
   "w": 170,
   "h": 30
  },
- "Alasingko Media": {
-  "f": "photos/client-alasingko-media.png",
-  "w": 84,
-  "h": 66
- },
  "Artillerie": {
   "f": "photos/client-artillerie.png",
   "w": 129,
@@ -48,5 +43,10 @@
   "f": "photos/client-tba-studios.png",
   "w": 170,
   "h": 31
+ },
+ "Eccholine": {
+  "f": "photos/client-eccholine.png",
+  "w": 170,
+  "h": 58
  }
 }
