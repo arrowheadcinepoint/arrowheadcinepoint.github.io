@@ -178,6 +178,7 @@ HOME = head('Arrowhead Cinepoint · Camera, lighting and grip rental in Metro Ma
 <div><b>Logistics</b><p>Pull-out, transport, setup and returns are handled, with every item accounted for.</p></div>
 <div><b>Flexibility</b><p>From a focused unit to multi-department packages, scaled to your shoot.</p></div>
 </div></section>
+<section class="sec2 trust"><h2>Productions we work with</h2><div class="logos">''' + CLIENT_LOGOS + '''</div></section>
 %%LEAD%%
 <section class="sec2"><h2>How booking works</h2><ol class="steps">
 <li><b>Build your list</b>Add gear on the rates page, or paste the list you already have. We work out the crew from your gear.</li>
@@ -185,7 +186,6 @@ HOME = head('Arrowhead Cinepoint · Camera, lighting and grip rental in Metro Ma
 <li><b>Get your quote</b>We confirm availability and send a packaged quote, rental agreement and billing statement.</li>
 <li><b>Shoot</b>Pick up from North Caloocan or ask about delivery. Our operator comes with the gear.</li>
 </ol></section>
-<section class="sec2 trust"><h2>Productions we work with</h2><div class="logos">''' + CLIENT_LOGOS + '''</div></section>
 <section class="sec2 band"><div><h2>For production companies</h2><p>Accounting needs our company documents? We send DTI, BIR 2303 and other papers on request, and issue BIR-registered invoices.</p></div>
 <ul><li>Rental agreement and billing statement per job</li><li>Payment by BPI bank transfer</li><li>Multi-day and package rates</li><li><a href="%%MSG%%">Request our company documents</a></li></ul></section>
 <section class="sec2 band"><div><h2>Students</h2><p>Students from any school get 50% off equipment rental. Show a valid school ID.</p></div><div><a class="btn" href="terms.html#students">Student rates</a></div></section>
