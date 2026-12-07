@@ -153,6 +153,9 @@ HOME = head('Arrowhead Cinepoint · Camera, lighting and grip rental in Metro Ma
 .chips2{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 6px}.chip{font-size:12px;font-weight:600;border:1px solid var(--line);border-radius:99px;padding:3px 9px;text-decoration:none}.chip:hover{border-color:var(--ink)}
 .ig{font-size:12.5px;font-weight:700;margin-top:auto;padding-top:4px}
 .more{margin-top:14px}
+.tgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}.tgrid div{border-top:2px solid var(--ink);padding-top:10px}.tgrid small{display:block;font-size:11.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);margin-bottom:4px}.tgrid p{margin:0;font-size:15.5px;font-weight:700;line-height:1.5}
+.films{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}.films div{background:var(--plate);color:#fff;border-radius:12px;padding:18px 16px}.films b{display:block;font-size:18px;font-weight:800}.films span{color:#bdbdbd;font-size:13.5px}
+.lead2{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px;align-items:start;border:1px solid var(--line);border-radius:14px;padding:clamp(18px,3vw,28px)}.lead2 h2{margin:0 0 6px}.lead2 p{margin:0 0 8px;color:var(--mute)}.lead2 ul{margin:0;padding-left:18px;font-size:14.5px}
 </style></head><body>
 <header class="hero"><div class="wrap">
 <p class="tag">Where every shot hits the mark</p>
@@ -160,16 +163,27 @@ HOME = head('Arrowhead Cinepoint · Camera, lighting and grip rental in Metro Ma
 <p class="lead">Cinema cameras, lens sets, LED lighting, gimbals, car rigs and video village for films, commercials and music videos across Metro Manila. Based in North Caloocan.</p>
 <div class="cta"><a class="btn" href="gear.html">See gear and day rates</a><a class="btn ghost" href="gear.html#paste">Paste your gear list</a><a class="btn ghost" href="%%MSG%%">Message us</a></div>
 </div>
-<div class="facts"><div><b>''' + str(n_items) + '''</b><span>items you can rent</span></div><div><b>''' + str(len(SECS)) + '''</b><span>categories</span></div><div><b>''' + str(n_crew) + ''' crew roles</b><span>operators, techs and grips</span></div><div><b>50% off</b><span>equipment for students</span></div></div>
+<div class="facts"><div><b>132+</b><span>full-unit production bookings in 2026</span></div><div><b>100+</b><span>crew deployed every month</span></div><div><b>20</b><span>shoots a month on average</span></div><div><b>''' + str(n_items) + '''</b><span>items you can rent</span></div></div>
 </header>
 <main class="wrap">
+<section class="sec2 trust"><h2>Productions we work with</h2><div class="tgrid">
+<div><small>Commercial</small><p>Pizzabox Productions · Arcade · FR:GM:NT · Artillerie</p></div>
+<div><small>Film</small><p>This Side Up · Pocket Media Productions · TBA Studios</p></div>
+<div><small>Lifestyle and music</small><p>Tatler Philippines · Alasingko Media · Equinox Manila</p></div>
+</div></section>
 <section class="sec2"><h2>What we rent</h2><p class="sub">Every rate is live from our rate sheet. Tap a category to see the gear and add it to your list.</p><div class="catg">''' + ''.join(cats) + '''</div></section>
 <section class="sec2"><h2>Popular kits</h2><p class="sub">The packages productions book most.</p><div class="grid">''' + ''.join(feat) + '''</div><p class="more"><a class="btn ghost" href="gear.html">Browse all gear</a></p></section>
-<section class="sec2"><h2>Why productions book Arrowhead</h2><div class="why">
-<div><b>Full kits, ready to shoot</b><p>Cameras and lenses go out as complete kits with media, monitors, batteries and adapters, so nothing is missing on set.</p></div>
-<div><b>Crew who know the gear</b><p>Equipment goes out with an Arrowhead operator. Add camera techs, car riggers, Ronin techs and grips at fixed day rates.</p></div>
-<div><b>Quotes in minutes</b><p>Paste your gear list, check it, and send it straight to our Messenger. We reply with a packaged quote, usually well below list.</p></div>
-<div><b>Clear paperwork</b><p>Rental agreement and billing statement for every job, BIR-registered invoice once paid. Built for production accounting.</p></div>
+<section class="sec2"><h2>More than a rental house</h2><p class="sub">Boutique in scale, complete in capability. The value is not only the gear. It is a team that knows how a Philippine shoot actually moves.</p><div class="why">
+<div><b>Package</b><p>We build a camera, lens, lighting and grip package that fits your production, with media, monitors, batteries and adapters included.</p></div>
+<div><b>People</b><p>Operators, technicians, grips and caretakers go out with the gear. We work out the crew from your list.</p></div>
+<div><b>Logistics</b><p>Pull-out, transport, setup and returns are handled, with every item accounted for.</p></div>
+<div><b>Flexibility</b><p>From a focused unit to multi-department packages, scaled to your shoot.</p></div>
+</div></section>
+%%LEAD%%<section class="sec2"><h2>Films we supported in 2026</h2><div class="films">
+<div><b>Myrna, Aso</b><span>Dir. Gilb Baldoza</span></div>
+<div><b>Run Shirley Run</b><span>Dir. Rodiell Veloso</span></div>
+<div><b>Bungang Araw</b><span>Dir. Ronnie Ramos</span></div>
+<div><b>Flying Sun</b><span>Dir. Justine Borlagan</span></div>
 </div></section>
 <section class="sec2"><h2>How booking works</h2><ol class="steps">
 <li><b>Build your list</b>Add gear on the rates page, or paste the list you already have. We work out the crew from your gear.</li>
@@ -184,6 +198,11 @@ HOME = head('Arrowhead Cinepoint · Camera, lighting and grip rental in Metro Ma
 <footer class="wrap foot2"><span>Arrowhead Cinepoint Audio Visual Rental · Caloocan City, Metro Manila</span><a href="gear.html">Gear &amp; rates</a><a href="terms.html">Rental terms</a><a href="terms.html#privacy">Privacy</a><a href="faq.html">FAQ</a><a href="%%MSG%%">Messenger</a><a href="''' + esc(CONTACT['facebook']) + '''">Facebook</a><a href="https://www.instagram.com/arrowhead.cinepoint/">Instagram</a></footer>
 <script>{const h=location.hash;if(/^#(l|list|add|c|q)=/.test(h))location.replace('gear.html'+h)}</script>
 </body></html>'''
+LEAD_HTML = ('<section class="sec2 lead2"><div><h2>Run by filmmakers</h2><p>Arrowhead is led by cinematographer and filmmaker Adam Dumaguin, '
+  'with a team that is on set every week. We prepare each package the way we would want it on our own shoots.</p></div>'
+  '<div><p style="font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase">Recognition</p><ul>'
+  '<li>Best Cinematographer, Cinemalaya 2026</li><li>Best Screenplay, FAMAS 2025</li><li>Film Ambassador of the Philippines, 2022</li></ul></div></section>\n')
+HOME = HOME.replace('%%LEAD%%', LEAD_HTML if os.environ.get('AH_SHOW_LEAD') == '1' else '')
 open(D + 'web/index.html', 'w').write(fill(HOME, 'Arrowhead Cinepoint · Camera, lighting and grip rental in Metro Manila',
      'Camera, cinema lens, lighting, grip, car rig and crew rental in Metro Manila. Live day rates, paste your gear list, and get a quote on Messenger. North Caloocan.', ''))
 
