@@ -215,7 +215,8 @@ dialog{border:0;padding:0;border-radius:12px;background:var(--bg);color:var(--in
 #pastet{width:100%;box-sizing:border-box;font:inherit;font-size:16px;padding:10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);resize:vertical}
 #pres{margin-top:14px}.pr{display:grid;gap:6px;padding:9px 0;border-bottom:1px solid var(--line)}.praw{font-size:12.5px;color:var(--mute)}.prm{display:flex;gap:8px}
 .prm input{width:64px;font:inherit;font-size:16px;padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}.prm select{flex:1;min-width:0;font:inherit;font-size:15px;padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}
-.pr.miss select{border-color:#c0392b;color:#c0392b}.pr.isalt select{border-color:#b7791f;color:#8a5a14}.palt{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:12.5px;color:var(--mute)}.palt span{width:100%}.pab{font:inherit;font-size:13px;font-weight:700;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:99px;padding:5px 11px;cursor:pointer}.pab.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.pr.miss select{border-color:#c0392b;color:#c0392b}.psum{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:baseline;background:var(--sand);border-radius:10px;padding:10px 12px;margin:4px 0 8px;font-size:13px}.psum b{font-size:16px}.psum .pt{margin-left:auto;font-weight:800;font-size:16px;text-align:right}.psum .pt small{display:block;font-weight:500;font-size:11px;color:var(--mute)}#puseall{margin:2px 0 8px;font-size:13.5px}.pwarn{font-size:12.5px;color:#8a5a14;background:#fdf3e1;border-radius:6px;padding:6px 8px}.pr.isfit select{border-color:#2f7d4f;color:#1f5e3a}.pab small{display:block;font-weight:500;font-size:11px;opacity:.7}.praw b{color:var(--ink);font-weight:700}
+.pr.isalt select{border-color:#b7791f;color:#8a5a14}.palt{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:12.5px;color:var(--mute)}.palt span{width:100%}.pab{font:inherit;font-size:13px;font-weight:700;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:99px;padding:5px 11px;cursor:pointer}.pab.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .chkb{border-color:var(--ink);background:var(--sand)}.chkb .sr{flex-wrap:wrap}.chkb .sr span{flex:1 1 220px}.ab.ghost2{border-color:var(--line);font-weight:600}
 body.compact .th,body.compact .sp,body.compact .more,body.compact .cats,body.compact .how,body.compact .fast{display:none!important}
 body.compact .t td{padding-top:5px;padding-bottom:5px}body.compact .ab,body.compact .stp{min-height:32px}body.compact .stp button{height:32px}body.compact .t td.c1{font-size:12px}
@@ -261,7 +262,7 @@ body.compact .t td{padding-top:5px;padding-bottom:5px}body.compact .ab,body.comp
 <p class="lead">Messenger: we open our page with your list already typed in the chat box. Just tap send. If the box is empty, paste it (we copy it for you too). Copy list includes a short link that opens this same list, handy for sending to your team.</p></div>
 </div></dialog>
 <dialog id="paste" aria-label="Paste a gear list"><button class="x" data-close aria-label="Close">×</button><div class="cb">
-<h3>Paste a gear list</h3><p class="lead">Paste it the way you wrote it, one item per line or separated by commas. Quantities like "2x", "x2" or "(2)" are picked up.</p>
+<h3>Paste a gear list</h3><p class="lead">Paste your list or tech rider the way you wrote it. We match each line to our gear, pick the closest fit for general requests, and suggest alternatives for gear we don't carry. Quantities like "2x", "x2", "(2)" or "- 2" are picked up.</p>
 <textarea id="pastet" rows="8" placeholder="Sony FX6 x2&#10;DZO Arles primes&#10;2x Nanlite 500C&#10;4 C-stands&#10;Car rigger"></textarea>
 <div class="sendrow"><button type="button" class="btn" id="pmatch">Match my list</button></div>
 <div id="pres"></div>
@@ -567,11 +568,17 @@ function splitLines(txt){
     for(const ch of l){if(ch==='('||ch==='[')d++;if(ch===')'||ch===']')d=Math.max(0,d-1);if(ch===','&&!d){out.push(cur);cur=''}else cur+=ch}out.push(cur)}
   return out.map(l=>l.trim().replace(/^[-*\u2013\u2014]+\s*/,'').replace(/^\d{1,2}[.)]\s+/,'').trim()).filter(l=>l&&!/^(gear|crew|camera|cameras|lighting|grip|lights|lens(es)?|sound|expendables|notes?|gear list)\s*:?\s*$/i.test(l)&&!isHead(l))}
 const isHead=l=>/:\s*$/.test(l)||(l===l.toUpperCase()&&!/\d/.test(l)&&l.length<=32&&/CAMERA|LENS|POWER|VIDEO|LIGHT|GRIP|STAND|UTILIT|CONSUMABLE|SOUND|AUDIO|CREW|EXPENDABLE|SUPPORT|ACCESSOR|MISC|VILLAGE|CONTROL|SHAPING|FILTER|GIMBAL|MONITOR|OTHERS?/.test(l));
+const WORDN={one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,twelve:12,pair:2};
 function qtyOf(l){let m;
-  if(m=l.match(/^\s*(\d{1,2})\s*(x|pcs?|units?|×)(?!\d)\s*/i))return [+m[1],l.slice(m[0].length)];
-  if(m=l.match(/(^|[\s,(-])(x|×)\s*(\d{1,2})\s*\)?\s*$/i))return [+m[3],l.slice(0,m.index)];
-  if(m=l.match(/\s*\(\s*(\d{1,2})\s*(pcs?|x)?\s*\)\s*$/i))return [+m[1],l.slice(0,m.index)];
-  if(m=l.match(/^\s*(\d)\s+(?=[a-z])/i))return [+m[1],l.slice(m[0].length)];
+  if(m=l.match(/^\s*(\d{1,3})\s*(x|pcs?\.?|units?|sets?\s+of|×)(?![\d.])\s*/i))return [+m[1],l.slice(m[0].length)];
+  if(m=l.match(/(^|[\s,(-])(x|×)\s*(\d{1,3})\s*\)?\s*$/i))return [+m[3],l.slice(0,m.index)];
+  if(m=l.match(/\s*\(\s*(\d{1,3})\s*(pcs?|x|units?)?\s*\)\s*$/i))return [+m[1],l.slice(0,m.index)];
+  if(m=l.match(/[\s,:-]+(qty|quantity)?\s*:?\s*(\d{1,3})\s*(pcs?|units?|sets?)\.?\s*$/i))return [+m[2],l.slice(0,m.index)];
+  if(m=l.match(/\s(-|–|:)\s*(\d{1,3})\s*$/))return [+m[2],l.slice(0,m.index)];
+  if(m=l.match(/[\s,(]+(qty|quantity)\s*:?\s*(\d{1,3})\s*\)?\s*$/i))return [+m[2],l.slice(0,m.index)];
+  if(m=l.match(/^\s*(qty|quantity)\s*:?\s*(\d{1,3})\s+/i))return [+m[2],l.slice(m[0].length)];
+  if(m=l.match(/^\s*(\d{1,3})\s+(?=[a-z])/i))return [+m[1],l.slice(m[0].length)];
+  if(m=l.match(/^\s*(a\s+)?(one|two|three|four|five|six|seven|eight|nine|ten|twelve|pair)(\s+of)?\s+/i))return [WORDN[m[2].toLowerCase()],l.slice(m[0].length)];
   return [1,l]}
 /* common names on tech riders -> our names */
 const ALIAS=[[/\bbaby\s+century(\s+stand)?\b/gi,'baby c-stand'],[/\bcentury(\s+stand)?\b/gi,'c-stand'],[/\bgator\b/gi,'alligator'],[/\bmat+h?el+i?ni\b/gi,'matthellini'],
@@ -618,36 +625,135 @@ const ALT=[
 function altsFor(line,have){const out=[];const seen=new Set(have);
   for(const [re,names,why] of ALT){if(!re.test(line))continue;for(const n of names)if(ITEMS[n]&&!seen.has(n)){seen.add(n);out.push({n,s:0,alt:true,why})}if(out.length>=3)break}
   return out.slice(0,3)}
+/* ---------- smarter alternatives: match by what the rider actually needs ---------- */
+const LIGHTS=[['Nanlux 1200B',1200,'b'],['Nanlite 1200C',1200,'c'],['Nanlite 720C',720,'c'],['Nanlite 720B',720,'b'],['Nanlite 500C',500,'c'],['Nanlite 500B',500,'b'],['Nanlite 300C',300,'c'],['Nanlite 300B',300,'b'],['Nanlite 120C',120,'c'],['Nanlite 120B',120,'b'],['Nanlite 60B',60,'b']];
+const PANELS=[['Godox Knowled F600Bi',600,'b'],['Aputure Amaran F22C',200,'c'],['Godox FL200R',200,'c'],['Nanlite MixPanel 150',150,'c'],['Nanlite PavoSlim 120B',120,'b'],['Nanlite PavoSlim 60B',60,'b']];
+const TUBES=[['Nanlite PavoTube II 30X',4,'x'],['Nanlite PavoTube II 30C',4,'c'],['Nanlite PavoTube II 15X',2,'x'],['Nanlite PavoTube II 15C',2,'c'],['Nanlite PavoTube II 6C Kit',1,'c']];
+const MONS=[['Portkeys PT5II Monitor',5],['Viltrox DC X3 SDI Monitor',7],['Seetec ATEM 16in Case Monitor',16],['Seetec ATEM 16in Floor Monitor',16],['SWIT K21-C Production Monitor',21],['SWIT FM215 HDR Quad Monitor',21.5],['Seetec FV 22in Floor Monitor',22],['Seetec ATEM 28in Case Monitor',28]];
+let WANTQ=1;
+function near(list,v,want){
+  return list.filter(x=>ITEMS[x[0]]).map(([n,w,c])=>({n,d:Math.abs(Math.log((v||1)/w))+(want&&c&&c!==want&&!(want==='c'&&c==='x')?0.6:0)+(ITEMS[n].max&&WANTQ>ITEMS[n].max?0.5:0)}))
+    .sort((a,b)=>a.d-b.d).slice(0,3).map(x=>x.n)}
+const wantColour=l=>/\b(rgb\w*|colou?r|full\s?colou?r)\b|\b\d{2,4}c\b|-c\b|pixel/i.test(l)?'c':(/bi-?colou?r|\b\d{2,4}[bxd]\b|\bbi\b|daylight|tungsten|hmi|joker|m18|m40|\b\d(\.\d)?k\b/i.test(l)?'b':'');
+function watts(l){let m;
+  if(m=l.match(/(\d{2,4})\s?w(att)?s?\b/i))return +m[1];
+  if(m=l.match(/\b(\d{2,4})\s?(d|x|c|b|dii|xs|cs)\b/i))return +m[1];
+  if(/\bm(18|40|90)\b|arrimax/i.test(l))return 1200;
+  if(m=l.match(/\b(\d+(?:\.\d)?)\s?k\b/i)){const k=+m[1];return /hmi|par|joker|daylight/i.test(l)?Math.min(1200,k*700):Math.min(1200,Math.max(60,k*250))}
+  if(/joker/i.test(l))return 720;
+  return 0}
+const isModel=t=>/[a-z]/.test(t)&&/\d/.test(t)&&!/^\d+(\.\d+)?(ft|in|inch|mm|cm|m|w|wh|k|kva|pcs?|x)$/.test(t)&&!/^\d+(\.\d+)?x\d+(\.\d+)?$/.test(t);
+const COMP=/\b(arri|alexa|amira|red|komodo|raptor|venice|burano|fx3|fx30|fx9|a7s?\w*|canon|c70|c300|c500|panasonic|lumix|bmpcc|ursa|cooke|zeiss|leica|leitz|angenieux|fujinon|atlas|hawk|kowa|sirui|teradek|hollyland|preston|cforce|smallhd|atomos|flanders|tvlogic|skypanel|astera|quasar|creamsource|litepanels|kino|hmi|m18|m40|joker|arrimax|steadicam|movi|technocrane|qtake|aputure)\b/i;
+function smart(line,q){const l=line.toLowerCase();let m;WANTQ=q||1;
+  // cameras
+  if(/\b(fx3|fx30|a7\s?s\w*|a7\s?iv|a7\s?r\w*|fx9|venice|burano)\b/.test(l))return {n:['Sony FX6 Full Kit','Blackmagic PYXIS 6K Full Kit'],why:'Same Sony sensor family and colour, full-frame with built-in ND'};
+  if(/\b(bmpcc|pocket\s?[46]k|ursa|bmcc)\b/.test(l))return {n:['Blackmagic PYXIS 6K Full Kit','Sony FX6 Full Kit'],why:'Same Blackmagic colour science and BRAW'};
+  if(/\b(alexa|arri|amira|red|komodo|raptor|monstro|dragon|helium)\b/.test(l)&&!/\b(skypanel|orbiter|m18|m40|wcu|cforce)\b/.test(l))return {n:['Blackmagic PYXIS 6K Full Kit','Sony FX6 Full Kit'],why:'Closest cinema image we carry: full-frame RAW'};
+  if(/\b(c70|c80|c300|c400|c500|r5\s?c|eos|s1h|s5\w*|gh[567]|lumix|z\s?cam|kinefinity|cinema camera|camera body)\b/.test(l))return {n:['Sony FX6 Full Kit','Blackmagic PYXIS 6K Full Kit'],why:'Full-frame cinema bodies we carry'};
+  // tubes
+  if(/\b(astera|titan|helios|hyperion|quasar|tube|tubes|infinibar|pavotube)\b/.test(l)&&!/helios\s?(lens|44|58)/.test(l)){
+    const ft=/titan|hyperion|4\s?ft|120\s?cm/.test(l)?4:/helios|2\s?ft|60\s?cm|infinibar/.test(l)?2:4;
+    const px=/titan|helios|hyperion|pixel|\bx\b/.test(l)?'x':'c';
+    return {n:near(TUBES,ft,px),why:'LED tubes we carry, closest length first'}}
+  // lenses
+  if(/anamorphic|\b(atlas|orion|hawk|kowa|blazar|sirui|lomo)\b/.test(l))return {n:['DZOFilm Arcana Anamorphic Set'],why:'Our anamorphic set, PL mount'};
+  if(/sigma\s?(cine|art|ff|high\s?speed|\d)/.test(l))return {n:['Sigma Art Prime Set','Sigma Art Zoom Set'],why:'The same Sigma Art glass, EF mount'};
+  if(/\b(panchro|baltar|k35|cooke\s?s[23]|vintage|canon\s?fd|fd\s?(lens|prime|set)|ssc|helios|petzval)\b/.test(l))return {n:['Canon FD SSC Legacy Prime Set','Canon New FD Prime Set','Helios Lens'],why:'Vintage-character glass we carry'};
+  if(/\b(leica|leitz|summilux|summicron|elsie|thalia)\b/.test(l))return {n:['Canon FD SSC Legacy Prime Set','DZOFilm Arles Prime Set'],why:'Character primes we carry'};
+  if(/\b(angenieux|optimo|fujinon|premista|cabrio|cn-?e|zoom|zooms)\b/.test(l)&&/lens|zoom|\d+-\d+|angenieux|optimo|fujinon|premista|cabrio/.test(l))return {n:['DZOFilm Arles Zoom Set','Sigma Art Zoom Set','Canon New FD Zoom Set'],why:'Zoom sets we carry'};
+  if(/\b(cooke|zeiss|supreme|ultra\s?prime|master\s?prime|signature|cp\.?[23]|xeen|tribe7|primes?|lens\s?(set|kit|package)|lenses)\b/.test(l))return {n:['DZOFilm Arles Prime Set','NISI Athena Prime Set','DZOFilm Vespid Prime Set'],why:'Full-frame cinema primes we carry, PL first'};
+  // monitors
+  if(/monitor|smallhd|atomos|shinobi|ninja|flanders|tvlogic|cine\s?\d{2}|\b70[0-9]\b/.test(l)){let s;
+    if(m=l.match(/(\d{1,2}(?:\.\d)?)\s?("|”|''|in\b|inch)/))s=+m[1];
+    else if(m=l.match(/cine\s?(\d{1,2})\b/))s=+m[1];
+    else if(/smallhd|shinobi|ninja|on-?camera|top monitor|camera monitor|onboard|ac monitor/.test(l))s=6;
+    else if(/flanders|tvlogic|director|overhead|client|village|agency|big|playback/.test(l))s=24;
+    else s=17;
+    return {n:near(MONS,s),why:s<10?'On-camera monitors we carry, closest size first':'Director and client monitors we carry, closest size first'}}
+  // soft panels
+  if(/\b(skypanel|s30|s60|s120|s360|litemat|kino|gemini|panel|softlight|nova\s?p\d*)\b/.test(l)&&!/\bpanel\s+with\b|4x4|2x3/.test(l)){
+    const w=/s360/.test(l)?1600:/s120/.test(l)?800:/s60/.test(l)?450:/s30/.test(l)?200:(watts(l)||300);
+    return {n:near(PANELS,w,wantColour(l)||(/skypanel|gemini/.test(l)?'c':'')),why:'Soft panels we carry, closest output first'}}
+  // point-source lights by output
+  if(/\b(hmi|m18|m40|m90|joker|arrimax|tungsten|blonde|redhead|par|cob|aputure|amaran|ls\s?\d+|forza|storm|creamsource|vortex|orbiter|light|lights|led|lamp)\b|\b\d{2,4}\s?(d|x|c|b)\b|\b\d(\.\d)?k\b/.test(l)){
+    const w=watts(l);if(w)return {n:near(LIGHTS,w,wantColour(l)),why:`Closest output we carry to about ${w>=1000?(w/1000).toFixed(1).replace('.0','')+'k':w}W`}}
+  // wireless video and focus
+  if(/teradek|bolt|hollyland|mars\s?\d|cine\s?eye|wireless video|video (tx|transmitter|link)/.test(l))
+    return {n:/hdmi|mars|cine\s?eye/.test(l)?['Accsoon CineView HDMI Transmitter','Accsoon CineView SDI Transmitter']:['Accsoon CineView SDI Transmitter','Accsoon CineView HDMI Transmitter'],why:'Wireless video we carry'};
+  if(/follow\s?focus|\bff\b|wcu|preston|cforce|lens control|\bfiz\b|nucleus/.test(l))
+    return {n:/nano|mini|small|gimbal|light/.test(l)?['Tilta Nucleus Nano II','Tilta Nucleus M II']:['Tilta Nucleus M II','Tilta Nucleus M','Tilta Nucleus Nano II'],why:'Wireless follow focus we carry'};
+  return null}
+function expandLine(rest){const m=rest.match(/^(.*?)\(([^)]*)\)(.*)$/);if(!m)return null;
+  const parts=m[2].split(/\s*(?:,|&|\/|\band\b|\bor\b)\s*/i).map(s=>s.trim()).filter(Boolean);
+  if(parts.length<2||parts.length>6||parts.some(p=>p.split(/\s+/).length>3))return null;
+  const base=(m[1]+' '+m[3]).replace(/\b(set\s?ups?|setup|sets?|assorted|mixed|mix|w\/)\b/gi,' ').replace(/\s+/g,' ').trim();
+  if(!base)return null;
+  const tops=parts.map(p=>{const c=score(norm(p+' '+base));return c.length&&c[0].s>=1.4?c[0].n:null});
+  if(new Set(tops.filter(Boolean)).size<2)return null;
+  return parts.map(p=>p+' '+base)}
+function rowFor(raw,q,rest){
+  const c=score(norm(rest));let pick=c.length&&c[0].s>=1.4?0:-1;
+  if(pick>=0)return {raw,q,c,pick};
+  const have=c.map(x=>x.n),sm=smart(rest,q);
+  const specific=COMP.test(rest)||toks(rest).some(isModel);
+  let alts=sm?sm.n.filter(n=>ITEMS[n]&&!have.includes(n)).map(n=>({n,s:0,alt:true,why:sm.why})):[];
+  if(!alts.length)alts=altsFor(rest,have);
+  if(alts.length&&!specific){alts.forEach(a=>a.fit=true);pick=c.length}
+  return {raw,q,c:c.concat(alts),pick}}
 let PROWS=[];
 function matchPaste(){
   if(!IDX)buildIdx();
-  PROWS=splitLines($('#pastet').value).slice(0,80).map(raw=>{const [q,rest]=qtyOf(raw);const c=score(norm(rest));const pick=c.length&&c[0].s>=1.4?0:-1;
-    const alts=pick<0?altsFor(raw,c.map(x=>x.n)):[];return {raw,q,c:c.concat(alts),pick}});
+  PROWS=[];
+  for(const raw of splitLines($('#pastet').value).slice(0,80)){const [q,rest]=qtyOf(raw);const ex=expandLine(rest);
+    if(ex)for(const p of ex){const r=rowFor(raw,q,p);r.sub=p;PROWS.push(r)}
+    else PROWS.push(rowFor(raw,q,rest))}
   drawPaste()}
+const rateOf=n=>{const it=ITEMS[n];return it&&it.opts&&it.opts[0]?it.opts[0].p:0};
 function drawPaste(){
-  const ok=PROWS.filter(r=>r.pick>=0&&!r.c[r.pick].alt).length,alt=PROWS.filter(r=>r.pick<0&&r.c.some(c=>c.alt)).length;
-  $('#pres').innerHTML=PROWS.length?`<p class="lead">Matched ${ok} of ${PROWS.length}.${alt?` For ${alt} we don't carry, we suggest the closest we have.`:''} Check each line, then add them all.</p>`+PROWS.map((r,i)=>{
-    const o=(c,j)=>`<option value="${j}"${j===r.pick?' selected':''}>${c.alt?'Alternative: ':''}${esc(c.n)}</option>`;
+  if(!PROWS.length){$('#pres').innerHTML='';$('#padd').classList.add('hide');return}
+  let ok=0,fit=0,ch=0,no=0,tot=0,took=0;
+  for(const r of PROWS){const cur=r.pick>=0?r.c[r.pick]:null;
+    if(!cur){if(r.c.some(c=>c.alt))ch++;else no++;continue}
+    if(cur.fit)fit++;else if(cur.alt)took++;else ok++;
+    const it=ITEMS[cur.n];if(it&&it.kind!=='exp'){const p=rateOf(cur.n);tot+=p*Math.min(r.q,it.max||r.q)}}
+  const open=PROWS.filter(r=>r.pick<0&&r.c.some(c=>c.alt)).length;
+  const head=`<div class="psum"><div><b>${ok}</b> matched</div>${fit?`<div><b>${fit}</b> best fit</div>`:''}${took?`<div><b>${took}</b> alternatives</div>`:''}${ch?`<div><b>${ch}</b> to choose</div>`:''}${no?`<div><b>${no}</b> ask us</div>`:''}<div class="pt">${peso(tot)}<small>list rate per day</small></div></div>`
+    +`<p class="lead">Best fit means you asked for something general and we picked the closest we have. Where we don't carry the exact item, tap one of the suggestions.</p>`
+    +(open?`<button type="button" class="btn ghost" id="puseall">Use the top suggestion for ${open} ${open===1?'line':'lines'}</button>`:'');
+  $('#pres').innerHTML=head+PROWS.map((r,i)=>{
+    const lab=c=>`${c.fit?'Best fit: ':c.alt?'Alternative: ':''}${esc(c.n)}${rateOf(c.n)?' · '+peso(rateOf(c.n)):''}`;
+    const o=(c,j)=>`<option value="${j}"${j===r.pick?' selected':''}>${lab(c)}</option>`;
     const dir=r.c.map((c,j)=>c.alt?'':o(c,j)).join(''),al=r.c.map((c,j)=>c.alt?o(c,j):'').join('');
-    const opts=dir+(al?`<optgroup label="We don't carry this. Closest we have">${al}</optgroup>`:'')+`<option value="-1"${r.pick<0?' selected':''}>Not on the list, ask Arrowhead</option>`;
-    const sug=r.c.map((c,j)=>c.alt?`<button type="button" class="pab${j===r.pick?' on':''}" data-pa="${i}:${j}">${esc(c.n)}</button>`:'').join('');
+    const fitRow=r.c.some(c=>c.fit);
+    const opts=dir+(al?`<optgroup label="${fitRow?'Closest we have':"We don't carry this. Closest we have"}">${al}</optgroup>`:'')+`<option value="-1"${r.pick<0?' selected':''}>Not on the list, ask Arrowhead</option>`;
+    const cur=r.pick>=0?r.c[r.pick]:null,it=cur&&ITEMS[cur.n];
+    const sug=r.c.map((c,j)=>c.alt?`<button type="button" class="pab${j===r.pick?' on':''}" data-pa="${i}:${j}">${esc(c.n)}<small>${rateOf(c.n)?peso(rateOf(c.n)):''}</small></button>`:'').join('');
     const why=(r.c.find(c=>c.alt)||{}).why;
-    const cur=r.pick>=0?r.c[r.pick]:null;
-    return `<div class="pr${r.pick<0?' miss':''}${cur&&cur.alt?' isalt':''}"><div class="praw">${esc(r.raw)}</div><div class="prm"><input type="number" min="1" max="99" value="${r.q}" data-pq="${i}" aria-label="Quantity"><select data-ps="${i}" aria-label="Match for ${esc(r.raw)}">${opts}</select></div>`
-      +(sug?`<div class="palt"><span>We don't carry this. ${esc(why)}:</span>${sug}</div>`:'')+`</div>`}).join(''):'';
-  $('#padd').classList.toggle('hide',!PROWS.length)}
-$('#pres').addEventListener('click',e=>{const b=e.target.closest('[data-pa]');if(!b)return;const [i,j]=b.dataset.pa.split(':').map(Number);PROWS[i].pick=PROWS[i].pick===j?-1:j;drawPaste()});
-$('#pres').addEventListener('change',e=>{const t=e.target;if(t.dataset.ps!=null){PROWS[t.dataset.ps].pick=+t.value;drawPaste()}if(t.dataset.pq!=null)PROWS[t.dataset.pq].q=Math.max(1,Math.min(99,+t.value||1))});
+    const warn=it&&it.max&&r.q>it.max?`<div class="pwarn">You asked for ${r.q}. We have ${it.max}, so ${it.max} will be added. Tell us if you need more and we can source it.</div>`:'';
+    const label=r.sub?`${esc(r.raw)} <b>→ ${esc(r.sub)}</b>`:esc(r.raw);
+    return `<div class="pr${r.pick<0?' miss':''}${cur&&cur.alt&&!cur.fit?' isalt':''}${cur&&cur.fit?' isfit':''}"><div class="praw">${label}</div><div class="prm"><input type="number" min="1" max="99" value="${r.q}" data-pq="${i}" aria-label="Quantity"><select data-ps="${i}" aria-label="Match for ${esc(r.raw)}">${opts}</select></div>`
+      +(sug?`<div class="palt"><span>${fitRow?'Our pick for this. Other options':"We don't carry this. "+esc(why)}:</span>${sug}</div>`:'')+warn+`</div>`}).join('');
+  $('#padd').classList.remove('hide')}
+$('#pres').addEventListener('click',e=>{
+  if(e.target.closest('#puseall')){for(const r of PROWS)if(r.pick<0){const j=r.c.findIndex(c=>c.alt);if(j>=0)r.pick=j}drawPaste();return}
+  const b=e.target.closest('[data-pa]');if(!b)return;const [i,j]=b.dataset.pa.split(':').map(Number);PROWS[i].pick=PROWS[i].pick===j?-1:j;drawPaste()});
+$('#pres').addEventListener('change',e=>{const t=e.target;if(t.dataset.ps!=null){PROWS[t.dataset.ps].pick=+t.value;drawPaste()}if(t.dataset.pq!=null){PROWS[t.dataset.pq].q=Math.max(1,Math.min(99,+t.value||1));drawPaste()}});
 function openPaste(){$('#pres').innerHTML='';$('#padd').classList.add('hide');openDlg($('#paste'));setTimeout(()=>$('#pastet').focus(),50)}
 for(const id of ['pasteb','pasteb2','pasteb3']){const b=document.getElementById(id);if(b)b.addEventListener('click',()=>{if($('#cart').open)$('#cart').close();openPaste()})}
 $('#pmatch').addEventListener('click',()=>{if(!$('#pastet').value.trim())return toast('Paste your gear list first');matchPaste()});
-$('#padd').addEventListener('click',()=>{let n=0;const miss=[];
-  const swap=[];
-  for(const r of PROWS){if(r.pick<0){miss.push(r.raw);continue}const nm=r.c[r.pick].n,it=ITEMS[nm];if(!it)continue;if(r.c[r.pick].alt)swap.push(`${r.raw} → ${nm}`);
-    const f=cart.find(x=>x.n===nm);let q=r.q;if(f)f.q+=q;else cart.push({n:nm,o:0,q});n++}
+function addNote(add){const cur=$('#f_note').value.trim();if(!cur.includes(add)){$('#f_note').value=(cur?cur+'\n':'')+add;form.f_note=$('#f_note').value;store.set('ah_form',form)}}
+$('#padd').addEventListener('click',()=>{let n=0;const miss=[],swap=[],fits=[],short=[];
+  for(const r of PROWS){const lbl=r.sub?`${r.raw} (${r.sub})`:r.raw;
+    if(r.pick<0){if(!miss.includes(r.raw))miss.push(r.raw);continue}
+    const c=r.c[r.pick],nm=c.n,it=ITEMS[nm];if(!it)continue;
+    if(c.fit)fits.push(`${lbl} → ${nm}`);else if(c.alt)swap.push(`${lbl} → ${nm}`);
+    if(it.max&&r.q>it.max)short.push(`${nm}: asked ${r.q}, we have ${it.max}`);
+    const f=cart.find(x=>x.n===nm);if(f)f.q+=r.q;else cart.push({n:nm,o:0,q:r.q});n++}
   clamp();
-  if(swap.length){const add='Took alternatives for: '+swap.join('; ');const cur=$('#f_note').value.trim();if(!cur.includes(add)){$('#f_note').value=(cur?cur+'\n':'')+add;form.f_note=$('#f_note').value;store.set('ah_form',form)}}
-  if(miss.length){const add='Not on the rate card, please advise: '+miss.join(', ');const cur=$('#f_note').value.trim();if(!cur.includes(add)){$('#f_note').value=(cur?cur+'\n':'')+add;form.f_note=$('#f_note').value;store.set('ah_form',form)}}
+  if(fits.length)addNote('Best-fit picks: '+fits.join('; '));
+  if(swap.length)addNote('Took alternatives for: '+swap.join('; '));
+  if(short.length)addNote('Needs more than we stock: '+short.join('; '));
+  if(miss.length)addNote('Not on the rate card, please advise: '+miss.join(', '));
   save();$('#paste').close();$('#pastet').value='';drawCart();openDlg($('#cart'));
   toast(`Added ${n} ${n===1?'item':'items'}`+(miss.length?`. ${miss.length} unmatched added to Notes`:''))});
 
