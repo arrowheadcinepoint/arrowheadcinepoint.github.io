@@ -80,7 +80,7 @@ COMMON_CSS = '''<style>
 .cat2 .ci{grid-row:1/3;width:44px;height:44px;background:#fff;border-radius:6px;display:flex;align-items:center;justify-content:center;overflow:hidden}.cat2 .ci img{width:92%;height:92%;object-fit:contain}
 .cat2 b{font-size:13px;line-height:1.2;align-self:end}.cat2 small{color:var(--mute);font-size:11.5px;align-self:start}
 @media(max-width:520px){.catg{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.cat2 b{font-size:12.5px}}
-.foot2{margin-top:56px;padding:26px 0 110px;border-top:1px solid var(--line);color:var(--mute);font-size:13px;display:flex;flex-wrap:wrap;gap:8px 22px}.foot2 a{color:var(--mute)}
+.foot2{margin-top:56px;padding:26px 0 110px;border-top:1px solid var(--line);color:var(--mute);font-size:13px;display:flex;flex-wrap:wrap;gap:8px 22px}.foot2 a{color:var(--mute)}.dev2{flex-basis:100%;font-size:11.5px;opacity:.75}
 </style>'''
 
 # ---------- home page ----------
@@ -191,7 +191,7 @@ HOME = head('Arrowhead Cinepoint · Camera, lighting and grip rental in Metro Ma
 <section class="sec2 band"><div><h2>Students</h2><p>Students from any school get 50% off equipment rental. Show a valid school ID.</p></div><div><a class="btn" href="terms.html#students">Student rates</a></div></section>
 </main>
 <style>.foot3{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;padding-bottom:14px}.foot3 a{color:var(--mute)}</style><div class="foot3 wrap"><a href="camera-rental-manila.html">Camera rental</a><a href="cinema-lens-rental-philippines.html">Lens rental</a><a href="lighting-equipment-rental-manila.html">Lighting rental</a><a href="grip-equipment-rental-philippines.html">Grip rental</a><a href="gimbal-rental-manila.html">Gimbal rental</a><a href="video-village-rental-manila.html">Video village</a><a href="camera-crew-rental-philippines.html">Crew</a></div>
-<footer class="wrap foot2"><span>Arrowhead Cinepoint Audio Visual Rental · Caloocan City, Metro Manila</span><a href="gear.html">Gear &amp; rates</a><a href="terms.html">Rental terms</a><a href="terms.html#privacy">Privacy</a><a href="faq.html">FAQ</a><a href="%%MSG%%">Messenger</a><a href="''' + esc(CONTACT['facebook']) + '''">Facebook</a><a href="https://www.instagram.com/arrowhead.cinepoint/">Instagram</a></footer>
+<footer class="wrap foot2"><span>Arrowhead Cinepoint Audio Visual Rental · Caloocan City, Metro Manila</span><a href="gear.html">Gear &amp; rates</a><a href="terms.html">Rental terms</a><a href="terms.html#privacy">Privacy</a><a href="faq.html">FAQ</a><a href="%%MSG%%">Messenger</a><a href="''' + esc(CONTACT['facebook']) + '''">Facebook</a><a href="https://www.instagram.com/arrowhead.cinepoint/">Instagram</a><small class="dev2">Website developed by Adam Dumaguin in New Zealand, 2026</small></footer>
 <script>{const h=location.hash;if(/^#(l|list|add|c|q)=/.test(h))location.replace('gear.html'+h)}</script>
 </body></html>'''
 LEAD_HTML = ('<section class="sec2 lead2"><div><h2>Run by filmmakers</h2><p>Arrowhead is led by cinematographer and filmmaker Adam Dumaguin, '
@@ -251,7 +251,7 @@ for it in ITEMS:
 ''' + (f'<section class="sec2"><h2>More in {esc(secname)}</h2><div class="grid">{sibh}</div></section>' if sibh else '') + '''
 </main>
 <style>.foot3{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;padding-bottom:14px}.foot3 a{color:var(--mute)}</style><div class="foot3 wrap"><a href="../camera-rental-manila.html">Camera rental</a><a href="../cinema-lens-rental-philippines.html">Lens rental</a><a href="../lighting-equipment-rental-manila.html">Lighting rental</a><a href="../grip-equipment-rental-philippines.html">Grip rental</a><a href="../gimbal-rental-manila.html">Gimbal rental</a><a href="../video-village-rental-manila.html">Video village</a><a href="../camera-crew-rental-philippines.html">Crew</a></div>
-<footer class="wrap foot2"><span>Arrowhead Cinepoint Audio Visual Rental · Caloocan City, Metro Manila</span><a href="../gear.html">Gear &amp; rates</a><a href="../terms.html">Rental terms</a><a href="../terms.html#privacy">Privacy</a><a href="../faq.html">FAQ</a></footer>
+<footer class="wrap foot2"><span>Arrowhead Cinepoint Audio Visual Rental · Caloocan City, Metro Manila</span><a href="../gear.html">Gear &amp; rates</a><a href="../terms.html">Rental terms</a><a href="../terms.html#privacy">Privacy</a><a href="../faq.html">FAQ</a><small class="dev2">Website developed by Adam Dumaguin in New Zealand, 2026</small></footer>
 </body></html>'''
     _h = fill(page, f'{n} rental · Arrowhead Cinepoint', desc, f'gear/{s}.html')
     _pj = PJ.get(n, {}).get('img', '')
@@ -403,7 +403,7 @@ for L in LAND:
 ''' + (f'<section class="sec2"><h2>Also on the rate card</h2><div class="chips3">{also}</div></section>' if also else '') + '''
 </main>
 <style>.foot3{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;padding-bottom:14px}.foot3 a{color:var(--mute)}</style><div class="foot3 wrap"><a href="camera-rental-manila.html">Camera rental</a><a href="cinema-lens-rental-philippines.html">Lens rental</a><a href="lighting-equipment-rental-manila.html">Lighting rental</a><a href="grip-equipment-rental-philippines.html">Grip rental</a><a href="gimbal-rental-manila.html">Gimbal rental</a><a href="video-village-rental-manila.html">Video village</a><a href="camera-crew-rental-philippines.html">Crew</a></div>
-<footer class="wrap foot2"><span>Arrowhead Cinepoint Audio Visual Rental · Caloocan City, Metro Manila</span><a href="gear.html">Gear &amp; rates</a><a href="terms.html">Rental terms</a><a href="terms.html#privacy">Privacy</a><a href="faq.html">FAQ</a></footer>
+<footer class="wrap foot2"><span>Arrowhead Cinepoint Audio Visual Rental · Caloocan City, Metro Manila</span><a href="gear.html">Gear &amp; rates</a><a href="terms.html">Rental terms</a><a href="terms.html#privacy">Privacy</a><a href="faq.html">FAQ</a><small class="dev2">Website developed by Adam Dumaguin in New Zealand, 2026</small></footer>
 </body></html>'''
     open(D + 'web/' + L['slug'] + '.html', 'w').write(fill(page, L['mt'], L['desc'], L['slug'] + '.html'))
     landing_pages.append(L['slug'] + '.html')
