@@ -265,7 +265,7 @@ function computeCrew(mode){
   if(has(/Ronin 2 Full Kit/i))put('Ronin R2 Technician',1,'The Ronin 2 goes out with its technician');
   if(has(/Hard Rig|Hydra|Mamba/i)){put('Car Rigger',1,'Car mounts are rigged by our car rigger');put('Car Rig Grip (Utility)',has(/Hard Rig|Hydra/i)?2:1,'Helps rig and de-rig the car mount')}
   const pb=has(/Playback$/i),vtr=has(/VTR Rack System/i);
-  if(pb||vtr){put('Video Assist Operator (with system)',1,'The playback system goes out with its operator');put('Video Assist Assistant',has(/SWIT Playback/i)?2:1,'Runs cables and monitors for playback')}
+  if(pb||vtr){put('Video Assist Operator (with system)',1,'The playback system goes out with its operator');put('Video Assist Assistant',2,'Two assistants run cables and monitors for the playback system')}
   const maxi=has(/Maxi Stand/i);if(maxi)put('Maxi Operator',maxi,'The Maxi stand goes out with its operator');
   const dd=has(/Doorway Dolly/i);if(dd)put('Doorway Dolly Operator',1,'The doorway dolly goes out with its operator');
   const jib=has(/Jimmy Jib/i);if(jib)put('Jib Operator',1,'The jib goes out with its operator');
@@ -277,8 +277,8 @@ function computeCrew(mode){
     const cams=has(/PYXIS|FX6/i),rs=has(/RS4 Pro|RS3 Pro/i);
     if(cams){if(rs){put('Camera and RS3/4 Ronin Technician',1,'Runs the camera and the RS gimbal');if(cams>1)put('Camera Technician',cams-1,'One per camera')}else put('Camera Technician',cams,cams>1?'One per camera':'Looks after the camera package')}
     else if(rs)put('Camera and RS3/4 Ronin Technician',1,'Builds and balances the RS gimbal');
-    else if(its.some(o=>o.it.sec==='LENSES'))put('Camera Department Utility',1,'Looks after the lenses');
-    if(!pb&&!vtr&&(cams||has(/Monitor|Transmitter/i)))put('Video Assist Operator (patch only)',1,'Patches the monitors for video village');
+    else if(its.some(o=>o.it.sec==='LENSES'))put('Caretaker',1,'Looks after the lenses');
+    if(!pb&&!vtr&&has(/Monitor|Transmitter/i))put('Video Assist Operator (patch only)',1,'Patches the monitors and transmitters');
     const big=has(/1200|720|F600Bi/i),bigF=has(/(12x12|20x20) (Butterfly|Tubular Frame)/i);
     const mid=has(/Nanlite (500|300)|F22C|FL200R|MixPanel/i);
     const small=its.filter(o=>o.it.sec==='LIGHTING').reduce((a,o)=>a+o.q,0)-big-mid;
@@ -291,7 +291,7 @@ function computeCrew(mode){
     put('Grip / Lighting Technician',g,why);
     if(dd)put('Dolly Grip (Utility)',1,'Pushes and lays track for the dolly');
     if(jib)put('Jib Grip (Utility)',1,'Counterweights and assists the jib');
-    if(rest.length){const n=R.reduce((a,r)=>a+r.q,0)+1;R.unshift(n>=10?{n:'Head Crew (Team of 10+)',q:1,why:'Leads a crew of 10 or more'}:{n:'Head Crew',q:1,why:'Leads the crew and checks the gear out and back'})}
+    {const t=R.reduce((a,r)=>a+r.q,0);if(rest.length&&t>=2){const n=t+1;R.unshift(n>=10?{n:'Head Crew (Team of 10+)',q:1,why:'Leads a crew of 10 or more'}:{n:'Head Crew',q:1,why:'Leads the crew and checks the gear out and back'})}}
   }else if(rest.length){
     const val=rest.reduce((a,o)=>a+((o.it.opts[0]||{}).p||0)*o.q,0),cnt=rest.reduce((a,o)=>a+o.q,0);
     const two=val>=60000||cnt>=25||outOfTown();
