@@ -228,7 +228,7 @@ function parseRows(txt){
 let PROWS=[];
 const AIURL='https://match.arrowheadcinepoint.com/';/* set to the arrowhead-match Worker address to turn on the optional AI helper */
 async function askAI(){
-  const idx=[];PROWS.forEach((r,i)=>{if(r.pick<0&&!r.crew)idx.push(i)});if(!idx.length||!AIURL)return;
+  const idx=[];PROWS.forEach((r,i)=>{if(r.pick<0&&!r.crew&&!r.c.length)idx.push(i)});if(!idx.length||!AIURL)return;
   const btn=$('#pai');if(btn){btn.disabled=true;btn.textContent='Asking…'}
   try{const lines=idx.slice(0,10).map(i=>PROWS[i].sub||PROWS[i].raw);
     const names=Object.values(ITEMS).filter(it=>it.kind!=='crew').map(it=>it.name);
@@ -253,7 +253,7 @@ function drawPaste(){
   const head=`<div class="psum"><div><b>${ok}</b> matched</div>${fit?`<div><b>${fit}</b> best fit</div>`:''}${took?`<div><b>${took}</b> alternatives</div>`:''}${ch?`<div><b>${ch}</b> to choose</div>`:''}${no?`<div><b>${no}</b> ask us</div>`:''}${crew?`<div><b>${crew}</b> crew</div>`:''}<div class="pt">${peso(tot)}<small>list rate per day</small></div></div>`
     +(PSKIP?`<p class="lead">Skipped ${PSKIP} ${PSKIP===1?'line':'lines'} that did not look like gear (dates, greetings, contact details).</p>`:'')
     +`<p class="lead">Best fit means you asked for something general and we picked the closest we have. Where we don't carry the exact item, tap one of the suggestions.</p>`
-    +(AIURL&&PROWS.some(r=>r.pick<0&&!r.crew)?`<button type="button" class="btn ghost" id="pai">Ask our AI about the unmatched lines</button><p class="lead">Sends only those lines to our AI helper. It can only suggest items from our rate card.</p>`:'')
+    +(AIURL&&PROWS.some(r=>r.pick<0&&!r.crew&&!r.c.length)?`<button type="button" class="btn ghost" id="pai">Ask our AI about the lines we could not match</button><p class="lead">Sends only those lines to our AI helper. It can only suggest items from our rate card.</p>`:'')
     +(open?`<button type="button" class="btn ghost" id="puseall">Use the top suggestion for ${open} ${open===1?'line':'lines'}</button>`:'');
   $('#pres').innerHTML=head+PROWS.map((r,i)=>{
     if(r.crew)return `<div class="pr"><div class="praw">${esc(r.raw)}</div><div class="palt"><span>Crew is assigned by us. On the next step we suggest the crew your gear needs, and we note this request for Marvin.</span></div></div>`;
