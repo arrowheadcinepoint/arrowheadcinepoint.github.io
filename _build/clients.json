@@ -1,0 +1,52 @@
+{
+ "This Side Up": {
+  "f": "photos/client-this-side-up.png",
+  "w": 62,
+  "h": 66
+ },
+ "Pizzabox Productions": {
+  "f": "photos/client-pizzabox.png",
+  "w": 59,
+  "h": 66
+ },
+ "Arcade": {
+  "f": "photos/client-arcade.png",
+  "w": 170,
+  "h": 28
+ },
+ "Pocket Media Productions": {
+  "f": "photos/client-pocket-media.png",
+  "w": 155,
+  "h": 36
+ },
+ "FR:GM:NT": {
+  "f": "photos/client-frgmnt.png",
+  "w": 170,
+  "h": 18
+ },
+ "Tatler Philippines": {
+  "f": "photos/client-tatler-philippines.png",
+  "w": 70,
+  "h": 66
+ },
+ "Equinox Manila": {
+  "f": "photos/client-equinox-manila.png",
+  "w": 170,
+  "h": 30
+ },
+ "Alasingko Media": {
+  "f": "photos/client-alasingko-media.png",
+  "w": 84,
+  "h": 66
+ },
+ "Artillerie": {
+  "f": "photos/client-artillerie.png",
+  "w": 129,
+  "h": 43
+ },
+ "TBA Studios": {
+  "f": "photos/client-tba-studios.png",
+  "w": 170,
+  "h": 31
+ }
+}

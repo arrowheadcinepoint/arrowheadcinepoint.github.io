@@ -134,6 +134,9 @@ LD = {"@context": "https://schema.org", "@type": "LocalBusiness", "name": "Arrow
       "url": SITE, "image": SITE + "og.png", "priceRange": "₱₱",
       "address": {"@type": "PostalAddress", "addressLocality": "Caloocan City", "addressRegion": "Metro Manila", "addressCountry": "PH"},
       "areaServed": "Metro Manila", "sameAs": [CONTACT['facebook']]}
+CL = json.load(open(D + 'clients.json'))
+CL_ORDER = ['Pizzabox Productions', 'Arcade', 'FR:GM:NT', 'Artillerie', 'This Side Up', 'Pocket Media Productions', 'TBA Studios', 'Tatler Philippines', 'Alasingko Media', 'Equinox Manila']
+CLIENT_LOGOS = ''.join(f'<div><img src="{CL[n]["f"]}" alt="{esc(n)}" title="{esc(n)}" width="{CL[n]["w"]}" height="{CL[n]["h"]}" loading="lazy"></div>' for n in CL_ORDER if n in CL)
 HOME = head('Arrowhead Cinepoint · Camera, lighting and grip rental in Metro Manila',
             'Camera, cinema lens, lighting, grip, car rig and crew rental in Metro Manila. Live day rates, paste your gear list, and get a quote on Messenger. North Caloocan.',
             '', extra='<script type="application/ld+json">' + json.dumps(LD, ensure_ascii=False) + '</script>') + COMMON_CSS + '''<style>
@@ -153,6 +156,7 @@ HOME = head('Arrowhead Cinepoint · Camera, lighting and grip rental in Metro Ma
 .chips2{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 6px}.chip{font-size:12px;font-weight:600;border:1px solid var(--line);border-radius:99px;padding:3px 9px;text-decoration:none}.chip:hover{border-color:var(--ink)}
 .ig{font-size:12.5px;font-weight:700;margin-top:auto;padding-top:4px}
 .more{margin-top:14px}
+.logos{background:var(--plate);border-radius:14px;padding:clamp(18px,3vw,30px);display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:clamp(18px,3vw,30px) 14px;align-items:center}.logos div{display:flex;align-items:center;justify-content:center;min-height:70px}.logos img{max-width:100%;height:auto}
 .tgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}.tgrid div{border-top:2px solid var(--ink);padding-top:10px}.tgrid small{display:block;font-size:11.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);margin-bottom:4px}.tgrid p{margin:0;font-size:15.5px;font-weight:700;line-height:1.5}
 .films{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}.films div{background:var(--plate);color:#fff;border-radius:12px;padding:18px 16px}.films b{display:block;font-size:18px;font-weight:800}.films span{color:#bdbdbd;font-size:13.5px}
 .lead2{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px;align-items:start;border:1px solid var(--line);border-radius:14px;padding:clamp(18px,3vw,28px)}.lead2 h2{margin:0 0 6px}.lead2 p{margin:0 0 8px;color:var(--mute)}.lead2 ul{margin:0;padding-left:18px;font-size:14.5px}
@@ -166,11 +170,7 @@ HOME = head('Arrowhead Cinepoint · Camera, lighting and grip rental in Metro Ma
 <div class="facts"><div><b>132+</b><span>full-unit production bookings in 2026</span></div><div><b>100+</b><span>crew deployed every month</span></div><div><b>20</b><span>shoots a month on average</span></div><div><b>''' + str(n_items) + '''</b><span>items you can rent</span></div></div>
 </header>
 <main class="wrap">
-<section class="sec2 trust"><h2>Productions we work with</h2><div class="tgrid">
-<div><small>Commercial</small><p>Pizzabox Productions · Arcade · FR:GM:NT · Artillerie</p></div>
-<div><small>Film</small><p>This Side Up · Pocket Media Productions · TBA Studios</p></div>
-<div><small>Lifestyle and music</small><p>Tatler Philippines · Alasingko Media · Equinox Manila</p></div>
-</div></section>
+<section class="sec2 trust"><h2>Productions we work with</h2><div class="logos">''' + CLIENT_LOGOS + '''</div></section>
 <section class="sec2"><h2>What we rent</h2><p class="sub">Every rate is live from our rate sheet. Tap a category to see the gear and add it to your list.</p><div class="catg">''' + ''.join(cats) + '''</div></section>
 <section class="sec2"><h2>Popular kits</h2><p class="sub">The packages productions book most.</p><div class="grid">''' + ''.join(feat) + '''</div><p class="more"><a class="btn ghost" href="gear.html">Browse all gear</a></p></section>
 <section class="sec2"><h2>More than a rental house</h2><p class="sub">Boutique in scale, complete in capability. The value is not only the gear. It is a team that knows how a Philippine shoot actually moves.</p><div class="why">
@@ -179,12 +179,7 @@ HOME = head('Arrowhead Cinepoint · Camera, lighting and grip rental in Metro Ma
 <div><b>Logistics</b><p>Pull-out, transport, setup and returns are handled, with every item accounted for.</p></div>
 <div><b>Flexibility</b><p>From a focused unit to multi-department packages, scaled to your shoot.</p></div>
 </div></section>
-%%LEAD%%<section class="sec2"><h2>Films we supported in 2026</h2><div class="films">
-<div><b>Myrna, Aso</b><span>Dir. Gilb Baldoza</span></div>
-<div><b>Run Shirley Run</b><span>Dir. Rodiell Veloso</span></div>
-<div><b>Bungang Araw</b><span>Dir. Ronnie Ramos</span></div>
-<div><b>Flying Sun</b><span>Dir. Justine Borlagan</span></div>
-</div></section>
+%%LEAD%%
 <section class="sec2"><h2>How booking works</h2><ol class="steps">
 <li><b>Build your list</b>Add gear on the rates page, or paste the list you already have. We work out the crew from your gear.</li>
 <li><b>Send it to us</b>Submit and send it to our Messenger page. Your list is already typed in.</li>
