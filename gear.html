@@ -617,7 +617,7 @@ const ALIAS=[[/\bbaby\s+century(\s+stand)?\b/gi,'baby c-stand'],[/\bcentury(\s+s
   [/\bchimera\b/gi,'softbox'],[/\b(china|chinese)\s?ball\b/gi,'lantern softbox'],[/\bmombo(\s?combo)?\b/gi,'combo stand'],[/\b(gator|alligator)\s+clips?\b/gi,'alligator clamp'],
   [/\bclapper\s?board\b/gi,'clapper'],[/\bsand\s?bag\b/gi,'sandbag'],[/\bbaby\s?c[\s-]?stands?\b/gi,'baby c-stand'],[/\bhi[\s-]?hat\b/gi,'hi-hat'],[/\bfd\b/gi,'fd'],
   [/\bdji\s+(rs\s?[34])\b/gi,'ronin $1 pro'],[/\bsmall\s?hd\b/gi,'smallhd'],[/\bwalkie\b/gi,'radio'],[/\bbooms?\s?pole\b/gi,'boom pole'],[/\bfloppies\b/gi,'floppy'],[/\bcutters?\b/gi,'floppy'],
-  [/\bv[\s-]?mounts?\b/gi,'v-mount'],[/\bgold\s?mounts?\b/gi,'v-mount'],[/\bdiffusion\s?frames?\b|\bbook\s?light\b/gi,'silk'],[/\bneg(ative)?\s?fill\b/gi,'blackbacking'],
+  [/\bv[\s-]?mounts?\b/gi,'v-mount'],[/\bgold\s?mounts?\b/gi,'v-mount'],[/\bpavo\s?(slim|tube|bulb)\b/gi,'pavo$1'],[/\bnanlite\s?pavo\s/gi,'nanlite pavo'],[/\bdiffusion\s?frames?\b|\bbook\s?light\b/gi,'silk'],[/\bneg(ative)?\s?fill\b/gi,'blackbacking'],
   [/\b(pearl(escent|aura)?|glimmer|shimmer)\b/gi,'glimmer'],[/\b(anamorphic\s?)?(flare|streaks?)\b/gi,'v-streak'],[/\boctabox(es)?\b|\boctas?\b/gi,'parabolic softbox'],
   [/\b(rode|videomic|lavalier|lav|wireless mic|boom mic)\b/gi,'microphone'],[/\b(mask(ing)?|paper|mat(te)?)\s?tape\b/gi,'masking tape'],
   [/\b(genny|gen)\b/gi,'generator'],[/(\d+)\s?kva\b/gi,'$1kva'],[/\bfluid\s?head\b/gi,'sachtler'],[/\b(fluid|juice)\b/gi,'liquid'],[/\b(with|w\/)\s+(an?\s+)?(operators?|crew|technicians?|techs?|drivers?|assistants?)\b/gi,'']];
@@ -768,10 +768,12 @@ const JUNK=[/^(hi|hello|hey|dear|good\s(morning|afternoon|evening)|thanks?|thank
   /https?:|www\.|@[a-z0-9-]+\./i,/\+?\d[\d\s()-]{8,}\d/,/\b(shoot|call)\s?(date|time|day)\b|\blocation\b|\bvenue\b|\bwrap\b|\b(date|time|client|project|production|director|dp|budget)\s*:/i,
   /\b(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?\s+\d{1,2}\b|\b(0?[1-9]|1[0-2])\/(0?[1-9]|[12]\d|3[01])\/\d{2,4}\b|\b\d{1,2}\s?(am|pm)\b/i,/\b(gear|equipment)\s+(list|needed|requirements?)\b|\btech(nical)?\s+(rider|specs?|requirements?)\b/i];
 const isJunk=l=>/^[\d\s.,:\/-]+$/.test(l)||JUNK.some(re=>re.test(l)&&(re.source[0]!=='\\'||re.source.indexOf('\\d[\\d')!==0||l.replace(/\D/g,'').length>=9));
+const ACC=/\s*[,(\[-]?\s*(?:\bw\/o?(?=\s|$)|\bc\/w\b|\b(?:complete|with|incl\.?|including|plus|together\s+with)\b).*$/i;
+const cleanLine=l=>{const c=l.replace(ACC,'').replace(/[()\[\]]+/g,' ').trim();return c.length>=3?c:l};
 let PSKIP=0;
 function parseRows(txt){
   if(!IDX)buildIdx();const rows=[];PSKIP=0;
-  for(const raw of splitLines(txt).slice(0,120)){let [q,rest]=qtyOf(raw);const tr=q===1&&rest.match(/^(.*[a-z)])\s+(\d{1,2})$/i);
+  for(const raw of splitLines(txt).slice(0,120)){let [q,rest]=qtyOf(raw);rest=cleanLine(rest);const tr=q===1&&rest.match(/^(.*[a-z)])\s+(\d{1,2})$/i);
     if(tr){const t=score(norm(tr[1]));if(t.length&&t[0].dir&&!/\d/.test(t[0].n)){q=+tr[2];rest=tr[1]}}
     if(isJunk(rest)){const t=score(norm(rest));if(!(t.length&&t[0].dir)){if(!/^[\d\s.,:\/-]+$/.test(rest))PSKIP++;continue}}
     const ex=expandLine(rest);
@@ -780,20 +782,29 @@ function parseRows(txt){
   return rows}
 let PROWS=[];
 const AIURL='https://match.arrowheadcinepoint.com/';/* set to the arrowhead-match Worker address to turn on the optional AI helper */
+let AIBUSY=false;
 async function askAI(){
-  const idx=[];PROWS.forEach((r,i)=>{if(r.pick<0&&!r.crew&&!r.c.length)idx.push(i)});if(!idx.length||!AIURL)return;
-  const btn=$('#pai');if(btn){btn.disabled=true;btn.textContent='Asking…'}
-  try{const lines=idx.slice(0,10).map(i=>PROWS[i].sub||PROWS[i].raw);
+  if(!AIURL||AIBUSY)return;
+  const idx=[];PROWS.forEach((r,i)=>{if(r.pick<0&&!r.crew)idx.push(i)});if(!idx.length)return;
+  AIBUSY=true;const stamp=PROWS;
+  const note=$('#pai');if(note)note.textContent='Checking '+idx.length+(idx.length===1?' line':' lines')+' with our AI helper…';
+  try{const take=idx.slice(0,10);
+    const lines=take.map(i=>{const r=PROWS[i];const hint=r.c.slice(0,3).map(c=>c.n).join(' | ');return (r.sub||cleanLine(qtyOf(r.raw)[1]))+(hint?'   [our own guesses: '+hint+']':'')});
     const names=Object.values(ITEMS).filter(it=>it.kind!=='crew').map(it=>it.name);
-    const r=await fetch(AIURL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({lines,names})});
-    const d=await r.json();
-    for(const x of d.results||[]){const row=PROWS[idx[x.i]];if(!row)continue;
-      const add=x.matches.filter(m=>ITEMS[m.name]&&!row.c.some(c=>c.n===m.name)).map(m=>({n:m.name,s:0,alt:true,ai:true,why:m.why||'Suggested by our AI helper'}));
-      row.c=row.c.concat(add);const j=row.c.findIndex(c=>c.ai&&x.matches.find(m=>m.name===c.n&&m.exact));if(j>=0)row.pick=j}
-    toast('AI suggestions added. Please check them before adding to your list')}
-  catch(e){toast('The AI helper is not available right now')}
-  drawPaste()}
-function matchPaste(){PROWS=parseRows($('#pastet').value);drawPaste()}
+    const ctl=new AbortController();const to=setTimeout(()=>ctl.abort(),20000);
+    const r=await fetch(AIURL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({lines,names}),signal:ctl.signal});clearTimeout(to);
+    const d=await r.json();if(stamp!==PROWS)return;
+    for(const x of d.results||[]){const row=PROWS[take[x.i]];if(!row||!x.matches.length)continue;
+      const ms=x.matches.filter(m=>ITEMS[m.name]);if(!ms.length)continue;
+      const have=row.c.map(c=>c.n);
+      const add=ms.filter(m=>!have.includes(m.name)).map(m=>({n:m.name,s:0,alt:true,ai:true,why:m.why||'Matched by our AI helper'}));
+      row.c=add.concat(row.c);
+      const top=row.c.findIndex(c=>c.n===ms[0].name);row.pick=top<0?0:top;row.amb=false;
+      const c=row.c[row.pick];if(!ms[0].exact&&!c.alt){c.alt=true}
+      if(ms[0].exact&&c.ai){c.alt=false;c.ai=true}}
+  }catch(e){}
+  AIBUSY=false;if(stamp===PROWS)drawPaste()}
+function matchPaste(){PROWS=parseRows($('#pastet').value);AIBUSY=!!AIURL&&PROWS.some(r=>r.pick<0&&!r.crew);drawPaste();AIBUSY=false;askAI()}
 const rateOf=n=>{const it=ITEMS[n];return it&&it.opts&&it.opts[0]?it.opts[0].p:0};
 function drawPaste(){
   if(!PROWS.length){$('#pres').innerHTML='';$('#padd').classList.add('hide');return}
@@ -806,7 +817,7 @@ function drawPaste(){
   const head=`<div class="psum"><div><b>${ok}</b> matched</div>${fit?`<div><b>${fit}</b> best fit</div>`:''}${took?`<div><b>${took}</b> alternatives</div>`:''}${ch?`<div><b>${ch}</b> to choose</div>`:''}${no?`<div><b>${no}</b> ask us</div>`:''}${crew?`<div><b>${crew}</b> crew</div>`:''}<div class="pt">${peso(tot)}<small>list rate per day</small></div></div>`
     +(PSKIP?`<p class="lead">Skipped ${PSKIP} ${PSKIP===1?'line':'lines'} that did not look like gear (dates, greetings, contact details).</p>`:'')
     +`<p class="lead">Best fit means you asked for something general and we picked the closest we have. Where we don't carry the exact item, tap one of the suggestions.</p>`
-    +(AIURL&&PROWS.some(r=>r.pick<0&&!r.crew&&!r.c.length)?`<button type="button" class="btn ghost" id="pai">Ask our AI about the lines we could not match</button><p class="lead">Sends only those lines to our AI helper. It can only suggest items from our rate card.</p>`:'')
+    +(AIURL&&AIBUSY?`<p class="lead" id="pai">Checking the lines we could not match with our AI helper…</p>`:'')
     +(open?`<button type="button" class="btn ghost" id="puseall">Use the top suggestion for ${open} ${open===1?'line':'lines'}</button>`:'');
   $('#pres').innerHTML=head+PROWS.map((r,i)=>{
     if(r.crew)return `<div class="pr"><div class="praw">${esc(r.raw)}</div><div class="palt"><span>Crew is assigned by us. On the next step we suggest the crew your gear needs, and we note this request for Marvin.</span></div></div>`;
@@ -825,7 +836,6 @@ function drawPaste(){
       +(sug?`<div class="palt"><span>${fitRow?'Our pick for this. Other options':"We don't carry this. "+esc(why)}:</span>${sug}</div>`:'')+warn+`</div>`}).join('');
   $('#padd').classList.remove('hide')}
 $('#pres').addEventListener('click',e=>{
-  if(e.target.closest('#pai')){askAI();return}
   if(e.target.closest('#puseall')){for(const r of PROWS)if(r.pick<0&&!r.crew&&r.c.length)r.pick=Math.max(0,r.c.findIndex(c=>c.alt||r.amb));drawPaste();return}
   const b=e.target.closest('[data-pa]');if(!b)return;const [i,j]=b.dataset.pa.split(':').map(Number);PROWS[i].pick=PROWS[i].pick===j?-1:j;drawPaste()});
 $('#pres').addEventListener('change',e=>{const t=e.target;if(t.dataset.ps!=null){PROWS[t.dataset.ps].pick=+t.value;drawPaste()}if(t.dataset.pq!=null){PROWS[t.dataset.pq].q=Math.max(1,Math.min(99,+t.value||1));drawPaste()}});
