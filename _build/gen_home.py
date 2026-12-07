@@ -190,6 +190,7 @@ HOME = head('Arrowhead Cinepoint · Camera, lighting and grip rental in Metro Ma
 <ul><li>Rental agreement and billing statement per job</li><li>Payment by BPI bank transfer</li><li>Multi-day and package rates</li><li><a href="%%MSG%%">Request our company documents</a></li></ul></section>
 <section class="sec2 band"><div><h2>Students</h2><p>Students from any school get 50% off equipment rental. Show a valid school ID.</p></div><div><a class="btn" href="terms.html#students">Student rates</a></div></section>
 </main>
+<style>.foot3{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;padding-bottom:14px}.foot3 a{color:var(--mute)}</style><div class="foot3 wrap"><a href="camera-rental-manila.html">Camera rental</a><a href="cinema-lens-rental-philippines.html">Lens rental</a><a href="lighting-equipment-rental-manila.html">Lighting rental</a><a href="grip-equipment-rental-philippines.html">Grip rental</a><a href="gimbal-rental-manila.html">Gimbal rental</a><a href="video-village-rental-manila.html">Video village</a><a href="camera-crew-rental-philippines.html">Crew</a></div>
 <footer class="wrap foot2"><span>Arrowhead Cinepoint Audio Visual Rental · Caloocan City, Metro Manila</span><a href="gear.html">Gear &amp; rates</a><a href="terms.html">Rental terms</a><a href="terms.html#privacy">Privacy</a><a href="faq.html">FAQ</a><a href="%%MSG%%">Messenger</a><a href="''' + esc(CONTACT['facebook']) + '''">Facebook</a><a href="https://www.instagram.com/arrowhead.cinepoint/">Instagram</a></footer>
 <script>{const h=location.hash;if(/^#(l|list|add|c|q)=/.test(h))location.replace('gear.html'+h)}</script>
 </body></html>'''
@@ -249,6 +250,7 @@ for it in ITEMS:
 <p class="fine">Day rate per 14-hour shoot day in Philippine Peso. Package and multi-day discounts apply. Students get 50% off equipment. Product photo for reference.</p></div></div>
 ''' + (f'<section class="sec2"><h2>More in {esc(secname)}</h2><div class="grid">{sibh}</div></section>' if sibh else '') + '''
 </main>
+<style>.foot3{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;padding-bottom:14px}.foot3 a{color:var(--mute)}</style><div class="foot3 wrap"><a href="../camera-rental-manila.html">Camera rental</a><a href="../cinema-lens-rental-philippines.html">Lens rental</a><a href="../lighting-equipment-rental-manila.html">Lighting rental</a><a href="../grip-equipment-rental-philippines.html">Grip rental</a><a href="../gimbal-rental-manila.html">Gimbal rental</a><a href="../video-village-rental-manila.html">Video village</a><a href="../camera-crew-rental-philippines.html">Crew</a></div>
 <footer class="wrap foot2"><span>Arrowhead Cinepoint Audio Visual Rental · Caloocan City, Metro Manila</span><a href="../gear.html">Gear &amp; rates</a><a href="../terms.html">Rental terms</a><a href="../terms.html#privacy">Privacy</a><a href="../faq.html">FAQ</a></footer>
 </body></html>'''
     _h = fill(page, f'{n} rental · Arrowhead Cinepoint', desc, f'gear/{s}.html')
@@ -263,9 +265,152 @@ for it in ITEMS:
     open(D + f'web/gear/{s}.html', 'w').write(_h)
     pages.append(f'gear/{s}.html')
 
+# ---------- category landing pages (search-friendly, built from the live rate card) ----------
+LAND = [
+ dict(slug='camera-rental-manila', h1='Cinema camera rental in Metro Manila', mt='Cinema camera rental Manila · Sony FX6, Blackmagic PYXIS 6K',
+      desc='Rent a Sony FX6 or Blackmagic PYXIS 6K full kit in Metro Manila. Built-up cinema camera packages with media, monitor and adapters, from Arrowhead Cinepoint in North Caloocan.',
+      secs=['CAMERAS'], also=['camera-support', 'gimbals-and-stabilizers', 'power'],
+      lead='Two full-frame cinema cameras, each built up and ready to shoot. Both go out as a full kit, so you are not chasing rods, plates, cards and adapters separately.',
+      pts=[('Sony FX6: when you need speed',
+            'E-mount, full-frame 4K up to 120fps, built-in variable ND and dual base ISO. It suits documentary, commercial and event work where you reframe and relight quickly and cannot stop to swap ND filters.'),
+           ('Blackmagic PYXIS 6K: when you are grading',
+            'L-mount, full-frame 6K in Blackmagic RAW with 13 stops of dynamic range. It suits shoots where the image will be graded properly and you want RAW to work with.'),
+           ('What is in the kit',
+            'Both kits come with rods, handles and a V-mount plate, a top monitor, a manual follow focus, and EF, PL and FD adapters, so most of our lens sets mount without extra hunting. The FX6 kit carries four CFexpress cards with a reader. The PYXIS kit carries two 1TB SSDs.'),
+           ('Pair it with the right lens set', 'Our cinema lens sets are in PL, EF and FD mounts. See <a href="cinema-lens-rental-philippines.html">cinema lens rental</a> to match a set to your camera.')],
+      faq=[('How much is a cinema camera rental per day?', 'Both the Sony FX6 Full Kit and the Blackmagic PYXIS 6K Full Kit are listed at ₱14,000 per 14-hour shoot day. Your quote is usually lower because package and multi-day discounts are applied.'),
+           ('Does the camera come with a camera technician?', 'Our gear goes out with Arrowhead crew. Build your list and we work out a tentative crew from it; the final crew is confirmed in your quote.'),
+           ('Can I rent the camera for a student film?', 'Yes. Students get 50% off equipment with a valid school ID.')]),
+ dict(slug='cinema-lens-rental-philippines', h1='Cinema lens rental in the Philippines', mt='Cinema lens rental Philippines · PL, EF and vintage FD sets',
+      desc='Rent cinema lens sets in the Philippines: DZOFilm Arles, Arcana anamorphic, NISI Athena, Sigma Art, Canon FD and more, in PL, EF and FD mounts. Arrowhead Cinepoint, North Caloocan.',
+      secs=['LENSES', 'LENS ADAPTERS'], also=['cameras', 'focus-matteboxes-and-filters'],
+      lead='Matched cine primes and zooms, anamorphic glass, fast photo primes and vintage Canon FD sets. Sets are rented complete, so your focal lengths are already matched.',
+      pts=[('Pick the look first',
+            'For a clean, modern full-frame image, start with the DZOFilm Arles or NISI Athena PL sets. For a wider, more stretched frame, the DZOFilm Arcana is a 1.5x anamorphic set. For a softer, older look, the Canon FD sets and a few single character lenses like the Lomography Petzval and the Helios give swirly bokeh.'),
+           ('Then check the mount',
+            'Sets come in PL, EF and FD. Our Sony FX6 and Blackmagic PYXIS 6K kits include EF, PL and FD adapters. Some sets also ship with their own adapters, listed under what is included. Other adapters are in the adapters section if you are bringing your own camera.'),
+           ('Budget sets',
+            'The DZOFilm Vespid, Sigma Art and Canon FD sets are the lower-cost options. The Sigma Art sets are fast photo glass with autofocus when used with the MC-11 adapter.'),
+           ('Not sure which set?', 'Paste your lens list into <a href="gear.html">our gear page</a> and it will suggest the closest sets we carry.')],
+      faq=[('How much does a cinema lens set cost per day?', 'Sets are priced per day from the rate card below, from ₱1,500 for a single lens to ₱16,000 for the DZOFilm Arles T1.4 prime set. Your quote is usually lower with package and multi-day discounts.'),
+           ('Can I rent lenses without a camera?', 'Yes, you can list only lenses. Our gear goes out with Arrowhead crew, and a caretaker looks after the lenses on set.'),
+           ('Do you have anamorphic lenses?', 'Yes. The DZOFilm Arcana Anamorphic Set is 1.5x, with 32, 45 and 75mm lenses at T2.1, in PL mount.')]),
+ dict(slug='lighting-equipment-rental-manila', h1='Lighting equipment rental in Metro Manila', mt='Lighting equipment rental Manila · Nanlite, Nanlux, Aputure, Godox',
+      desc='Rent film lighting in Metro Manila: Nanlux and Nanlite LED fixtures, PavoTube tubes, softboxes, fresnels, butterflies and frames. Arrowhead Cinepoint, North Caloocan.',
+      secs=['LIGHTING', 'LIGHT SHAPING'], also=['stands-and-grip', 'power'],
+      lead='LED fixtures from small on-camera lights to 1200W-class heads, plus the softboxes, fresnels, flags and butterfly frames to shape them. One list, one pickup.',
+      pts=[('Fixtures',
+            'Nanlux and Nanlite do most of the work here, from the 1200B and 1200C down to the 60B. Bi-color (B) and full-color (C) versions are listed separately, so you can choose between daylight and tungsten tones only, or full-color control. PavoTube tubes cover practical and accent work.'),
+           ('Shaping and control',
+            'Softboxes, domes, fresnels, spotlight projectors, reflectors and floppies are listed alongside the lights. Larger frames run from 8x8 up to 20x20 butterflies.'),
+           ('Power',
+            'Bigger LED heads draw real power. Silent inverter generators in 4KVA and 12KVA, V-mount batteries and cable are on the <a href="gear.html#c=power">power list</a>. A generator operator is assigned when a generator is on your list.'),
+           ('Stands and grip', 'You will need stands, arms and clamps for most of this. See <a href="grip-equipment-rental-philippines.html">grip equipment rental</a>.')],
+      faq=[('How much does it cost to rent a light per day?', 'Day rates run from ₱500 for small fixtures to ₱7,000 for the 1200W-class Nanlux and Nanlite heads. Your quote is usually lower with package and multi-day discounts.'),
+           ('Do you provide a gaffer or grips?', 'Our gear goes out with Arrowhead crew. We work out a tentative grip and lighting crew from your list; the final crew is confirmed in your quote.'),
+           ('Do you rent generators?', 'Yes. Toyohama silent inverter generators in 4KVA and 12KVA, with cable and a power operator.')]),
+ dict(slug='grip-equipment-rental-philippines', h1='Grip equipment rental in the Philippines', mt='Grip equipment rental Philippines · C-stands, Maxi stands, clamps',
+      desc='Rent grip equipment in the Philippines: C-stands, Maxi stands, wind-ups, boom arms and clamps from Arrowhead Cinepoint, North Caloocan, Metro Manila.',
+      secs=['STANDS AND GRIP', 'CAMERA SUPPORT'], also=['light-shaping', 'lighting'],
+      lead='The stands, arms, clamps and camera support that hold a set together. Priced per piece, so you can build exactly the count you need.',
+      pts=[('Stands',
+            'C-stands and baby C-stands come with a grip head and arm. Wind-up, hi-roller, combo, lowboy and rolling stands cover most lighting and flag positions, and the Maxi stand is for heavy or tall setups.'),
+           ('Clamps are listed individually',
+            'Matthellini, alligator, super and C-clamps are each their own item, so you only take the ones you will use.'),
+           ('Rigging',
+            'Boom arms, the Kupo menace arm rig and the polecat help when stands cannot go where the light needs to be.'),
+           ('Camera support', 'Tripods, dollies, jibs and shoulder rigs are in the camera support section on the same list.')],
+      faq=[('How much does a C-stand cost per day?', 'A C-stand or baby C-stand is listed at ₱400 per day. Clamps are ₱200 per day each. Your quote is usually lower with package and multi-day discounts.'),
+           ('Do you provide grips with the equipment?', 'Our gear goes out with Arrowhead crew. We work out a tentative grip crew from your list; the final crew is confirmed in your quote.'),
+           ('Can I rent just a few stands?', 'Yes. Add the pieces you need to your list and send it for a quote.')]),
+ dict(slug='gimbal-rental-manila', h1='Gimbal and stabilizer rental in Metro Manila', mt='Gimbal rental Manila · DJI Ronin 2, RS4 Pro, RS3 Pro',
+      desc='Rent a DJI Ronin 2, RS4 Pro or RS3 Pro gimbal in Metro Manila, with support rigs and Ronin technicians. Arrowhead Cinepoint, North Caloocan.',
+      secs=['GIMBALS AND STABILIZERS'], also=['vehicle-rigs', 'cameras'],
+      lead='From the RS3 Pro for lighter cinema builds to the Ronin 2 for heavy cinema cameras, with the ring grips and support arms that make a full day of gimbal work possible.',
+      pts=[('Pick by payload',
+            'The RS3 Pro and RS4 Pro are 3-axis gimbals rated to 4.5kg. The Ronin 2 handles up to 13.6kg for larger builds.'),
+           ('Full kits',
+            'The RS4 Pro Full Kit adds a Tilta ring grip and an Easyrig. The RS3 Pro Full Kit adds a ring grip and a Thanos SE support. These shorten the setup for long shooting days.'),
+           ('Operators',
+            'Gimbal work goes with a technician: Camera and RS3/4 Ronin Technician, or the Ronin R2 Technician and Utility for the Ronin 2. We assign them from your list.')],
+      faq=[('How much is a gimbal rental per day?', 'Gimbals are listed from ₱4,000 per day for the RS3 Pro to ₱30,000 for the Ronin 2 Full Kit. Your quote is usually lower with package and multi-day discounts.'),
+           ('Does a gimbal come with an operator?', 'Our gear goes out with Arrowhead crew. A Ronin technician is added when a gimbal is on your list; the final crew is confirmed in your quote.')]),
+ dict(slug='video-village-rental-manila', h1='Video village and monitor rental in Metro Manila', mt='Video village rental Manila · playback, client monitors, wireless video',
+      desc='Rent video village, client monitors, wireless video transmitters and teleprompters in Metro Manila. Arrowhead Cinepoint, North Caloocan.',
+      secs=['VIDEO VILLAGE'], also=['cameras', 'sound-and-communication'],
+      lead='Playback systems for the director and client, field monitors, wireless video and a teleprompter. Priced as packages by number of cameras, or by the piece.',
+      pts=[('Playback packages',
+            'iPad, Seetec and SWIT playback systems are priced by number of cameras, and include the monitors, VTR playback and splitter and wireless transmitters listed on each item.'),
+           ('Single monitors',
+            'Client, director and floor monitors can be rented one at a time, including the SWIT FM215 HDR and K21-C, Seetec ATEM, and compact Portkeys and Viltrox monitors.'),
+           ('Wireless video',
+            'Accsoon CineView HDMI and SDI transmitters come with cables, a magic arm and a battery.'),
+           ('Operators', 'A video assist operator is assigned when a playback system is on your list, or a patch-only operator for simpler setups.')],
+      faq=[('How much does a video village cost per day?', 'Playback packages start at ₱8,000 per day for one camera on the iPad system, and rise with the system and number of cameras. Single monitors start at ₱1,000 per day.'),
+           ('Can I rent a teleprompter?', 'Yes. The Desview T12 Teleprompter comes with a tripod and iPad.')]),
+ dict(slug='camera-crew-rental-philippines', h1='Camera crew rental in the Philippines', mt='Camera crew rental Philippines · camera techs, grips, DIT',
+      desc='Arrowhead crew goes out with the equipment: camera technicians, DIT, grips, lighting techs, video assist and power operators. Day rates for Metro Manila productions.',
+      secs=['CREW'], also=[],
+      lead='Our equipment goes out with our own people. They know the kit, set it up, and look after it on set.',
+      pts=[('How crew gets assigned',
+            'You do not pick crew. Build your gear list and we work out a tentative crew from it: a camera technician with a camera package, grips and a head crew with a lighting load, a power operator with a generator, and so on. The final crew is confirmed in your quote.'),
+           ('Rates',
+            'Crew are listed per person per 14-hour shoot day. Overtime beyond 14 hours is ₱200 per person per hour, billed per started hour. Jobs outside Metro Manila add ₱500 per crew member per day.'),
+           ('Equipment only?', 'Ask us on Messenger if you only need equipment. We will tell you what is possible.')],
+      faq=[('How much does crew cost per day?', 'Crew run from ₱1,800 to ₱6,000 per person per day depending on the role. The full list is below.'),
+           ('What counts as a shoot day?', 'A shoot day is 14 hours, from call time to wrap, including setup and pack-up. Overtime beyond 14 hours is ₱200 per person per hour.'),
+           ('Do you work outside Metro Manila?', 'Yes. Jobs outside Metro Manila add ₱500 per crew member per day.')]),
+]
+SECBYSLUG = {slug(nice(s['title'])): s for s in SECS}
+landing_pages = []
+for L in LAND:
+    cards = []; hasph = 0
+    for t in L['secs']:
+        sec = next((s for s in SECS if s['title'] == t), None)
+        if not sec: continue
+        if L['slug'] == 'camera-crew-rental-philippines':
+            groups = {}
+            for it in sec['items']: groups.setdefault(it['op'] or 'General', []).append(it)
+            body = ''.join(f'<h3>{esc(g)}</h3><table class="rt">' + ''.join(f'<tr><td>{esc(i["name"])}</td><td class="n">{esc(rate_text(i))}</td></tr>' for i in its) + '</table>' for g, its in groups.items())
+            cards.append(f'<section class="sec2"><h2>Crew day rates</h2><p class="sub">Per person, per 14-hour shoot day. Tentative crew is worked out from your gear list.</p>{body}</section>')
+            continue
+        g = ''
+        for it in sec['items']:
+            n = it['name']; s2 = slug(n); ph = PH.get(n)
+            im = f'<img src="{esc(ph["t"])}" alt="{esc(n)}" loading="lazy">' if ph else ''
+            sub = esc(it['spec'] or it['inc'])[:110]
+            g += f'<a class="card" href="gear/{s2}.html"><span class="ph">{im}</span><b>{esc(n)}</b><small>{sub}</small><span class="pr">{esc(rate_text(it).split(" · ")[0])}</span></a>'
+        cards.append(f'<section class="sec2"><h2>{esc(nice(sec["title"]))}</h2><div class="grid">{g}</div></section>')
+    pts = ''.join(f'<div><b>{esc(h)}</b><p>{p}</p></div>' for h, p in L['pts'])
+    faq = ''.join(f'<details><summary>{esc(q)}</summary><p>{esc(a)}</p></details>' for q, a in L['faq'])
+    also = ''.join(f'<a class="chip" href="gear.html#c={a}">{esc(nice(a.replace("-", " ")))}</a>' for a in L['also'])
+    ld = {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in L['faq']]}
+    page = head(L['mt'], L['desc'], L['slug'] + '.html', extra='<script type="application/ld+json">' + json.dumps(ld, ensure_ascii=False) + '</script>') + COMMON_CSS + '''<style>
+.lh{padding:clamp(26px,5vw,52px) 0 6px}.lh h1{margin:0;font-size:clamp(26px,4.4vw,42px);line-height:1.08;font-weight:800;letter-spacing:-.01em;max-width:22ch;text-wrap:balance}.lh p{color:var(--mute);max-width:640px;margin:12px 0 18px;font-size:clamp(15px,1.7vw,17px)}
+.lh .acts{display:flex;flex-wrap:wrap;gap:10px}
+.tips{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;margin-top:28px}.tips div{border-top:2px solid var(--ink);padding-top:10px}.tips b{display:block;margin-bottom:4px}.tips p{margin:0;color:var(--mute);font-size:14.5px}.tips a{color:inherit}
+.rt{width:100%;border-collapse:collapse;font-size:14.5px;margin:0 0 14px}.rt td{padding:9px 0;border-bottom:1px solid var(--line)}.rt .n{text-align:right;white-space:nowrap}.sec2 h3{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);margin:22px 0 4px}
+.faq2 details{border-bottom:1px solid var(--line);padding:12px 0}.faq2 summary{font-weight:700;cursor:pointer;min-height:24px}.faq2 p{margin:8px 0 0;color:var(--mute);max-width:680px}
+.chips3{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.chips3 .chip{font-size:13px;padding:7px 12px}
+</style></head><body>
+<main class="wrap">
+<p class="crumb" style="font-size:13px;color:var(--mute);margin:20px 0 0"><a href="./" style="color:var(--mute)">Home</a> › ''' + esc(L['h1']) + '''</p>
+<div class="lh"><h1>''' + esc(L['h1']) + '''</h1><p>''' + L['lead'] + '''</p>
+<div class="acts"><a class="btn" href="gear.html">Build my list</a><a class="btn ghost" href="%%MSG%%">Ask on Messenger</a></div></div>
+<div class="tips">''' + pts + '''</div>
+''' + ''.join(cards) + '''
+<section class="sec2 faq2"><h2>Questions</h2>''' + faq + '''<p style="margin-top:14px">Day rates are per 14-hour shoot day in Philippine Peso. Students get 50% off equipment. See the <a href="terms.html">rental terms</a>.</p></section>
+''' + (f'<section class="sec2"><h2>Also on the rate card</h2><div class="chips3">{also}</div></section>' if also else '') + '''
+</main>
+<style>.foot3{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;padding-bottom:14px}.foot3 a{color:var(--mute)}</style><div class="foot3 wrap"><a href="camera-rental-manila.html">Camera rental</a><a href="cinema-lens-rental-philippines.html">Lens rental</a><a href="lighting-equipment-rental-manila.html">Lighting rental</a><a href="grip-equipment-rental-philippines.html">Grip rental</a><a href="gimbal-rental-manila.html">Gimbal rental</a><a href="video-village-rental-manila.html">Video village</a><a href="camera-crew-rental-philippines.html">Crew</a></div>
+<footer class="wrap foot2"><span>Arrowhead Cinepoint Audio Visual Rental · Caloocan City, Metro Manila</span><a href="gear.html">Gear &amp; rates</a><a href="terms.html">Rental terms</a><a href="terms.html#privacy">Privacy</a><a href="faq.html">FAQ</a></footer>
+</body></html>'''
+    open(D + 'web/' + L['slug'] + '.html', 'w').write(fill(page, L['mt'], L['desc'], L['slug'] + '.html'))
+    landing_pages.append(L['slug'] + '.html')
+
 # ---------- sitemap + robots ----------
 today = date.today().isoformat()
-urls = ['', 'gear.html', 'terms.html', 'faq.html'] + pages
+urls = ['', 'gear.html', 'terms.html', 'faq.html'] + landing_pages + pages
 open(D + 'web/sitemap.xml', 'w').write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
     + ''.join(f'<url><loc>{SITE}{u}</loc><lastmod>{today}</lastmod></url>\n' for u in urls) + '</urlset>\n')
 open(D + 'web/robots.txt', 'w').write(f'User-agent: *\nAllow: /\nSitemap: {SITE}sitemap.xml\n')
