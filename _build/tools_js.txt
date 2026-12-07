@@ -226,7 +226,7 @@ function parseRows(txt){
     else rows.push(rowFor(raw,q,rest))}
   return rows}
 let PROWS=[];
-const AIURL='';/* set to the arrowhead-match Worker address to turn on the optional AI helper */
+const AIURL='https://match.arrowheadcinepoint.com/';/* set to the arrowhead-match Worker address to turn on the optional AI helper */
 async function askAI(){
   const idx=[];PROWS.forEach((r,i)=>{if(r.pick<0&&!r.crew)idx.push(i)});if(!idx.length||!AIURL)return;
   const btn=$('#pai');if(btn){btn.disabled=true;btn.textContent='Asking…'}
