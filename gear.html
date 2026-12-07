@@ -181,6 +181,7 @@ dialog{border:0;padding:0;border-radius:12px;background:var(--bg);color:var(--in
 .cl li{display:grid;grid-template-columns:1fr auto auto;gap:6px 10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
 .cl .cn{font-weight:600;font-size:14px}.cl .cp{font-size:12.5px;color:var(--mute)}
 .qty{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:99px}.qty button{width:36px;height:36px;border:0;background:none;color:var(--ink);font-size:18px;cursor:pointer;border-radius:99px}.qty button:disabled{opacity:.3;cursor:not-allowed}.qty span{min-width:22px;text-align:center;font-weight:600;font-variant-numeric:tabular-nums}
+.cnote{grid-column:1/-1;margin-top:-2px}.nadd,.nview{border:0;background:none;padding:2px 0;font:inherit;font-size:12.5px;cursor:pointer;text-align:left;color:var(--mute)}.nadd{text-decoration:underline}.nview{color:var(--ink);background:var(--sand);border-radius:6px;padding:5px 8px;width:100%}.nview span{font-weight:700}.cnote textarea{width:100%;font:inherit;font-size:15px;padding:7px 9px;border:1px solid var(--ink);border-radius:6px;background:var(--bg);color:var(--ink);resize:vertical;box-sizing:border-box}.ndone{margin-top:4px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:99px;padding:4px 12px;font:inherit;font-size:12.5px;font-weight:700;cursor:pointer}
 .rm{border:0;background:none;color:var(--mute);text-decoration:underline;font:inherit;font-size:12.5px;cursor:pointer;padding:6px}
 .cl select{font:inherit;font-size:13px;padding:4px 6px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);margin-top:4px}
 .fm{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}.fm label{display:grid;gap:4px;font-size:12.5px;font-weight:600;color:var(--mute)}.fm .full{grid-column:1/-1}
@@ -397,7 +398,7 @@ $('#qbar').addEventListener('click',e=>{const b=e.target.closest('button[data-f]
 const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 let cart=store.get('ah_cart',[]);let form=store.get('ah_form',{});
 const keyOf=(n,o)=>n+'|'+(o||0);
-function save(){store.set('ah_cart',cart);refreshAdds()}
+function save(){store.set('ah_cart',cart.map(({ne,...x})=>x));refreshAdds()}
 function add(n){const it=ITEMS[n];if(!it||it.kind==='crew')return;const f=cart.find(x=>x.n===n);if(f){if(it.max&&f.q>=it.max)return toast(it.max===1?`${n} is already in your list`:`We have ${it.max} of these. All ${it.max} are in your list`);f.q++}else cart.push({n,o:0,q:1});save();toast(`Added ${n}`)}
 function clamp(){for(const x of cart){const it=ITEMS[x.n];if(it&&it.max&&x.q>it.max)x.q=it.max}}
 function refreshAdds(){
@@ -416,7 +417,9 @@ function drawCart(){
   let tot=0;
   $('#cl').innerHTML=cart.map((x,i)=>{const it=ITEMS[x.n],o=it.opts[x.o]||it.opts[0];const line=o.p*x.q;if(it.kind!=='exp')tot+=line;
     const sel=it.kind==='matrix'?`<br><select data-o="${i}" aria-label="Number of cameras">${it.opts.map((p,j)=>`<option value="${j}"${j===x.o?' selected':''}>${esc(p.l)} · ${peso(p.p)}</option>`).join('')}</select>`:'';
-    return `<li><div><div class="cn">${esc(x.n)}</div><div class="cp">${o.p?peso(o.p)+' '+it.unit:'Rate on request'}${it.max>1?` · ${it.max} available`:''}</div>${sel}</div><span class="qty"><button type="button" data-d="${i}" aria-label="Less">−</button><span>${x.q}</span><button type="button" data-u="${i}" aria-label="More"${it.max&&x.q>=it.max?' disabled':''}>+</button></span><button type="button" class="rm" data-r="${i}">Remove</button></li>`}).join('');
+    return `<li><div><div class="cn">${esc(x.n)}</div><div class="cp">${o.p?peso(o.p)+' '+it.unit:'Rate on request'}${it.max>1?` · ${it.max} available`:''}</div>${sel}</div><span class="qty"><button type="button" data-d="${i}" aria-label="Less">−</button><span>${x.q}</span><button type="button" data-u="${i}" aria-label="More"${it.max&&x.q>=it.max?' disabled':''}>+</button></span><button type="button" class="rm" data-r="${i}">Remove</button>`
+      +(x.t||x.ne?`<div class="cnote">${x.ne?`<textarea data-nt="${i}" rows="2" maxlength="200" placeholder="e.g. need PL mount, with 2 extra batteries, Day 2 only">${esc(x.t||'')}</textarea><button type="button" class="ndone" data-nd="${i}">Done</button>`:`<button type="button" class="nview" data-ne="${i}"><span>Note:</span> ${esc(x.t)}</button>`}</div>`
+        :`<div class="cnote"><button type="button" class="nadd" data-ne="${i}">+ Add a note</button></div>`)+`</li>`}).join('');
   tot+=drawCrew();
   const stu=$('#f_student').checked;let eq=0;for(const x of cart){const it=ITEMS[x.n],o=it.opts[x.o]||it.opts[0];if(it.kind!=='exp'&&it.kind!=='crew')eq+=o.p*x.q}
   $('#ctot').textContent=peso(stu?tot-eq/2:tot);
@@ -445,10 +448,10 @@ function drawSug(){
   const top=out.slice(0,4);$('#sug').classList.toggle('hide',!top.length);
   $('#sugl').innerHTML=top.map(n=>{const it=ITEMS[n],o=it.opts[0];return `<div class="sr"><span>${esc(n)}<small>${o.p?peso(o.p)+' '+it.unit:''}</small></span><button type="button" class="ab" data-add="${esc(n)}">+ Add</button></div>`}).join('');
 }
-function parts(){const g=[],cr=[],ex=[];for(const x of cart){const it=ITEMS[x.n];if(!it)continue;const o=it.opts[x.o]||it.opts[0];const l=`${x.q}x ${x.n}${it.kind==='matrix'?' ('+o.l+')':''}`;if(it.kind==='crew')continue;(it.kind==='exp'?ex:g).push(l)}for(const c of (CREW||[]))cr.push(`${c.q}x ${c.n}`);return {g,cr,ex}}
+function parts(notes){const g=[],cr=[],ex=[];for(const x of cart){const it=ITEMS[x.n];if(!it)continue;const o=it.opts[x.o]||it.opts[0];const l=`${x.q}x ${x.n}${it.kind==='matrix'?' ('+o.l+')':''}`+(notes&&x.t&&x.t.trim()?` (note: ${x.t.trim()})`:'');if(it.kind==='crew')continue;(it.kind==='exp'?ex:g).push(l)}for(const c of (CREW||[]))cr.push(`${c.q}x ${c.n}`);return {g,cr,ex}}
 const v=id=>{const e=$(id);return e.type==='checkbox'?e.checked:e.value.trim()};
 function listText(){
-  const {g,cr,ex}=parts();
+  const {g,cr,ex}=parts(true);
   const L=['Hi Arrowhead! I would like a quote for this list.',''];
   const add=(l,id)=>{if(v(id))L.push(l+': '+v(id))};
   add('Rentee name','#f_name');add('Contact number','#f_tel');add('Email','#f_email');
@@ -467,7 +470,7 @@ function logReq(via){
   saveHist();if(!REQ)return;const t=listText();let h=0;for(const ch of t)h=(h*31+ch.charCodeAt(0))|0;
   if(store.get('ah_last',0)===h)return;store.set('ah_last',h);
   const {g,cr,ex}=parts();
-  const d={hp:$('#f_hp').value,name:v('#f_name'),tel:v('#f_tel'),email:v('#f_email'),student:v('#f_student'),school:v('#f_school'),prod:v('#f_prod'),code:v('#f_code'),bill:v('#f_bill'),tin:v('#f_tin'),date:v('#f_date'),days:days(),loc:v('#f_loc'),mode:'',addr:'',pay:v('#f_pay'),gear:g.join('\n'),crew:cr.join('\n'),exp:ex.join('\n'),total:$('#ctot').textContent,note:v('#f_note'),terms:$('#f_terms').checked,items:cart.map(x=>{const it=ITEMS[x.n],o=it.opts[x.o]||it.opts[0];return {n:x.n+(it.kind==='matrix'?' ('+o.l+')':''),q:x.q,k:it.kind,m:it.max||0}}).concat((CREW||[]).map(c=>({n:c.n,q:c.q,k:'crew'}))),crewmode:CREWMODE,ranges:(Array.isArray(form.f_ranges)?form.f_ranges:[]).filter(r=>r[0]||r[1]),via,text:t};
+  const d={hp:$('#f_hp').value,name:v('#f_name'),tel:v('#f_tel'),email:v('#f_email'),student:v('#f_student'),school:v('#f_school'),prod:v('#f_prod'),code:v('#f_code'),bill:v('#f_bill'),tin:v('#f_tin'),date:v('#f_date'),days:days(),loc:v('#f_loc'),mode:'',addr:'',pay:v('#f_pay'),gear:g.join('\n'),crew:cr.join('\n'),exp:ex.join('\n'),total:$('#ctot').textContent,note:v('#f_note'),terms:$('#f_terms').checked,items:cart.map(x=>{const it=ITEMS[x.n],o=it.opts[x.o]||it.opts[0];return {n:x.n+(it.kind==='matrix'?' ('+o.l+')':''),q:x.q,k:it.kind,m:it.max||0,t:(x.t||'').trim()}}).concat((CREW||[]).map(c=>({n:c.n,q:c.q,k:'crew'}))),crewmode:CREWMODE,ranges:(Array.isArray(form.f_ranges)?form.f_ranges:[]).filter(r=>r[0]||r[1]),via,text:t};
   try{fetch(REQ,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(d),keepalive:true}).catch(()=>{})}catch(e){}
 }
 function ready(){if(!cart.length){toast('Add some gear first');return false}if(!$('#f_terms').checked){toast('Please agree to the rental terms first');$('.agree').classList.add('need');$('#f_terms').focus();return false}$('.agree').classList.remove('need');if(!$('#f_name').value.trim()||!$('#f_tel').value.trim()){toast('Please add your name and contact number');($('#f_name').value.trim()?$('#f_tel'):$('#f_name')).focus();return false}return true}
@@ -480,7 +483,13 @@ toggles();
 function openDlg(d){try{d.showModal()}catch(e){d.setAttribute('open','')}}
 $('#fab').addEventListener('click',()=>{drawCart();openDlg($('#cart'))});
 $('#cl').addEventListener('click',e=>{const t=e.target;let i;
-  if((i=t.dataset.u)!=null){const it=ITEMS[cart[i].n];if(it.max&&cart[i].q>=it.max)return toast(`We have ${it.max} of these`);cart[i].q++}else if((i=t.dataset.d)!=null){cart[i].q--;if(cart[i].q<1)cart.splice(i,1)}else if((i=t.dataset.r)!=null)cart.splice(i,1);else return;save();drawCart()});
+  if((i=t.dataset.u)!=null){const it=ITEMS[cart[i].n];if(it.max&&cart[i].q>=it.max)return toast(`We have ${it.max} of these`);cart[i].q++}else if((i=t.dataset.d)!=null){cart[i].q--;if(cart[i].q<1)cart.splice(i,1)}else if((i=t.dataset.r)!=null)cart.splice(i,1);
+  else if((i=(t.closest('[data-ne]')||{}).dataset?.ne)!=null){cart.forEach(x=>delete x.ne);cart[i].ne=1;drawCart();const a=$(`[data-nt="${i}"]`);if(a){a.focus();a.setSelectionRange(a.value.length,a.value.length)}return}
+  else if((i=t.dataset.nd)!=null){delete cart[i].ne}
+  else return;save();drawCart()});
+$('#cl').addEventListener('input',e=>{const i=e.target.dataset.nt;if(i!=null){cart[i].t=e.target.value.slice(0,200);store.set('ah_cart',cart.map(({ne,...x})=>x))}});
+$('#cl').addEventListener('keydown',e=>{const i=e.target.dataset.nt;if(i!=null&&e.key==='Enter'&&!e.shiftKey){e.preventDefault();delete cart[i].ne;cart[i].t=(cart[i].t||'').trim();save();drawCart()}});
+$('#cl').addEventListener('focusout',e=>{const i=e.target.dataset.nt;if(i!=null&&!(e.relatedTarget&&e.relatedTarget.dataset&&e.relatedTarget.dataset.nd!=null)){setTimeout(()=>{if(cart[i]&&cart[i].ne&&document.activeElement!==e.target){delete cart[i].ne;cart[i].t=(cart[i].t||'').trim();save();drawCart()}},150)}});
 $('#cl').addEventListener('change',e=>{const i=e.target.dataset.o;if(i!=null){cart[i].o=+e.target.value;save();drawCart()}});
 function flash(b,ok,msg){const t=b.dataset.t||(b.dataset.t=b.textContent);b.textContent=(ok?'✓ ':'')+msg;b.classList.toggle('done',ok);b.classList.toggle('fail',!ok);setStatus(ok,msg);clearTimeout(b._t);b._t=setTimeout(()=>{b.textContent=t;b.classList.remove('done','fail')},2600)}
 function setStatus(ok,msg){const e=$('#sendst');e.textContent=(ok?'✓ ':'')+msg;e.className='sendst '+(ok?'ok':'bad')}
@@ -497,7 +506,7 @@ function estimate(){const w=window.open('','_blank');if(!w)return toast('Allow p
   const d=days(),stu=$('#f_student').checked;let rows='',eq=0,cr=0,ex=0;
   for(const x of cart){const it=ITEMS[x.n];if(!it)continue;const o=it.opts[x.o]||it.opts[0];const nm=x.n+(it.kind==='matrix'?' ('+o.l+')':'');const line=o.p*x.q;
     if(it.kind==='crew')cr+=line;else if(it.kind==='exp')ex+=line;else eq+=line;
-    rows+=`<tr><td>${esc(nm)}</td><td class=n>${x.q}</td><td class=n>${o.p?peso(o.p):'On request'}</td><td class=n>${o.p?peso(line):''}</td></tr>`}
+    rows+=`<tr><td>${esc(nm)}${x.t&&x.t.trim()?`<br><span class=mute>Note: ${esc(x.t.trim())}</span>`:''}</td><td class=n>${x.q}</td><td class=n>${o.p?peso(o.p):'On request'}</td><td class=n>${o.p?peso(line):''}</td></tr>`}
   drawCrew();if(CREW.length){rows+=`<tr><td colspan=4><b>Tentative crew</b> <span class=mute>(we assign the crew; final crew is confirmed in your quote)</span></td></tr>`;for(const c of CREW){const p=(ITEMS[c.n].opts[0]||{}).p||0;cr+=p*c.q;rows+=`<tr><td>${esc(c.n)}</td><td class=n>${c.q}</td><td class=n>${peso(p)}</td><td class=n>${peso(p*c.q)}</td></tr>`}}
   const eqd=stu?eq/2:eq;const day=eqd+cr;
   w.document.write(`<!doctype html><html><head><meta charset=utf-8><title>Arrowhead estimate</title><style>body{font-family:Arial,sans-serif;color:#111;max-width:760px;margin:30px auto;padding:0 20px;font-size:13px}h1{font-size:20px;margin:0}table{width:100%;border-collapse:collapse;margin:14px 0}td,th{border-bottom:1px solid #ddd;padding:6px 4px;text-align:left}.n{text-align:right;white-space:nowrap}.tot td{font-weight:700;border:0}.mute{color:#666}@media print{button{display:none}}</style></head><body>
