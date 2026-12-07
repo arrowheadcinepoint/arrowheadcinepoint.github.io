@@ -120,6 +120,7 @@ dialog.closing::backdrop{animation:bdOut .16s ease-in forwards}
 '''
 
 INDEX = HEAD + '''</head><body>
+<a class="skip" href="#list">Skip to the gear list</a>
 <header class="plate"><div class="wrap hd"><img src="%%LOGO%%" alt="Arrowhead Cinepoint logo"><div><h1>Gear and day rates</h1><p id="sub">Equipment and Crew Rate Card 2026 · North Caloocan, Metro Manila</p></div></div></header>
 
 <style>
@@ -140,12 +141,12 @@ INDEX = HEAD + '''</head><body>
 .cgrid b{font-size:13px;font-weight:700;line-height:1.2;align-self:end}.cgrid small{color:var(--mute);font-size:11.5px;align-self:start}
 @media(max-width:520px){.cgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.cgrid b{font-size:12.5px}}
 </style>
-<main class="wrap">
+<section class="wrap" id="tools">
 <section class="guide" aria-label="How to read this list"><h2><span id="ghead">How to read this list</span><span class="upd" id="upd">Rates updated %%UPDATED%%</span></h2><ul id="guide"></ul></section>
 <section class="fast" aria-label="Quick start"><div><b>Already have a gear list?</b> Paste it from your notes or shot list and we match it to our gear.</div><button type="button" class="btn" id="pasteb2">Paste a gear list</button></section>
 <section class="fast hide" id="hist" aria-label="Your recent lists"><div><b>Renting again?</b> Start from a list you sent before.</div><div id="histl" class="histl"></div></section>
 <section class="cats" aria-label="Browse by category"><h2>Browse by category</h2><div class="cgrid" id="cgrid"></div></section>
-</main>
+</section>
 
 <style>
 .bar{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 94%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);margin-top:24px}
@@ -228,7 +229,8 @@ dialog{border:0;padding:0;border-radius:12px;background:var(--bg);color:var(--in
 .sendrow{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
 .agree{display:flex;gap:8px;align-items:flex-start;margin-top:14px;font-size:13.5px;font-weight:600}.agree input{width:20px;height:20px;flex:none;accent-color:var(--btn);margin-top:1px}.agree.need{color:#c0392b}
 .submitb{display:block;width:100%;margin-top:14px;min-height:52px;font-size:16px}
-.sendopts{margin-top:12px;border:1px solid var(--line);border-radius:10px;padding:14px}.optg .btn.done{background:#1e7e34;border-color:#1e7e34;color:#fff}.optg .btn.fail{border-color:#c0392b;color:#c0392b}.sendst{margin:10px 0 0;font-size:13.5px;font-weight:700;min-height:0}.sendst:empty{display:none}.sendst.ok{color:#1e7e34}.sendst.bad{color:#c0392b}
+.sendopts{margin-top:12px;border:1px solid var(--line);border-radius:10px;padding:14px}.optg .btn.done{background:#1e7e34;border-color:#1e7e34;color:#fff}.optg .btn.fail{border-color:#c0392b;color:#c0392b}.skip{position:absolute;left:-999px;top:8px;background:#fff;color:#111;padding:10px 14px;border-radius:8px;z-index:9999;font-weight:700}.skip:focus{left:8px}
+.sendst{margin:10px 0 0;font-size:13.5px;font-weight:700;min-height:0}.sendst:empty{display:none}.sendst.ok{color:#1e7e34}.sendst.bad{color:#c0392b}
 .asg{font-size:11.5px;font-weight:700;color:var(--mute);white-space:nowrap}.crewb{margin:14px 0 4px;border:1px solid var(--line);border-radius:10px;padding:12px 14px}.crewb h4{margin:0 0 8px;font-size:14px;font-weight:800}.crewb h4 small{display:block;font-weight:500;font-size:12px;opacity:.7;margin-top:2px}.seg{display:flex;gap:6px;margin:0 0 8px}.seg label{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;border:1px solid var(--line);border-radius:8px;padding:8px 6px;font-size:13px;font-weight:700;cursor:pointer}.seg label:has(input:checked){border-color:currentColor;background:rgba(0,0,0,.04)}.seg input{margin:0}.crl{margin:0!important}.crl li{grid-template-columns:1fr auto!important}.crl li{padding:7px 0!important}.crl .cq{font-weight:800;font-size:14px;white-space:nowrap}.crl .why{display:block;font-size:12px;opacity:.7;margin-top:2px}.crn{margin:8px 0 0;font-size:12.5px;opacity:.8}
 .dr{display:grid;gap:6px}.drl{font-size:12.5px;font-weight:600;color:var(--mute)}.drr{display:grid;grid-template-columns:1fr 1fr 32px;gap:8px;align-items:end}.drr label{min-width:0}.drr input{width:100%;min-width:0}.drr small{font-weight:500;white-space:nowrap;font-size:11px}.drx{height:40px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--mute);font-size:18px;cursor:pointer}.drx[hidden]{visibility:hidden;display:block}#dradd{justify-self:start;font-size:13px}.drn{margin:0;font-size:13px;font-weight:700;color:var(--ink)}.drn:empty{display:none}
 .privn{margin:6px 0 0;font-size:12px;color:var(--mute)}.privn a{color:inherit}
