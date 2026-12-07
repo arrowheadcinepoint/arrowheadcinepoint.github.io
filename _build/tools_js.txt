@@ -171,7 +171,7 @@ function smart(line,q){const l=line.toLowerCase();let m;WANTQ=q||1;
     return {n:near(PANELS,w,wantColour(l)||(/skypanel|gemini/.test(l)?'c':'')),why:'Soft panels we carry, closest output first'}}
   if(/\bfresnel\b/.test(l))return {n:['Nanlux Fresnel','Nanlite Fresnel','Nanlite Mini Fresnel'],why:'Fresnel attachments for our LEDs'};
   // point-source lights by output
-  if(/\b(kva|generator|battery|batteries|cable|cables|tape|stand|stands|clamp|clamps|tripod|dolly|fan|haze|smoke|liquid|marker|apple|sandbag|boom)\b/.test(l))return null;
+  if(/\b(kva|generator|battery|batteries|cable|cables|tape|stand|stands|clamp|clamps|tripod|dolly|fan|haze|smoke|liquid|marker|apple|sandbag|boom|teradek|bolt|tx|rx|transmitter|receiver|wireless|hollyland|cinelink|monitor|steadicam|zephyr)\b/.test(l))return null;
   if(/\b(hmi|m18|m40|m90|joker|arrimax|tungsten|blonde|redhead|par|cob|aputure|amaran|godox|nanlite|ynlux|weeylite|yongnuo|ls\s?\d+|sl\s?\d+|forza|storm|creamsource|vortex|orbiter|light|lights|led|lamp)\b|\b\d{2,4}\s?(d|x|c|b)\b|\b\d(\.\d)?k\b/.test(l)){
     const w=watts(l);if(w)return {n:near(LIGHTS,w,wantColour(l)),why:`Closest output we carry to about ${w>=1000?(w/1000).toFixed(1).replace('.0','')+'k':w}W`}}
   // wireless video and focus
