@@ -785,26 +785,28 @@ const AIURL='https://match.arrowheadcinepoint.com/';/* set to the arrowhead-matc
 let AIBUSY=false;
 async function askAI(){
   if(!AIURL||AIBUSY)return;
-  const idx=[];PROWS.forEach((r,i)=>{if(r.pick<0&&!r.crew)idx.push(i)});if(!idx.length)return;
+  const isDir=r=>{const c=r.pick>=0?r.c[r.pick]:null;return !!c&&!c.alt&&!c.fit};
+  const idx=[];PROWS.forEach((r,i)=>{if(!r.crew&&!isDir(r))idx.push(i)});if(!idx.length)return;
   AIBUSY=true;const stamp=PROWS;
   const note=$('#pai');if(note)note.textContent='Checking '+idx.length+(idx.length===1?' line':' lines')+' with our AI helper…';
-  try{const take=idx.slice(0,10);
-    const lines=take.map(i=>{const r=PROWS[i];const hint=r.c.slice(0,3).map(c=>c.n).join(' | ');return (r.sub||cleanLine(qtyOf(r.raw)[1]))+(hint?'   [our own guesses: '+hint+']':'')});
-    const names=Object.values(ITEMS).filter(it=>it.kind!=='crew').map(it=>it.name);
-    const ctl=new AbortController();const to=setTimeout(()=>ctl.abort(),20000);
-    const r=await fetch(AIURL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({lines,names}),signal:ctl.signal});clearTimeout(to);
-    const d=await r.json();if(stamp!==PROWS)return;
+  const names=Object.values(ITEMS).filter(it=>it.kind!=='crew').map(it=>({n:it.name,d:[it.spec,it.inc,it.row&&it.row[2]].filter(Boolean).join('; ').slice(0,110)}));
+  const lineOf=i=>{const r=PROWS[i];const hint=r.c.slice(0,3).map(c=>c.n).join(' | ');return (r.sub||cleanLine(qtyOf(r.raw)[1]))+(hint?'   [our own guesses: '+hint+']':'')};
+  const apply=(take,d)=>{
     for(const x of d.results||[]){const row=PROWS[take[x.i]];if(!row||!x.matches.length)continue;
       const ms=x.matches.filter(m=>ITEMS[m.name]);if(!ms.length)continue;
       const have=row.c.map(c=>c.n);
-      const add=ms.filter(m=>!have.includes(m.name)).map(m=>({n:m.name,s:0,alt:true,ai:true,why:m.why||'Matched by our AI helper'}));
+      const add=ms.filter(m=>!have.includes(m.name)).map(m=>({n:m.name,s:0,alt:!m.exact,ai:true,why:m.why||'Matched by our AI helper'}));
       row.c=add.concat(row.c);
       const top=row.c.findIndex(c=>c.n===ms[0].name);row.pick=top<0?0:top;row.amb=false;
-      const c=row.c[row.pick];if(!ms[0].exact&&!c.alt){c.alt=true}
-      if(ms[0].exact&&c.ai){c.alt=false;c.ai=true}}
-  }catch(e){}
+      const c=row.c[row.pick];if(ms[0].exact){c.alt=false;c.fit=false}else{c.alt=true}
+      c.ai=true;c.why=ms[0].why||c.why}};
+  const jobs=[];for(let k=0;k<idx.length;k+=20){const take=idx.slice(k,k+20);
+    jobs.push((async()=>{try{const ctl=new AbortController();const to=setTimeout(()=>ctl.abort(),45000);
+      const r=await fetch(AIURL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({lines:take.map(lineOf),names}),signal:ctl.signal});clearTimeout(to);
+      const d=await r.json();if(stamp!==PROWS)return;apply(take,d);drawPaste()}catch(e){}})())}
+  await Promise.all(jobs);
   AIBUSY=false;if(stamp===PROWS)drawPaste()}
-function matchPaste(){PROWS=parseRows($('#pastet').value);AIBUSY=!!AIURL&&PROWS.some(r=>r.pick<0&&!r.crew);drawPaste();AIBUSY=false;askAI()}
+function matchPaste(){PROWS=parseRows($('#pastet').value);AIBUSY=!!AIURL&&PROWS.some(r=>!r.crew&&!(r.pick>=0&&!r.c[r.pick].alt&&!r.c[r.pick].fit));drawPaste();AIBUSY=false;askAI()}
 const rateOf=n=>{const it=ITEMS[n];return it&&it.opts&&it.opts[0]?it.opts[0].p:0};
 function drawPaste(){
   if(!PROWS.length){$('#pres').innerHTML='';$('#padd').classList.add('hide');return}
