@@ -108,7 +108,7 @@ dialog.closing::backdrop{animation:bdOut .16s ease-in forwards}
 @media(max-width:520px){.cgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.cgrid b{font-size:12.5px}}
 </style>
 <section class="wrap" id="tools">
-<section class="guide" aria-label="How to read this list"><h2><span id="ghead">How to read this list</span><span class="upd" id="upd">Rates updated 7 December 2026</span></h2><ul id="guide"></ul></section>
+<section class="guide" aria-label="How to read this list"><h2><span id="ghead">How to read this list</span><span class="upd" id="upd">Rates updated 8 December 2026</span></h2><ul id="guide"></ul></section>
 <section class="fast" aria-label="Quick start"><div><b>Already have a gear list?</b> Paste it from your notes or shot list and we match it to our gear.</div><button type="button" class="btn" id="pasteb2">Paste a gear list</button></section>
 <section class="fast hide" id="hist" aria-label="Your recent lists"><div><b>Renting again?</b> Start from a list you sent before.</div><div id="histl" class="histl"></div></section>
 <section class="cats" aria-label="Browse by category"><h2>Browse by category</h2><div class="cgrid" id="cgrid"></div></section>
@@ -779,7 +779,7 @@ function parseRows(txt){
     else rows.push(rowFor(raw,q,rest))}
   return rows}
 let PROWS=[];
-const AIURL='';/* set to the arrowhead-match Worker address to turn on the optional AI helper */
+const AIURL='https://match.arrowheadcinepoint.com/';/* set to the arrowhead-match Worker address to turn on the optional AI helper */
 async function askAI(){
   const idx=[];PROWS.forEach((r,i)=>{if(r.pick<0&&!r.crew)idx.push(i)});if(!idx.length||!AIURL)return;
   const btn=$('#pai');if(btn){btn.disabled=true;btn.textContent='Asking…'}
