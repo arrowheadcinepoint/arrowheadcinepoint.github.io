@@ -160,6 +160,7 @@ HOME = head('Arrowhead Cinepoint · Camera, lighting and grip rental in Metro Ma
 .tgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}.tgrid div{border-top:2px solid var(--ink);padding-top:10px}.tgrid small{display:block;font-size:11.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);margin-bottom:4px}.tgrid p{margin:0;font-size:15.5px;font-weight:700;line-height:1.5}
 .films{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}.films div{background:var(--plate);color:#fff;border-radius:12px;padding:18px 16px}.films b{display:block;font-size:18px;font-weight:800}.films span{color:#bdbdbd;font-size:13.5px}
 .lead2{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px;align-items:start;border:1px solid var(--line);border-radius:14px;padding:clamp(18px,3vw,28px)}.lead2 h2{margin:0 0 6px}.lead2 p{margin:0 0 8px;color:var(--mute)}.lead2 ul{margin:0;padding-left:18px;font-size:14.5px}
+.reel{background:var(--plate);border-top:1px solid #333}.reel video{display:block;width:100%;aspect-ratio:16/9;max-height:72vh;object-fit:cover;background:#1f1f1f}
 </style></head><body>
 <header class="hero"><div class="wrap">
 <p class="tag">Where every shot hits the mark</p>
@@ -169,6 +170,8 @@ HOME = head('Arrowhead Cinepoint · Camera, lighting and grip rental in Metro Ma
 </div>
 <div class="facts"><div><b>132+</b><span>full-unit production bookings in 2026</span></div><div><b>100+</b><span>crew deployed every month</span></div><div><b>20</b><span>shoots a month on average</span></div><div><b>''' + str(n_items) + '''</b><span>items you can rent</span></div></div>
 </header>
+<section class="reel" aria-label="Arrowhead Cinepoint reel"><video id="reel" autoplay muted loop playsinline preload="metadata" poster="photos/bumper-poster.jpg"><source src="video/arrowhead-bumper-720.mp4" media="(max-width:700px)" type="video/mp4"><source src="video/arrowhead-bumper.mp4" type="video/mp4"></video></section>
+<script>try{if(matchMedia('(prefers-reduced-motion: reduce)').matches){const v=document.getElementById('reel');v.removeAttribute('autoplay');v.pause()}}catch(e){}</script>
 <main class="wrap">
 <section class="sec2"><h2>What we rent</h2><p class="sub">Every rate is live from our rate sheet. Tap a category to see the gear and add it to your list.</p><div class="catg">''' + ''.join(cats) + '''</div></section>
 <section class="sec2"><h2>Popular kits</h2><p class="sub">The packages productions book most.</p><div class="grid">''' + ''.join(feat) + '''</div><p class="more"><a class="btn ghost" href="gear.html">Browse all gear</a></p></section>
