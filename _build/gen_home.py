@@ -202,7 +202,7 @@ LEAD_HTML = ('<section class="sec2 lead2"><div><h2>Run by filmmakers</h2><p>Arro
   'with a team that is on set every week. We prepare each package the way we would want it on our own shoots.</p></div>'
   '<div><p style="font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase">Recognition</p><ul>'
   '<li>Best Cinematographer, Cinemalaya 2026</li><li>Best Screenplay, FAMAS 2025</li><li>Film Ambassador of the Philippines, 2022</li></ul></div></section>\n')
-HOME = HOME.replace('%%LEAD%%', LEAD_HTML if os.environ.get('AH_SHOW_LEAD') == '1' else '')
+HOME = HOME.replace('%%LEAD%%', LEAD_HTML)
 open(D + 'web/index.html', 'w').write(fill(HOME, 'Arrowhead Cinepoint · Camera, lighting and grip rental in Metro Manila',
      'Camera, cinema lens, lighting, grip, car rig and crew rental in Metro Manila. Live day rates, paste your gear list, and get a quote on Messenger. North Caloocan.', ''))
 
