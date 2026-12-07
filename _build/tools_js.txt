@@ -4,21 +4,24 @@ const toks=s=>String(s).toLowerCase().replace(/[’']/g,'').split(/[^a-z0-9#.]+/
 const compact=s=>String(s).toLowerCase().replace(/[^a-z0-9]/g,'');
 let IDX=null;
 function buildIdx(){IDX=Object.values(ITEMS).filter(it=>it.kind!=='crew').map(it=>{const tk=toks(it.name);return {n:it.name,tk:new Set(tk),all:tk,cp:compact(it.name),sec:it.sec}})}
+const isWord=t=>t.length>2&&/[a-z]/.test(t)&&!/^\d+(ft|in|inch|mm|cm|m|w|wh|k|kva|pcs?|x)$/.test(t);
 function score(line){
   const lt=toks(line).filter(t=>!STOP.has(t));if(!lt.length)return [];
   const big=[];for(let i=0;i<lt.length-1;i++)big.push(lt[i]+lt[i+1]);
   const out=[];
-  for(const e of IDX){let s=0,hitDigit=false,hits=0;
+  for(const e of IDX){let s=0,hitDigit=false,hits=0,hitWord=false;
     for(const t of lt){const w=/\d/.test(t)?3:(t.length<=2?0.6:1);
-      if(e.tk.has(t)){s+=w;hits++;if(/\d/.test(t))hitDigit=true}
-      else if(t.length>=3&&e.cp.includes(t)){s+=w*0.7;hits++;if(/\d/.test(t))hitDigit=true}
+      if(e.tk.has(t)){s+=w;hits++;if(/\d/.test(t))hitDigit=true;if(isWord(t))hitWord=true}
+      else if(t.length>=3&&e.cp.includes(t)){s+=w*0.7;hits++;if(/\d/.test(t))hitDigit=true;if(isWord(t))hitWord=true}
       else if(/\d/.test(t))s-=0.8}
     for(const b of big)if(b.length>=4&&e.cp.includes(b))s+=0.8;
     const miss=e.all.filter(t=>!STOP.has(t)&&!lt.some(x=>x===t||(x.length>=3&&t.includes(x))||(t.length>=3&&x.includes(t)))).length;
     s-=miss*0.25;
+    if(!miss&&hitWord)s+=1.5;
+    if(hitWord&&hits===lt.length)s+=1;
     if(compact(line).includes(e.cp)&&e.cp.length>=5)s+=2;
     if(/kit|set|package/i.test(e.n))s+=0.2;
-    if(hits&&(s>=1.4||hitDigit))out.push({n:e.n,s})}
+    if(hits&&hitWord&&(s>=1.4||hitDigit))out.push({n:e.n,s})}
   return out.sort((a,b)=>b.s-a.s).slice(0,4)}
 function splitLines(txt){
   const out=[];
@@ -27,30 +30,85 @@ function splitLines(txt){
   return out.map(l=>l.trim().replace(/^[-*\u2013\u2014]+\s*/,'').replace(/^\d{1,2}[.)]\s+/,'').trim()).filter(l=>l&&!/^(gear|crew|camera|cameras|lighting|grip|lights|lens(es)?|sound|expendables|notes?|gear list)\s*:?\s*$/i.test(l)&&!isHead(l))}
 const isHead=l=>/:\s*$/.test(l)||(l===l.toUpperCase()&&!/\d/.test(l)&&l.length<=32&&/CAMERA|LENS|POWER|VIDEO|LIGHT|GRIP|STAND|UTILIT|CONSUMABLE|SOUND|AUDIO|CREW|EXPENDABLE|SUPPORT|ACCESSOR|MISC|VILLAGE|CONTROL|SHAPING|FILTER|GIMBAL|MONITOR|OTHERS?/.test(l));
 function qtyOf(l){let m;
-  if(m=l.match(/^\s*(\d{1,2})\s*(x|pcs?|units?|×)\s*/i))return [+m[1],l.slice(m[0].length)];
+  if(m=l.match(/^\s*(\d{1,2})\s*(x|pcs?|units?|×)(?!\d)\s*/i))return [+m[1],l.slice(m[0].length)];
   if(m=l.match(/(^|[\s,(-])(x|×)\s*(\d{1,2})\s*\)?\s*$/i))return [+m[3],l.slice(0,m.index)];
   if(m=l.match(/\s*\(\s*(\d{1,2})\s*(pcs?|x)?\s*\)\s*$/i))return [+m[1],l.slice(0,m.index)];
   if(m=l.match(/^\s*(\d)\s+(?=[a-z])/i))return [+m[1],l.slice(m[0].length)];
   return [1,l]}
+/* common names on tech riders -> our names */
+const ALIAS=[[/\bbaby\s+century(\s+stand)?\b/gi,'baby c-stand'],[/\bcentury(\s+stand)?\b/gi,'c-stand'],[/\bgator\b/gi,'alligator'],[/\bmat+h?el+i?ni\b/gi,'matthellini'],
+  [/\bsticks\b/gi,'tripod'],[/\bbaby\s+legs\b/gi,'baby tripod'],[/\bhi[\s-]?hat\b/gi,'hi-hat'],[/\bsand\s?bags?\b/gi,'sandbag'],[/\bapple\s?box(es)?\b/gi,'apple box set'],
+  [/\bv[\s-]?lock\b/gi,'v-mount'],[/\bwalkie(\s|-)?talkies?\b/gi,'radio'],[/\bslate\b/gi,'clapper'],[/\bcuc[ao]loris\b|\bcookies?\b/gi,'survival kit'],[/\bgen(set|erator)\b/gi,'generator']];
+const norm=s=>ALIAS.reduce((a,[re,to])=>a.replace(re,to),String(s));
+/* when we do not carry what the rider asks for: closest things we have, and why */
+const ALT=[
+ [/\b(fx3|fx30|a7s|a7\s?iv|a7r|fx9|fx5|venice|burano)\b/i,['Sony FX6 Full Kit','Blackmagic PYXIS 6K Full Kit'],'Same Sony look and handling, full-frame with built-in ND'],
+ [/\b(alexa|arri|amira|red|komodo|raptor|monstro|ursa|bmpcc|pocket\s?[46]k|c70|c300|c500|r5\s?c|s1h|gh[567]|z\s?cam|kinefinity|cinema camera|camera body)\b/i,['Blackmagic PYXIS 6K Full Kit','Sony FX6 Full Kit'],'Our cinema camera kits, full-frame with RAW or 4K 120'],
+ [/anamorphic|\b(atlas|orion|cooke\s?anamorphic|hawk|kowa|blazar|sirui)\b/i,['DZOFilm Arcana Anamorphic Set'],'Our anamorphic set'],
+ [/\b(cooke|zeiss|supreme|ultra\s?prime|master\s?prime|signature|leitz|summilux|summicron|xeen|cp\.?[23]|sigma\s?cine|primes?|lens\s?set|vintage)\b/i,['DZOFilm Arles Prime Set','NISI Athena Prime Set','Canon FD SSC Legacy Prime Set'],'Cinema prime sets we carry'],
+ [/\b(angenieux|optimo|fujinon|cabrio|premista|zoom\s?lens|zooms?)\b/i,['DZOFilm Arles Zoom Set','Sigma Art Zoom Set'],'Zoom sets we carry'],
+ [/mat+e+\s?box/i,['Tilta Mirage Mattebox Full Kit','Neewer Basic Mattebox'],'Takes 4x5.65 filters'],
+ [/\b(4x5\.?6|4x5\.65|nd|irnd|pola|polari[sz]er|filters?)\b/i,['Neewer 4x5.65 ND Filter Kit','Vaxis IRND Set','Black Mist Diffusion Set'],'Filter sets we carry'],
+ [/follow\s?focus|\bff\b|wcu|preston|wireless focus|lens control|\bfiz\b/i,['Tilta Nucleus M II','Tilta Nucleus Nano II'],'Wireless follow focus'],
+ [/overhead monitor|client monitor|director'?s? monitor|\b(smallhd|atomos|flanders|tvlogic|ikan)\b|monitors?\b/i,['Seetec ATEM 28in Case Monitor','SWIT K21-C Production Monitor','Seetec ATEM 16in Floor Monitor'],'Monitors we carry'],
+ [/teradek|bolt|hollyland|cine\s?eye|wireless video|video (tx|transmitter)|\btx\b/i,['Accsoon CineView SDI Transmitter','Accsoon CineView HDMI Transmitter'],'Wireless video we carry'],
+ [/qtake|video village|vtr|playback/i,['Playback package','VTR Rack System'],'Video village we carry'],
+ [/steadicam|easy\s?rig|flowcine|serene/i,['Digitalfoto Easyrig','Digitalfoto Thanos SE'],'Support vests and arms we carry'],
+ [/\b(movi|gimbal|ronin|stabili[sz]er)\b/i,['DJI Ronin RS4 Pro Full Kit','DJI Ronin 2 Full Kit'],'Gimbals we carry'],
+ [/techno\s?crane|crane|jib|\barm\b/i,['Jimmy Jib 8ft','MotoCrane Radical Camera Car Package'],'Jib and crane options'],
+ [/\bdolly|track|slider\b/i,['Doorway Dolly','Movmax "Dana" Dolly'],'Dollies we carry'],
+ [/hostess|hood mount|suction|car (rig|mount)|process trailer/i,['Car Mount Hard Rig System','Tilta Hydra Alien Car Mount','Movmax Mamba Master Car Mount'],'Car rigs we carry'],
+ [/\b(skypanel|s60|s30|s360|litemat|kino|vortex|orbiter|creamsource|gemini)\b|panel light|softlight/i,['Godox Knowled F600Bi','Nanlite MixPanel 150','Aputure Amaran F22C'],'Soft panel and big soft sources we carry'],
+ [/\b(hmi|m18|m40|m90|joker|arrimax|1200d|ls\s?1200|600d|ls\s?600|storm|cinepar|\d+k\s?(hmi|fresnel)?|tungsten|blonde|redhead|par\b)/i,['Nanlux 1200B','Nanlite 1200C','Nanlite 720B'],'Our biggest LED punches'],
+ [/\b(astera|titan|helios|quasar|tube|tubes|infinibar)\b/i,['Nanlite PavoTube II 30X','Nanlite PavoTube II 30C','Nanlite PavoTube II 15C'],'LED tubes we carry'],
+ [/\b(300d|300x|ls\s?300|amaran\s?200|forza|nova|cob|led)\b/i,['Nanlite 300B','Nanlite 300C','Nanlite 500B'],'Mid-size LEDs we carry'],
+ [/\b(mc|lume|mini light|pocket light|led cube|pixel)\b/i,['Aputure MC Kit','Weeylite K60'],'Small LEDs we carry'],
+ [/\bfresnel\b/i,['Nanlux Fresnel','Nanlite Fresnel'],'Fresnel attachments for our LEDs'],
+ [/\b(spotlight|leko|source four|projector|gobo)\b/i,['Nanlite 25-45mm Spotlight Projector','Nanlite 19° Spotlight Projector'],'Projection attachments'],
+ [/foam|bead\s?board|bounce board|poly\s?board|\b4x8\b|reflector|bounce/i,['5-in-1 Reflector, 150x200','U-shape Reflector','2x3 Blank Panel'],'Bounce options we carry'],
+ [/\b(6x6|8x8|12x12|20x20)\b|butterfly|overhead frame|silk|ultra\s?bounce|grid\s?cloth|solid|neg fill/i,['8x8 Butterfly','12x12 Butterfly','12x12 Ultrabounce'],'Frames and rags we carry'],
+ [/flag|floppy|cutter|scrim/i,['4x4 Floppy','2x3 Survival Kit'],'Flags we carry'],
+ [/\bv-?mount|battery|batteries|gold\s?mount|block\b/i,['188Wh V-mount Battery','155Wh V-mount Battery'],'Batteries we carry'],
+ [/distro|cable|extension|stinger|power (box|distribution)/i,['Extension Cables and Reels','30m Generator Cable'],'Power cabling we carry'],
+ [/\b(mic|microphone|lav|lavalier|shotgun|recorder|sound devices|zoom f\d|mixer)\b/i,['Sennheiser MKH 416','Audio-Technica AT875R','TASCAM Portacapture X8 Recorder'],'Sound kit we carry'],
+ [/\b(radio|comms?|intercom|headset)\b/i,['WLN Handheld Radio Set','Saramonic WiTalk Intercom (5-way)'],'Comms we carry'],
+ [/\b(haze|hazer|fog|smoke)\b/i,['Jojen 1200W Water Haze Machine','Jojen 600W Oil Haze Machine','1000W Smoke Machine'],'Atmosphere we carry'],
+ [/\b(tent|canopy|umbrella|shade)\b/i,['Outdoor Umbrella, 80in','Outdoor Umbrella, 60in'],'Shade we carry'],
+ [/\bcart\b|carts/i,['Production Cart, Large (2x4ft)','Production Cart, Medium (1.5x3ft)'],'Carts we carry'],
+ [/\b(stand|stands)\b/i,['C-stand','Combo Stand','Hi-roller Stand'],'Stands we carry'],
+ [/\bclamps?\b|grip head|cardellini/i,['Matthellini Clamp','Super Clamp','Alligator Clamp'],'Clamps we carry']];
+function altsFor(line,have){const out=[];const seen=new Set(have);
+  for(const [re,names,why] of ALT){if(!re.test(line))continue;for(const n of names)if(ITEMS[n]&&!seen.has(n)){seen.add(n);out.push({n,s:0,alt:true,why})}if(out.length>=3)break}
+  return out.slice(0,3)}
 let PROWS=[];
 function matchPaste(){
   if(!IDX)buildIdx();
-  PROWS=splitLines($('#pastet').value).slice(0,80).map(raw=>{const [q,rest]=qtyOf(raw);const c=score(rest);return {raw,q,c,pick:c.length&&c[0].s>=1.4?0:-1}});
+  PROWS=splitLines($('#pastet').value).slice(0,80).map(raw=>{const [q,rest]=qtyOf(raw);const c=score(norm(rest));const pick=c.length&&c[0].s>=1.4?0:-1;
+    const alts=pick<0?altsFor(raw,c.map(x=>x.n)):[];return {raw,q,c:c.concat(alts),pick}});
   drawPaste()}
 function drawPaste(){
-  const ok=PROWS.filter(r=>r.pick>=0).length;
-  $('#pres').innerHTML=PROWS.length?`<p class="lead">Matched ${ok} of ${PROWS.length}. Check each line, change the match if needed, then add them all.</p>`+PROWS.map((r,i)=>{
-    const opts=r.c.map((c,j)=>`<option value="${j}"${j===r.pick?' selected':''}>${esc(c.n)}</option>`).join('')+`<option value="-1"${r.pick<0?' selected':''}>Not on the list, ask Arrowhead</option>`;
-    return `<div class="pr${r.pick<0?' miss':''}"><div class="praw">${esc(r.raw)}</div><div class="prm"><input type="number" min="1" max="99" value="${r.q}" data-pq="${i}" aria-label="Quantity"><select data-ps="${i}" aria-label="Match for ${esc(r.raw)}">${opts}</select></div></div>`}).join(''):'';
+  const ok=PROWS.filter(r=>r.pick>=0&&!r.c[r.pick].alt).length,alt=PROWS.filter(r=>r.pick<0&&r.c.some(c=>c.alt)).length;
+  $('#pres').innerHTML=PROWS.length?`<p class="lead">Matched ${ok} of ${PROWS.length}.${alt?` For ${alt} we don't carry, we suggest the closest we have.`:''} Check each line, then add them all.</p>`+PROWS.map((r,i)=>{
+    const o=(c,j)=>`<option value="${j}"${j===r.pick?' selected':''}>${c.alt?'Alternative: ':''}${esc(c.n)}</option>`;
+    const dir=r.c.map((c,j)=>c.alt?'':o(c,j)).join(''),al=r.c.map((c,j)=>c.alt?o(c,j):'').join('');
+    const opts=dir+(al?`<optgroup label="We don't carry this. Closest we have">${al}</optgroup>`:'')+`<option value="-1"${r.pick<0?' selected':''}>Not on the list, ask Arrowhead</option>`;
+    const sug=r.c.map((c,j)=>c.alt?`<button type="button" class="pab${j===r.pick?' on':''}" data-pa="${i}:${j}">${esc(c.n)}</button>`:'').join('');
+    const why=(r.c.find(c=>c.alt)||{}).why;
+    const cur=r.pick>=0?r.c[r.pick]:null;
+    return `<div class="pr${r.pick<0?' miss':''}${cur&&cur.alt?' isalt':''}"><div class="praw">${esc(r.raw)}</div><div class="prm"><input type="number" min="1" max="99" value="${r.q}" data-pq="${i}" aria-label="Quantity"><select data-ps="${i}" aria-label="Match for ${esc(r.raw)}">${opts}</select></div>`
+      +(sug?`<div class="palt"><span>We don't carry this. ${esc(why)}:</span>${sug}</div>`:'')+`</div>`}).join(''):'';
   $('#padd').classList.toggle('hide',!PROWS.length)}
-$('#pres').addEventListener('change',e=>{const t=e.target;if(t.dataset.ps!=null){PROWS[t.dataset.ps].pick=+t.value;t.closest('.pr').classList.toggle('miss',+t.value<0)}if(t.dataset.pq!=null)PROWS[t.dataset.pq].q=Math.max(1,Math.min(99,+t.value||1))});
+$('#pres').addEventListener('click',e=>{const b=e.target.closest('[data-pa]');if(!b)return;const [i,j]=b.dataset.pa.split(':').map(Number);PROWS[i].pick=PROWS[i].pick===j?-1:j;drawPaste()});
+$('#pres').addEventListener('change',e=>{const t=e.target;if(t.dataset.ps!=null){PROWS[t.dataset.ps].pick=+t.value;drawPaste()}if(t.dataset.pq!=null)PROWS[t.dataset.pq].q=Math.max(1,Math.min(99,+t.value||1))});
 function openPaste(){$('#pres').innerHTML='';$('#padd').classList.add('hide');openDlg($('#paste'));setTimeout(()=>$('#pastet').focus(),50)}
 for(const id of ['pasteb','pasteb2','pasteb3']){const b=document.getElementById(id);if(b)b.addEventListener('click',()=>{if($('#cart').open)$('#cart').close();openPaste()})}
 $('#pmatch').addEventListener('click',()=>{if(!$('#pastet').value.trim())return toast('Paste your gear list first');matchPaste()});
 $('#padd').addEventListener('click',()=>{let n=0;const miss=[];
-  for(const r of PROWS){if(r.pick<0){miss.push(r.raw);continue}const nm=r.c[r.pick].n,it=ITEMS[nm];if(!it)continue;
+  const swap=[];
+  for(const r of PROWS){if(r.pick<0){miss.push(r.raw);continue}const nm=r.c[r.pick].n,it=ITEMS[nm];if(!it)continue;if(r.c[r.pick].alt)swap.push(`${r.raw} → ${nm}`);
     const f=cart.find(x=>x.n===nm);let q=r.q;if(f)f.q+=q;else cart.push({n:nm,o:0,q});n++}
   clamp();
+  if(swap.length){const add='Took alternatives for: '+swap.join('; ');const cur=$('#f_note').value.trim();if(!cur.includes(add)){$('#f_note').value=(cur?cur+'\n':'')+add;form.f_note=$('#f_note').value;store.set('ah_form',form)}}
   if(miss.length){const add='Not on the rate card, please advise: '+miss.join(', ');const cur=$('#f_note').value.trim();if(!cur.includes(add)){$('#f_note').value=(cur?cur+'\n':'')+add;form.f_note=$('#f_note').value;store.set('ah_form',form)}}
   save();$('#paste').close();$('#pastet').value='';drawCart();openDlg($('#cart'));
   toast(`Added ${n} ${n===1?'item':'items'}`+(miss.length?`. ${miss.length} unmatched added to Notes`:''))});
