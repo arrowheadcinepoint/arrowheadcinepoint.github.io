@@ -150,6 +150,7 @@ INDEX = HEAD + '''</head><body>
 .bar{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 94%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);margin-top:24px}
 .bar .wrap{display:flex;gap:10px;align-items:center;padding-block:10px;flex-wrap:wrap}
 .bar input{flex:1 1 220px;font:inherit;font-size:16px;padding:10px 12px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);min-height:44px}
+.qw{position:relative;flex:1 1 220px;display:flex}.qw input{flex:1;width:100%;padding-right:44px}.qw input::-webkit-search-cancel-button{-webkit-appearance:none;display:none}#qx{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:36px;height:36px;border:0;border-radius:50%;background:var(--line);color:var(--ink);font-size:20px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center}#qx[hidden]{display:none}#qx:active{transform:translateY(-50%) scale(.9)}
 .bar input:focus-visible{outline:2px solid var(--ink);outline-offset:1px}
 .chips{display:flex;gap:6px;overflow-x:auto;flex:1 1 100%;scrollbar-width:thin;padding-bottom:2px}
 .chips button{flex:none;font:inherit;font-size:13px;font-weight:500;color:var(--ink);background:transparent;padding:7px 12px;border:1px solid var(--line);border-radius:99px;white-space:nowrap;cursor:pointer;min-height:36px}
@@ -157,7 +158,7 @@ INDEX = HEAD + '''</head><body>
 .chips button[aria-pressed=true]{background:var(--btn);color:var(--btnink);border-color:var(--btn)}
 #count{font-size:13px;color:var(--mute)}
 </style>
-<div class="bar"><div class="wrap"><input id="q" type="search" placeholder="Search gear or crew, e.g. FX6, Nanlite, gimbal" aria-label="Search the rate card" autocomplete="off"><span id="count" aria-live="polite"></span><button type="button" class="tb" id="pasteb">Paste a gear list</button><button type="button" class="tb" id="compactb" aria-pressed="false">Compact view</button><div class="chips" id="chips" role="group" aria-label="Filter by category"></div></div></div>
+<div class="bar"><div class="wrap"><span class="qw"><input id="q" type="search" placeholder="Search gear, e.g. FX6, Nanlite, gimbal" aria-label="Search the rate card" autocomplete="off"><button type="button" id="qx" aria-label="Clear search" hidden>×</button></span><span id="count" aria-live="polite"></span><button type="button" class="tb" id="pasteb">Paste a gear list</button><button type="button" class="tb" id="compactb" aria-pressed="false">Compact view</button><div class="chips" id="chips" role="group" aria-label="Filter by category"></div></div></div>
 
 <style>
 .sec h2{margin:34px 0 10px;font-size:clamp(20px,2.6vw,26px);font-weight:800}
@@ -400,7 +401,7 @@ function table(b,sec){
 
 let filter='';
 function run(){
-  const v=$('#q').value.trim().toLowerCase();let total=0;
+  const v=$('#q').value.trim().toLowerCase();let total=0;$('#qx').hidden=!$('#q').value;
   for(const s of document.querySelectorAll('.sec')){
     const fOK=!filter||s.id===filter;let shown=0;
     for(const t of s.querySelectorAll('.t')){
@@ -419,8 +420,10 @@ function run(){
   $('#none').classList.toggle('hide',total>0);
 }
 $('#q').addEventListener('input',run);
+const qxSync=()=>{$('#qx').hidden=!$('#q').value};$('#q').addEventListener('input',qxSync);
+$('#qx').addEventListener('click',()=>{$('#q').value='';qxSync();run();$('#q').focus()});
 function setFilter(f){filter=f||'';for(const x of $('#chips').children)x.setAttribute('aria-pressed',x.dataset.f===filter);$('#q').value='';run();document.querySelectorAll('.sec').forEach(x=>{x.classList.remove('enter');if(!x.classList.contains('hide')){void x.offsetWidth;x.classList.add('enter')}});const bar=document.querySelector('.bar');window.scrollTo({top:bar.getBoundingClientRect().top+window.scrollY-1,behavior:'smooth'})}
-$('#chips').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setFilter(b.dataset.f)});
+$('#chips').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setFilter(b.dataset.f&&b.dataset.f===filter?'':b.dataset.f)});
 $('#cgrid').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setFilter(b.dataset.f)});
 $('#qbar').addEventListener('click',e=>{const b=e.target.closest('button[data-f]');if(b)setFilter(b.dataset.f)});
 
