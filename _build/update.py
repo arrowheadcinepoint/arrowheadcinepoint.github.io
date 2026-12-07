@@ -39,5 +39,9 @@ for dp, dn, fn in os.walk(web):
         src = os.path.join(dp, f); rel = os.path.relpath(src, web)
         if f.endswith(('.html', '.xml', '.txt')):
             dst = os.path.join(ROOT, rel); os.makedirs(os.path.dirname(dst), exist_ok=True); shutil.copy(src, dst); n += 1
+# remove gear pages for items no longer on the rate card
+gone = set(os.listdir(os.path.join(ROOT, 'gear'))) - set(os.listdir(os.path.join(web, 'gear')))
+for f in gone:
+    if f.endswith('.html'): os.remove(os.path.join(ROOT, 'gear', f)); print('Removed gear/' + f)
 shutil.rmtree(web, ignore_errors=True)
 print('Rebuilt %d pages.' % n)
