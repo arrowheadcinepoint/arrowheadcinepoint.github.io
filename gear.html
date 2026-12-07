@@ -11,6 +11,7 @@
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://arrowheadcinepoint.com/og.png">
 <link rel="icon" type="image/png" href="favicon.png"><link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="theme-color" content="#1f1f1f">
+<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "8709c9610224441c908a0f5c5b42455d"}'></script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
 <style>
@@ -140,7 +141,7 @@ dialog.closing::backdrop{animation:bdOut .16s ease-in forwards}
 .th{width:52px;height:52px;object-fit:contain;background:#fff;border:1px solid var(--line);border-radius:6px;flex:none}
 .nm b{display:block;font-weight:600}
 .sp{display:block;font-size:12.5px;color:var(--mute);margin-top:1px}
-.more{display:inline-block;font-size:11.5px;font-weight:500;color:var(--mute);text-decoration:underline;margin-top:2px;background:none;border:0;padding:0;font-family:inherit;cursor:pointer}
+.more{display:inline-block;font-size:11.5px;font-weight:500;color:var(--mute);text-decoration:underline;margin-top:0;background:none;border:0;padding:8px 10px 8px 0;font-family:inherit;cursor:pointer}
 .tag{display:inline-block;font-size:10.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;background:var(--btn);color:var(--btnink);border-radius:4px;padding:1px 6px;margin-left:6px;vertical-align:2px}
 .ab{font:inherit;font-weight:700;font-size:13px;min-height:38px;min-width:64px;padding:6px 12px;border-radius:99px;border:1px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer;white-space:nowrap}
 .ab:hover{background:var(--head)}.ab.on{background:var(--btn);color:var(--btnink);border-color:var(--btn)}
@@ -244,12 +245,11 @@ body.compact .t td{padding-top:5px;padding-bottom:5px}body.compact .ab,body.comp
 <h4 class="full">Project</h4>
 <label>Production<input id="f_prod" autocomplete="organization" placeholder="Production or company"></label>
 <label>Project code<input id="f_code" autocomplete="off" placeholder="If you have one"></label>
-<label>Billing name for invoice<input id="f_bill" autocomplete="off" placeholder="Company or person to invoice"></label>
-<label>TIN<input id="f_tin" autocomplete="off" inputmode="numeric" placeholder="If you need a BIR invoice"></label>
+<input type="hidden" id="f_bill"><input type="hidden" id="f_tin">
 <h4 class="full">Shoot</h4>
 <div class="full dr"><span class="drl">Shoot dates</span><div id="drs"></div><button type="button" class="linkb" id="dradd">+ Add separate dates</button><p class="drn" id="drn"></p><input type="hidden" id="f_date"><input type="hidden" id="f_days" value="1"></div>
 <label class="full">Shoot location<input id="f_loc" placeholder="City or venue" autocomplete="off"></label>
-<label class="full">Payment method<select id="f_pay"><option value="">Choose one</option><option>Bank transfer (BPI)</option><option>Cheque (must clear before release)</option><option>Other (tell us in Notes)</option></select></label>
+<input type="hidden" id="f_pay">
 <label class="full">Notes<textarea id="f_note" placeholder="Crew needs, special requests, anything else"></textarea></label>
 <input id="f_hp" class="hide" tabindex="-1" autocomplete="off" aria-hidden="true">
 </div>
@@ -368,14 +368,14 @@ function table(b,sec){
 
 let filter='';
 function run(){
-  const v=$('#q').value.trim().toLowerCase();let total=0;$('#qx').hidden=!$('#q').value;
+  const v=$('#q').value.trim().toLowerCase();const vc=v.replace(/[\s\-]+/g,'');let total=0;$('#qx').hidden=!$('#q').value;
   for(const s of document.querySelectorAll('.sec')){
     const fOK=!filter||s.id===filter;let shown=0;
     for(const t of s.querySelectorAll('.t')){
       let tShown=0,lastG=null,gHas=false;
       for(const tr of t.tBodies[0].rows){
         if(tr.classList.contains('g')){if(lastG)lastG.classList.toggle('hide',!!v&&!gHas);lastG=tr;gHas=false;continue}
-        const hit=fOK&&(!v||tr.textContent.toLowerCase().includes(v));
+        const tx=tr.textContent.toLowerCase();const hit=fOK&&(!v||tx.includes(v)||(vc.length>2&&tx.replace(/[\s\-]+/g,'').includes(vc)));
         tr.classList.toggle('hide',!hit);if(hit){tShown++;gHas=true}
       }
       if(lastG)lastG.classList.toggle('hide',!!v&&!gHas);
@@ -450,6 +450,7 @@ function drawSug(){
 }
 function parts(notes){const g=[],cr=[],ex=[];for(const x of cart){const it=ITEMS[x.n];if(!it)continue;const o=it.opts[x.o]||it.opts[0];const l=`${x.q}x ${x.n}${it.kind==='matrix'?' ('+o.l+')':''}`+(notes&&x.t&&x.t.trim()?` (note: ${x.t.trim()})`:'');if(it.kind==='crew')continue;(it.kind==='exp'?ex:g).push(l)}for(const c of (CREW||[]))cr.push(`${c.q}x ${c.n}`);return {g,cr,ex}}
 const v=id=>{const e=$(id);return e.type==='checkbox'?e.checked:e.value.trim()};
+function refCode(){let h=7;for(const ch of (cart.map(x=>x.n+x.q).join('|')+v('#f_name')+v('#f_tel')))h=(h*33+ch.charCodeAt(0))>>>0;return 'AH-'+h.toString(36).toUpperCase().slice(-5).padStart(5,'0')}
 function listText(){
   const {g,cr,ex}=parts(true);
   const L=['Hi Arrowhead! I would like a quote for this list.',''];
@@ -461,7 +462,7 @@ function listText(){
   add('Payment method','#f_pay');
   if(g.length)L.push('','Gear:',...g.map(x=>'- '+x));if(cr.length)L.push('','Tentative crew (Arrowhead to confirm):',...cr.map(x=>'- '+x));if(ex.length)L.push('','Expendables:',...ex.map(x=>'- '+x));
   if(v('#f_note'))L.push('','Notes: '+v('#f_note'));
-  L.push('','Open this list on our site: '+shareURL(),'(Sent from arrowheadcinepoint.com)');
+  L.push('','Reference: '+refCode(),'Open this list on our site: '+shareURL(),'(Sent from arrowheadcinepoint.com)');
   return L.join('\n');
 }
 /* log each sent list to the Requests sheet (once per identical list) */
@@ -473,7 +474,7 @@ function logReq(via){
   const d={hp:$('#f_hp').value,name:v('#f_name'),tel:v('#f_tel'),email:v('#f_email'),student:v('#f_student'),school:v('#f_school'),prod:v('#f_prod'),code:v('#f_code'),bill:v('#f_bill'),tin:v('#f_tin'),date:v('#f_date'),days:days(),loc:v('#f_loc'),mode:'',addr:'',pay:v('#f_pay'),gear:g.join('\n'),crew:cr.join('\n'),exp:ex.join('\n'),total:$('#ctot').textContent,note:v('#f_note'),terms:$('#f_terms').checked,items:cart.map(x=>{const it=ITEMS[x.n],o=it.opts[x.o]||it.opts[0];return {n:x.n+(it.kind==='matrix'?' ('+o.l+')':''),q:x.q,k:it.kind,m:it.max||0,t:(x.t||'').trim()}}).concat((CREW||[]).map(c=>({n:c.n,q:c.q,k:'crew'}))),crewmode:CREWMODE,ranges:(Array.isArray(form.f_ranges)?form.f_ranges:[]).filter(r=>r[0]||r[1]),via,text:t};
   try{fetch(REQ,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(d),keepalive:true}).catch(()=>{})}catch(e){}
 }
-function ready(){if(!cart.length){toast('Add some gear first');return false}if(!$('#f_terms').checked){toast('Please agree to the rental terms first');$('.agree').classList.add('need');$('#f_terms').focus();return false}$('.agree').classList.remove('need');if(!$('#f_name').value.trim()||!$('#f_tel').value.trim()){toast('Please add your name and contact number');($('#f_name').value.trim()?$('#f_tel'):$('#f_name')).focus();return false}return true}
+function ready(){if(!cart.length){toast('Add some gear first');return false}if(!$('#f_terms').checked){toast('Please agree to the rental terms first');$('.agree').classList.add('need');$('#f_terms').focus();return false}$('.agree').classList.remove('need');if(!$('#f_name').value.trim()||!$('#f_tel').value.trim()){toast('Please add your name and contact number');($('#f_name').value.trim()?$('#f_tel'):$('#f_name')).focus();return false}if(($('#f_tel').value.match(/\d/g)||[]).length<7){toast('Please check your contact number');$('#f_tel').focus();return false}if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test($('#f_email').value.trim())){toast('Please add a valid email. Your agreement is sent there');$('#f_email').focus();return false}if(!$('#f_date').value){toast('Please pick your shoot date');const di=document.querySelector('#drs input');if(di)di.focus();return false}return true}
 async function copy(t){try{await navigator.clipboard.writeText(t);return true}catch(e){const a=document.createElement('textarea');a.value=t;a.style.position='fixed';a.style.opacity='0';document.body.appendChild(a);a.select();let ok=false;try{ok=document.execCommand('copy')}catch(_){}a.remove();return ok}}
 let tt;function toast(m){const t=$('#toast');const dl=document.querySelector('dialog[open]');(dl||document.body).appendChild(t);t.textContent=m;t.classList.remove('hide');clearTimeout(tt);tt=setTimeout(()=>t.classList.add('hide'),2200)}
 const fields=['f_name','f_tel','f_email','f_student','f_school','f_prod','f_code','f_bill','f_tin','f_date','f_days','f_loc','f_pay','f_note'];
@@ -492,7 +493,7 @@ $('#cl').addEventListener('keydown',e=>{const i=e.target.dataset.nt;if(i!=null&&
 $('#cl').addEventListener('focusout',e=>{const i=e.target.dataset.nt;if(i!=null&&!(e.relatedTarget&&e.relatedTarget.dataset&&e.relatedTarget.dataset.nd!=null)){setTimeout(()=>{if(cart[i]&&cart[i].ne&&document.activeElement!==e.target){delete cart[i].ne;cart[i].t=(cart[i].t||'').trim();save();drawCart()}},150)}});
 $('#cl').addEventListener('change',e=>{const i=e.target.dataset.o;if(i!=null){cart[i].o=+e.target.value;save();drawCart()}});
 function flash(b,ok,msg){const t=b.dataset.t||(b.dataset.t=b.textContent);b.textContent=(ok?'✓ ':'')+msg;b.classList.toggle('done',ok);b.classList.toggle('fail',!ok);setStatus(ok,msg);clearTimeout(b._t);b._t=setTimeout(()=>{b.textContent=t;b.classList.remove('done','fail')},2600)}
-function setStatus(ok,msg){const e=$('#sendst');e.textContent=(ok?'✓ ':'')+msg;e.className='sendst '+(ok?'ok':'bad')}
+function setStatus(ok,msg){const e=$('#sendst');e.textContent=(ok?'✓ ':'')+msg+(ok&&cart.length&&!/share link/i.test(msg)?' · Your reference: '+refCode():'');e.className='sendst '+(ok?'ok':'bad')}
 $('#copyl').addEventListener('click',async e=>{const B=e.currentTarget;if(!ready())return;logReq('Copy list');const ok=await copy(listText());flash(B,ok,ok?'List and link copied':'Could not copy')});
 function msgURL(){const base=C.messenger+(C.messenger.includes('?')?'&':'?')+'text=';let t=listText();
   if((base+encodeURIComponent(t)).length>2000){const {g,cr,ex}=parts();t=['Hi Arrowhead! Quote request from '+v('#f_name')+' ('+v('#f_tel')+')'+(v('#f_date')?', '+v('#f_date'):'')+', '+days()+' day(s).',...g,...cr,...ex].join('\n');
