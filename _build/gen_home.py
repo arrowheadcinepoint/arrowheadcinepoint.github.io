@@ -69,11 +69,11 @@ NAV = lambda p: (f'<nav class="links" aria-label="Main"><a class="pri" href="{p}
                  f'<a href="{esc(CONTACT["messenger"])}">Message us</a><a href="{p}terms.html">Terms &amp; student rates</a><a href="{p}faq.html">FAQ</a></nav>')
 
 COMMON_CSS = '''<style>
-.sec2{margin:46px 0 0}.sec2 h2{font-size:clamp(20px,2.8vw,28px);font-weight:800;margin:0 0 6px;letter-spacing:-.01em}.sec2 .sub{color:var(--mute);margin:0 0 18px;max-width:640px}
+.sec2{margin:46px 0 0}.sec2 h2{font-size:clamp(20px,2.8vw,28px);font-weight:600;margin:0 0 6px;letter-spacing:-.01em}.sec2 .sub{color:var(--mute);margin:0 0 18px;max-width:640px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
 .card{display:flex;flex-direction:column;gap:8px;border:1px solid var(--line);border-radius:12px;padding:12px;text-decoration:none;color:inherit;background:var(--bg)}
 .card:hover{border-color:var(--ink)}.card .ph{aspect-ratio:4/3;background:#fff;border-radius:8px;display:flex;align-items:center;justify-content:center;overflow:hidden}.card .ph img{width:86%;height:86%;object-fit:contain}
-.card b{font-size:14.5px;line-height:1.3}.card small{color:var(--mute);font-size:12.5px}.card .pr{font-weight:700;font-size:13.5px;margin-top:auto}
+.card b{font-size:14.5px;line-height:1.3}.card small{color:var(--mute);font-size:12.5px}.card .pr{font-weight:600;font-size:13.5px;margin-top:auto}
 @media(max-width:520px){.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.card{padding:8px}.card b{font-size:13px}.card small{display:none}.top .links a{font-size:12px;padding:5px 10px;min-height:32px}}
 .catg{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px}
 .cat2{display:grid;grid-template-columns:44px minmax(0,1fr);grid-template-rows:auto auto;column-gap:10px;align-items:center;padding:6px 10px 6px 6px;border:1px solid var(--line);border-radius:10px;text-decoration:none;color:inherit;min-height:56px}.cat2:hover{border-color:var(--ink)}
@@ -141,24 +141,24 @@ HOME = head('Arrowhead Cinepoint · Camera, lighting and grip rental in Metro Ma
             'Camera, cinema lens, lighting, grip, car rig and crew rental in Metro Manila. Live day rates, paste your gear list, and get a quote on Messenger. North Caloocan.',
             '', extra='<script type="application/ld+json">' + json.dumps(LD, ensure_ascii=False) + '</script>') + COMMON_CSS + '''<style>
 .hero{background:var(--plate);color:#fff}.hero .wrap{padding-block:clamp(36px,7vw,84px)}
-.tag{margin:0 0 14px;color:#bdbdbd;font-weight:700;font-size:12.5px;letter-spacing:.08em;text-transform:uppercase}.brand{display:flex;align-items:center;gap:12px;margin-bottom:clamp(22px,4vw,40px)}.brand img{width:48px;height:auto}.brand span{font-weight:800;font-size:15px;letter-spacing:.02em}
-.hero h1{margin:0;font-size:clamp(30px,6vw,60px);line-height:1.04;font-weight:800;letter-spacing:-.02em;max-width:16ch;text-wrap:balance}
+.tag{margin:0 0 14px;color:#bdbdbd;font-weight:600;font-size:12.5px;letter-spacing:.08em;text-transform:uppercase}.brand{display:flex;align-items:center;gap:12px;margin-bottom:clamp(22px,4vw,40px)}.brand img{width:48px;height:auto}.brand span{font-weight:600;font-size:15px;letter-spacing:.02em}
+.hero h1{margin:0;font-size:clamp(30px,6vw,60px);line-height:1.04;font-weight:600;letter-spacing:-.02em;max-width:16ch;text-wrap:balance}
 .hero p.lead{color:#d6d6d6;font-size:clamp(15px,1.8vw,18px);max-width:620px;margin:16px 0 22px}
 .hero .cta{display:flex;flex-wrap:wrap;gap:10px}.hero .btn{background:#fff;color:#1f1f1f;border-color:#fff}.hero .btn.ghost{background:transparent;color:#fff;border-color:#666}
-.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:1px;background:#333;border-top:1px solid #333}.facts div{background:var(--plate);padding:16px max(4vw,14px)}.facts b{display:block;font-size:22px;font-weight:800}.facts span{color:#bdbdbd;font-size:13px}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:1px;background:#333;border-top:1px solid #333}.facts div{background:var(--plate);padding:16px max(4vw,14px)}.facts b{display:block;font-size:22px;font-weight:600}.facts span{color:#bdbdbd;font-size:13px}
 .why{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}.why div{border:1px solid var(--line);border-radius:12px;padding:16px}.why b{display:block;font-size:15.5px;margin-bottom:4px}.why p{margin:0;color:var(--mute);font-size:14px}
-.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;counter-reset:s;list-style:none;padding:0;margin:0}.steps li{counter-increment:s;background:var(--sand);border-radius:12px;padding:16px;font-size:14px}.steps li::before{content:counter(s);display:inline-grid;place-items:center;width:26px;height:26px;border-radius:99px;background:var(--btn);color:var(--btnink);font-weight:800;margin-bottom:8px}.steps b{display:block;font-size:15px;margin-bottom:2px}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;counter-reset:s;list-style:none;padding:0;margin:0}.steps li{counter-increment:s;background:var(--sand);border-radius:12px;padding:16px;font-size:14px}.steps li::before{content:counter(s);display:inline-grid;place-items:center;width:26px;height:26px;border-radius:99px;background:var(--btn);color:var(--btnink);font-weight:600;margin-bottom:8px}.steps b{display:block;font-size:15px;margin-bottom:2px}
 .band{background:var(--sand);border-radius:14px;padding:clamp(18px,3vw,30px);display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px;align-items:center}.band h2{margin:0 0 6px}.band p{margin:0;color:var(--mute)}.band ul{margin:0;padding-left:18px;font-size:14px}
 .wks{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
 .wk{border:1px solid var(--line);border-radius:12px;overflow:hidden;display:flex;flex-direction:column}
 .wkp{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;background:#fff;aspect-ratio:2/1}.wkp a{display:flex;align-items:center;justify-content:center;padding:10px}.wkp img{width:100%;height:100%;object-fit:contain}
 .wkb{padding:12px 14px 14px;display:flex;flex-direction:column;gap:2px}.wkb b{font-size:16px}.wkb small{color:var(--mute);font-size:12.5px}
-.chips2{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 6px}.chip{font-size:12px;font-weight:600;border:1px solid var(--line);border-radius:99px;padding:3px 9px;text-decoration:none}.chip:hover{border-color:var(--ink)}
-.ig{font-size:12.5px;font-weight:700;margin-top:auto;padding-top:4px}
+.chips2{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 6px}.chip{font-size:12px;font-weight:500;border:1px solid var(--line);border-radius:99px;padding:3px 9px;text-decoration:none}.chip:hover{border-color:var(--ink)}
+.ig{font-size:12.5px;font-weight:600;margin-top:auto;padding-top:4px}
 .more{margin-top:14px}
 .logos{background:var(--plate);border-radius:14px;overflow:hidden;display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:1px;border:1px solid #2e2e2e;background:#2e2e2e}.logos div{display:flex;align-items:center;justify-content:center;min-height:104px;padding:22px 20px;background:var(--plate);transition:background .2s}.logos div:hover{background:#262626}.logos img{max-width:100%;max-height:44px;width:auto;height:auto;opacity:.8;transition:opacity .2s}.logos div:hover img{opacity:1}.logos div.wide img{max-height:52px}.trust .note{margin:14px 0 0;color:var(--mute);font-size:13.5px}
-.tgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}.tgrid div{border-top:2px solid var(--ink);padding-top:10px}.tgrid small{display:block;font-size:11.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);margin-bottom:4px}.tgrid p{margin:0;font-size:15.5px;font-weight:700;line-height:1.5}
-.films{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}.films div{background:var(--plate);color:#fff;border-radius:12px;padding:18px 16px}.films b{display:block;font-size:18px;font-weight:800}.films span{color:#bdbdbd;font-size:13.5px}
+.tgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}.tgrid div{border-top:2px solid var(--ink);padding-top:10px}.tgrid small{display:block;font-size:11.5px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);margin-bottom:4px}.tgrid p{margin:0;font-size:15.5px;font-weight:600;line-height:1.5}
+.films{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}.films div{background:var(--plate);color:#fff;border-radius:12px;padding:18px 16px}.films b{display:block;font-size:18px;font-weight:600}.films span{color:#bdbdbd;font-size:13.5px}
 .lead2{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px;align-items:start;border:1px solid var(--line);border-radius:14px;padding:clamp(18px,3vw,28px)}.lead2 h2{margin:0 0 6px}.lead2 p{margin:0 0 8px;color:var(--mute)}.lead2 ul{margin:0;padding-left:18px;font-size:14.5px}
 .herovid{position:relative;overflow:hidden;background:#1f1f1f}.herovid video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0}.herovid:before{content:'';position:absolute;inset:0;z-index:1;background:linear-gradient(180deg,rgba(15,15,15,.45),rgba(15,15,15,.58))}.herovid .wrap{position:relative;z-index:2}.hero h1,.hero p.lead,.hero p.tag{text-shadow:0 1px 14px rgba(0,0,0,.45)}.hero p.lead{color:#e6e6e6}
 </style></head><body>
@@ -198,7 +198,7 @@ HOME = head('Arrowhead Cinepoint · Camera, lighting and grip rental in Metro Ma
 </body></html>'''
 LEAD_HTML = ('<section class="sec2 lead2"><div><h2>Run by filmmakers</h2><p>Arrowhead is led by cinematographer and filmmaker Adam Dumaguin, '
   'with a team that is on set every week. We prepare each package the way we would want it on our own shoots.</p></div>'
-  '<div><p style="font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase">Recognition</p><ul>'
+  '<div><p style="font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase">Recognition</p><ul>'
   '<li>Best Cinematographer, Cinemalaya 2026</li><li>Best Screenplay, FAMAS 2025</li><li>Film Ambassador of the Philippines, 2022</li></ul></div></section>\n')
 HOME = HOME.replace('%%LEAD%%', LEAD_HTML)
 open(D + 'web/index.html', 'w').write(fill(HOME, 'Arrowhead Cinepoint · Camera, lighting and grip rental in Metro Manila',
@@ -234,12 +234,12 @@ for it in ITEMS:
     tbl = ''.join(f'<tr><th>{esc(a)}</th><td>{esc(b)}</td></tr>' for a, b in rows)
     page = head(f'{n} rental · Arrowhead Cinepoint', desc, f'gear/{s}.html', depth=1,
                 extra='<script type="application/ld+json">' + json.dumps(ld, ensure_ascii=False) + '</script>') + COMMON_CSS + '''<style>
-.top{background:var(--plate);color:#fff}.top .wrap{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding-block:14px}.top a.home{display:flex;align-items:center;gap:10px;color:#fff;text-decoration:none;font-weight:800;font-size:14px}.top img{width:34px}.top .links{margin:0}
+.top{background:var(--plate);color:#fff}.top .wrap{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding-block:14px}.top a.home{display:flex;align-items:center;gap:10px;color:#fff;text-decoration:none;font-weight:600;font-size:14px}.top img{width:34px}.top .links{margin:0}
 .crumb{font-size:13px;color:var(--mute);margin:20px 0 0}.crumb a{color:var(--mute)}
 .item{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(18px,4vw,44px);margin-top:16px;align-items:start}
 .item .pic{background:#fff;border:1px solid var(--line);border-radius:14px;aspect-ratio:1;display:flex;align-items:center;justify-content:center;padding:18px}.item .pic img{width:100%;height:100%;object-fit:contain}
-.item h1{margin:0;font-size:clamp(24px,3.6vw,36px);line-height:1.1;font-weight:800}.item .spec{color:var(--mute);margin:8px 0 14px}
-.item table{width:100%;border-collapse:collapse;font-size:14px;margin:6px 0 16px}.item th{text-align:left;color:var(--mute);font-weight:600;width:38%;padding:8px 8px 8px 0;vertical-align:top;border-bottom:1px solid var(--line)}.item td{padding:8px 0;border-bottom:1px solid var(--line)}
+.item h1{margin:0;font-size:clamp(24px,3.6vw,36px);line-height:1.1;font-weight:600}.item .spec{color:var(--mute);margin:8px 0 14px}
+.item table{width:100%;border-collapse:collapse;font-size:14px;margin:6px 0 16px}.item th{text-align:left;color:var(--mute);font-weight:500;width:38%;padding:8px 8px 8px 0;vertical-align:top;border-bottom:1px solid var(--line)}.item td{padding:8px 0;border-bottom:1px solid var(--line)}
 .item .acts{display:flex;flex-wrap:wrap;gap:10px}.fine{font-size:12.5px;color:var(--mute);margin-top:12px}
 @media(max-width:760px){.item{grid-template-columns:1fr}}
 </style></head><body>
@@ -388,11 +388,11 @@ for L in LAND:
     also = ''.join(f'<a class="chip" href="gear.html#c={a}">{esc(nice(a.replace("-", " ")))}</a>' for a in L['also'])
     ld = {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in L['faq']]}
     page = head(L['mt'], L['desc'], L['slug'] + '.html', extra='<script type="application/ld+json">' + json.dumps(ld, ensure_ascii=False) + '</script>') + COMMON_CSS + '''<style>
-.lh{padding:clamp(26px,5vw,52px) 0 6px}.lh h1{margin:0;font-size:clamp(26px,4.4vw,42px);line-height:1.08;font-weight:800;letter-spacing:-.01em;max-width:22ch;text-wrap:balance}.lh p{color:var(--mute);max-width:640px;margin:12px 0 18px;font-size:clamp(15px,1.7vw,17px)}
+.lh{padding:clamp(26px,5vw,52px) 0 6px}.lh h1{margin:0;font-size:clamp(26px,4.4vw,42px);line-height:1.08;font-weight:600;letter-spacing:-.01em;max-width:22ch;text-wrap:balance}.lh p{color:var(--mute);max-width:640px;margin:12px 0 18px;font-size:clamp(15px,1.7vw,17px)}
 .lh .acts{display:flex;flex-wrap:wrap;gap:10px}
 .tips{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;margin-top:28px}.tips div{border-top:2px solid var(--ink);padding-top:10px}.tips b{display:block;margin-bottom:4px}.tips p{margin:0;color:var(--mute);font-size:14.5px}.tips a{color:inherit}
 .rt{width:100%;border-collapse:collapse;font-size:14.5px;margin:0 0 14px}.rt td{padding:9px 0;border-bottom:1px solid var(--line)}.rt .n{text-align:right;white-space:nowrap}.sec2 h3{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);margin:22px 0 4px}
-.faq2 details{border-bottom:1px solid var(--line);padding:12px 0}.faq2 summary{font-weight:700;cursor:pointer;min-height:24px}.faq2 p{margin:8px 0 0;color:var(--mute);max-width:680px}
+.faq2 details{border-bottom:1px solid var(--line);padding:12px 0}.faq2 summary{font-weight:600;cursor:pointer;min-height:24px}.faq2 p{margin:8px 0 0;color:var(--mute);max-width:680px}
 .chips3{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.chips3 .chip{font-size:13px;padding:7px 12px}
 </style></head><body>
 <main class="wrap">
