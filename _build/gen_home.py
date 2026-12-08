@@ -135,7 +135,7 @@ LD = {"@context": "https://schema.org", "@type": "LocalBusiness", "name": "Arrow
       "address": {"@type": "PostalAddress", "addressLocality": "Caloocan City", "addressRegion": "Metro Manila", "addressCountry": "PH"},
       "areaServed": "Metro Manila", "sameAs": [CONTACT['facebook']]}
 CL = json.load(open(D + 'clients.json'))
-CL_ORDER = ['Pizzabox Productions', 'Arcade', 'FR:GM:NT', 'Artillerie', 'This Side Up', 'Pocket Media Productions', 'TBA Studios', 'Tatler Philippines', 'Eccholine', 'Equinox Manila']
+CL_ORDER = ['Pizzabox Productions', 'Arcade', 'FR:GM:NT', 'Ilaya Ilaya', 'This Side Up', 'Pocket Media Productions', 'TBA Studios', 'Tatler Philippines', 'Eccholine', 'Equinox Manila']
 CLIENT_LOGOS = ''.join(f'<div><img src="{CL[n]["f"]}" alt="{esc(n)}" title="{esc(n)}{", Belgium production company" if n=="Eccholine" else ""}" width="{CL[n]["w"]}" height="{CL[n]["h"]}" loading="lazy"></div>' for n in CL_ORDER if n in CL)
 HOME = head('Arrowhead Cinepoint · Camera, lighting and grip rental in Metro Manila',
             'Camera, cinema lens, lighting, grip, car rig and crew rental in Metro Manila. Live day rates, paste your gear list, and get a quote on Messenger. North Caloocan.',
@@ -174,13 +174,13 @@ HOME = head('Arrowhead Cinepoint · Camera, lighting and grip rental in Metro Ma
 <main class="wrap">
 <section class="sec2"><h2>What we rent</h2><p class="sub">Every rate is live from our rate sheet. Tap a category to see the gear and add it to your list.</p><div class="catg">''' + ''.join(cats) + '''</div></section>
 <section class="sec2"><h2>Popular kits</h2><p class="sub">The packages productions book most.</p><div class="grid">''' + ''.join(feat) + '''</div><p class="more"><a class="btn ghost" href="gear.html">Browse all gear</a></p></section>
+<section class="sec2 trust"><h2>Productions we work with</h2><div class="logos">''' + CLIENT_LOGOS + '''</div><p class="note">From Metro Manila agencies and studios to international productions, including Eccholine, a production company from Belgium.</p></section>
 <section class="sec2"><h2>More than a rental house</h2><p class="sub">Boutique in scale, complete in capability. The value is not only the gear. It is a team that knows how a Philippine shoot actually moves.</p><div class="why">
 <div><b>Package</b><p>We build a camera, lens, lighting and grip package that fits your production, with media, monitors, batteries and adapters included.</p></div>
 <div><b>People</b><p>Operators, technicians, grips and caretakers go out with the gear. We work out the crew from your list.</p></div>
 <div><b>Logistics</b><p>Pull-out, transport, setup and returns are handled, with every item accounted for.</p></div>
 <div><b>Flexibility</b><p>From a focused unit to multi-department packages, scaled to your shoot.</p></div>
 </div></section>
-<section class="sec2 trust"><h2>Productions we work with</h2><div class="logos">''' + CLIENT_LOGOS + '''</div><p class="note">From Metro Manila agencies and studios to international productions, including Eccholine, a production company from Belgium.</p></section>
 %%LEAD%%
 <section class="sec2"><h2>How booking works</h2><ol class="steps">
 <li><b>Build your list</b>Add gear on the rates page, or paste the list you already have. We work out the crew from your gear.</li>
