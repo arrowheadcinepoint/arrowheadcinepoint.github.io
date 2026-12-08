@@ -98,12 +98,17 @@ for s in SECS:
 FEAT = ['Sony FX6 Full Kit', 'Blackmagic PYXIS 6K Full Kit', 'DZOFilm Arles Prime Set', 'DZOFilm Arcana Anamorphic Set', 'Nanlux 1200B', 'Nanlite 1200C',
         'DJI Ronin 2 Full Kit', 'MotoCrane Radical Camera Car Package']
 byname = {i['name']: i for i in ITEMS}
+def tr90(t,n=90):
+    t=t or ''
+    if len(t)<=n: return t
+    c=t[:n].rsplit(' ',1)[0].rstrip(' ,;:-')
+    return c+'…'
 feat = []
 for n in FEAT:
     it = byname.get(n)
     if not it: continue
     img = PH.get(n, {}).get('t', '')
-    feat.append(f'<a class="card" href="gear/{slug(n)}.html"><span class="ph">{f"<img src={chr(34)}{esc(img)}{chr(34)} alt={chr(34)}{esc(n)}{chr(34)} loading=lazy>" if img else ""}</span><b>{esc(n)}</b><small>{esc(it["spec"] or it["inc"])[:90]}</small><span class="pr">{esc(rate_text(it).split(" · ")[0])}</span></a>')
+    feat.append(f'<a class="card" href="gear/{slug(n)}.html"><span class="ph">{f"<img src={chr(34)}{esc(img)}{chr(34)} alt={chr(34)}{esc(n)}{chr(34)} loading=lazy>" if img else ""}</span><b>{esc(n)}</b><small>{esc(tr90(it["spec"] or it["inc"]))}</small><span class="pr">{esc(rate_text(it).split(" · ")[0])}</span></a>')
 
 
 # ---------- recent work (from the Instagram DP spotlight posts) ----------
@@ -216,7 +221,7 @@ for it in ITEMS:
     img = ('../' + ph['f']) if ph and ph['f'].startswith('photos/') else (ph['f'] if ph else '')
     secname = nice(it['sec'])
     desc = f"Rent the {n} in Metro Manila from Arrowhead Cinepoint. {rate_text(it)}." + (f" {it['spec']}." if it['spec'] else '') + (f" Includes {it['inc']}." if it['inc'] else '')
-    desc = desc.replace('..', '.')[:300]
+    desc = tr90(desc.replace('..', '.'),300)
     ld = {"@context": "https://schema.org", "@type": "Product", "name": n, "description": (it['spec'] or it['inc'] or n),
           "category": secname, "brand": {"@type": "Brand", "name": n.split()[0]},
           "offers": {"@type": "Offer", "priceCurrency": "PHP", "price": low_price(it), "availability": "https://schema.org/InStock",
@@ -380,7 +385,7 @@ for L in LAND:
         for it in sec['items']:
             n = it['name']; s2 = slug(n); ph = PH.get(n)
             im = f'<img src="{esc(ph["t"])}" alt="{esc(n)}" loading="lazy">' if ph else ''
-            sub = esc(it['spec'] or it['inc'])[:110]
+            sub = esc(tr90(it['spec'] or it['inc'],110))
             g += f'<a class="card" href="gear/{s2}.html"><span class="ph">{im}</span><b>{esc(n)}</b><small>{sub}</small><span class="pr">{esc(rate_text(it).split(" · ")[0])}</span></a>'
         cards.append(f'<section class="sec2"><h2>{esc(nice(sec["title"]))}</h2><div class="grid">{g}</div></section>')
     pts = ''.join(f'<div><b>{esc(h)}</b><p>{p}</p></div>' for h, p in L['pts'])
