@@ -478,7 +478,7 @@ const SUG=[
  [/Playback/i,['Foldable VTR Cart','Production Cart, Medium (1.5x3ft)']],
  [/Sennheiser|AT875R/i,['Carbon Fiber Boom Pole','TASCAM Portacapture X8 Recorder']],
  [/TASCAM/i,['Deity TC-1 Timecode']],
- [/Generator/i,['30m Generator Cable','Extension Cables and Reels']],
+ [/Generator/i,['30m Generator Cable','Straight Cable Extension','15m Extension Reel']],
  [/Oil Haze/i,['Haze Liquid (Oil)']],[/Water Haze/i,['Haze Liquid (Water)']],[/Smoke Machine/i,['Smoke Liquid (Oil)']],
 ];
 function drawSug(){

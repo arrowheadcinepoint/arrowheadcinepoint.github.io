@@ -107,7 +107,7 @@ const ALT=[
  [/\b(6x6|8x8|12x12|20x20)\b|butterfly|overhead frame|silk|ultra\s?bounce|grid\s?cloth|solid|neg fill/i,['8x8 Butterfly','12x12 Butterfly','12x12 Ultrabounce'],'Frames and rags we carry'],
  [/flag|floppy|cutter|scrim/i,['4x4 Floppy','2x3 Survival Kit'],'Flags we carry'],
  [/\bv-?mount|battery|batteries|gold\s?mount|block\b/i,['188Wh V-mount Battery','155Wh V-mount Battery'],'Batteries we carry'],
- [/distro|cable|extension|stinger|power (box|distribution)/i,['Extension Cables and Reels','30m Generator Cable'],'Power cabling we carry'],
+ [/distro|cable|extension|stinger|power (box|distribution)/i,['Straight Cable Extension','15m Extension Reel','25m Extension Cable','30m Generator Cable'],'Power cabling we carry'],
  [/\b(mic|microphone|lav|lavalier|shotgun|recorder|sound devices|zoom f\d|mixer)\b/i,['Sennheiser MKH 416','Audio-Technica AT875R','TASCAM Portacapture X8 Recorder'],'Sound kit we carry'],
  [/\b(radio|comms?|intercom|headset)\b/i,['WLN Handheld Radio Set','Saramonic WiTalk Intercom (5-way)'],'Comms we carry'],
  [/\b(haze|hazer|fog|smoke)\b/i,['Jojen 1200W Water Haze Machine','Jojen 600W Oil Haze Machine','1000W Smoke Machine'],'Atmosphere we carry'],
