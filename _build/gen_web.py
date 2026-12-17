@@ -82,12 +82,18 @@ footer.wrap{padding-top:22px;padding-bottom:110px}
 .ddc{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px}.ddc a,.dda a{display:block;color:#e6e6e6;text-decoration:none;font-size:13.5px;padding:8px 10px;border-radius:8px;white-space:normal!important}.ddc a:hover,.dda a:hover{background:#2a2a2a;color:#fff}
 .dda{display:flex;gap:6px;border-top:1px solid #2e2e2e;margin-top:10px;padding-top:10px}.dda a{font-weight:600;color:#c9a45c}
 .hb{display:none;flex:none;width:44px;height:40px;border:1px solid #3a3a3a;background:transparent;border-radius:10px;cursor:pointer;padding:0;flex-direction:column;align-items:center;justify-content:center;gap:4px}.hb i{display:block;width:18px;height:2px;background:#fff;border-radius:2px;transition:transform .2s,opacity .2s}
-.mopen .hb i:nth-child(1){transform:translateY(6px) rotate(45deg)}.mopen .hb i:nth-child(2){opacity:0}.mopen .hb i:nth-child(3){transform:translateY(-6px) rotate(-45deg)}
-.mm{position:absolute;left:0;right:0;top:100%;background:#141414;border-bottom:1px solid #2a2a2a;padding:14px max(4vw,14px) 22px;max-height:calc(100vh - 70px);overflow:auto;box-shadow:0 20px 40px rgba(0,0,0,.45)}.mm[hidden]{display:none}
-.mm a{display:block;color:#eee;text-decoration:none;font-size:15px;font-weight:500;padding:12px 4px;border-bottom:1px solid #262626}.mm .mq{background:#c9a45c;color:#1f1f1f;font-weight:600;text-align:center;border-radius:99px;border:0;padding:13px;margin-bottom:14px}
-.mm .mh{margin:6px 0 4px;color:#a8a8a8;font-size:11.5px;font-weight:600;letter-spacing:.08em;text-transform:uppercase}.mm .mc{display:grid;grid-template-columns:1fr 1fr;column-gap:12px;margin-bottom:6px}.mm .mc a{font-size:14px;padding:10px 4px}
+
+.mb{position:fixed;inset:0;background:rgba(0,0,0,.6);opacity:0;visibility:hidden;transition:opacity .25s,visibility 0s .25s;z-index:70}
+.mm{position:fixed;top:0;right:0;bottom:0;width:min(84vw,340px);background:#161616;border-left:1px solid #2a2a2a;padding:18px 24px 24px;overflow:auto;z-index:80;transform:translateX(100%);visibility:hidden;transition:transform .28s cubic-bezier(.2,.8,.2,1),visibility 0s .28s;display:flex;flex-direction:column}
+.mopen .mb{opacity:1;visibility:visible;transition:opacity .25s}.mopen .mm{transform:none;visibility:visible;transition:transform .28s cubic-bezier(.2,.8,.2,1)}
+.mx{align-self:flex-end;width:44px;height:44px;display:grid;place-items:center;background:none;border:0;color:#fff;cursor:pointer;margin:-6px -10px 6px 0}
+.mm .mh{margin:22px 0 4px;color:#9a9a9a;font:600 11.5px/1 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.16em;text-transform:uppercase}
+.mm a{display:block;color:#f2f2f2;text-decoration:none;font-size:19px;font-weight:600;padding:13px 0;border-bottom:1px solid #262626}
+.mm .mq{background:#c9a45c;color:#1f1f1f;text-align:center;border-radius:99px;border:0;padding:14px;margin:8px 0 4px;font-size:16px}
+.mm .mf{margin-top:auto;padding-top:28px}.mm .mf .mt{font:500 14px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;color:#cfcfcf;border:0;padding:8px 0}
+html.nolock{overflow:hidden}
 @media(max-width:760px){.topnav .dnav{display:none}.hb{display:flex}.topnav .logo{margin-right:auto}.topnav .wrap{flex-wrap:nowrap!important}.topnav a.msg{font-size:12.5px;padding:8px 12px}}
-@media(min-width:761px){.mm{display:none!important}}
+@media(min-width:761px){.mm,.mb{display:none!important}}
 .topnav .sm{display:none}@media(max-width:640px){.topnav .sm{display:inline}.topnav .lg{display:none}.topnav nav{gap:2px}.topnav nav a{padding:7px 9px;font-size:12.5px}.topnav nav{order:3}.topnav a.msg{font-size:12.5px;padding:7px 12px}}
 .plate .hd>img{display:none}.plate .hd{grid-template-columns:minmax(0,1fr)}
 
@@ -826,18 +832,24 @@ def nav_html(path):
             f'<a href="{p}gear.html"{cur_a("gear")}>Gear &amp; rates</a>'
             f'<a href="{prod}">Productions</a>'
             f'<a href="{p}terms.html"{cur_a("terms")}><span class="lg">Terms &amp; student rates</span><span class="sm">Terms</span></a><a href="{p}faq.html"{cur_a("faq")}>FAQ</a>')
-    mob = (f'<a class="mq" href="{p}gear.html#paste" data-paste>Request a quote</a><a href="{p}gear.html">Gear &amp; rates</a><a href="{p}terms.html">Terms &amp; student rates</a><a href="{p}faq.html">FAQ</a><a href="{prod}">Productions we work with</a><a href="%%MSG%%">Message us</a>')
+    ph = CONTACT.get('phone') or ''
+    phl = f'<a class="mt" href="tel:{ph.replace(" ", "")}">{ph}</a>' if ph else ''
+    mob = (f'<button type="button" class="mx" aria-label="Close menu"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 2l14 14M16 2L2 16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>'
+           f'<p class="mh">Rent</p><a class="mq" href="{p}gear.html#paste" data-paste>Request a quote</a><a href="{p}gear.html">Gear &amp; rates</a>'
+           f'<p class="mh">Work</p><a href="{prod}">Productions we work with</a>'
+           f'<p class="mh">Info</p><a href="{p}terms.html">Terms &amp; student rates</a><a href="{p}faq.html">FAQ</a>'
+           f'<div class="mf"><a class="mt" href="%%MSG%%">Message us on Messenger</a>{phl}</div>')
     return (f'<header class="topnav"><div class="wrap"><a class="logo" href="{p or "./"}"><img src="%%LOGO%%" alt="">Arrowhead Cinepoint</a>'
             f'<nav aria-label="Main" class="dnav">{desk}</nav><a class="msg" href="%%MSG%%">Message us</a>'
             f'<button type="button" class="hb" aria-label="Menu" aria-expanded="false" aria-controls="mm"><i></i><i></i><i></i></button></div>'
-            f'<div class="mm" id="mm" hidden>{mob}</div>{MENU_JS}</header>')
-MENU_JS = """<script>(function(){var h=document.querySelector('.topnav');if(!h)return;var hb=h.querySelector('.hb'),mm=h.querySelector('#mm');
-function closeAll(){mm.hidden=true;hb.setAttribute('aria-expanded','false');h.classList.remove('mopen')}
-hb.addEventListener('click',function(){var o=mm.hidden;closeAll();if(o){mm.hidden=false;hb.setAttribute('aria-expanded','true');h.classList.add('mopen')}});
-document.addEventListener('click',function(e){if(!h.contains(e.target))closeAll()});
+            f'<div class="mb"></div><aside class="mm" id="mm" aria-label="Menu">{mob}</aside>{MENU_JS}</header>')
+MENU_JS = """<script>(function(){var h=document.querySelector('.topnav');if(!h)return;var hb=h.querySelector('.hb'),mm=h.querySelector('#mm'),root=document.documentElement;
+function closeAll(){h.classList.remove('mopen');root.classList.remove('nolock');hb.setAttribute('aria-expanded','false');mm.setAttribute('aria-hidden','true')}
+function openM(){h.classList.add('mopen');root.classList.add('nolock');hb.setAttribute('aria-expanded','true');mm.setAttribute('aria-hidden','false')}
+mm.setAttribute('aria-hidden','true');
+hb.addEventListener('click',openM);h.querySelector('.mx').addEventListener('click',closeAll);h.querySelector('.mb').addEventListener('click',closeAll);
 document.addEventListener('keydown',function(e){if(e.key==='Escape')closeAll()});
-h.addEventListener('click',function(e){var a=e.target.closest('a');if(!a)return;var c=a.dataset.c;
- if(c&&typeof setFilter==='function'){e.preventDefault();closeAll();setFilter(c);return}
+mm.addEventListener('click',function(e){var a=e.target.closest('a');if(!a)return;
  if(a.hasAttribute('data-paste')&&typeof openPaste==='function'){e.preventDefault();closeAll();openPaste();return}
  closeAll()});
 window.addEventListener('resize',closeAll)})()</script>"""
