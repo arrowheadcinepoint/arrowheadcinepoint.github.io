@@ -186,7 +186,7 @@ HOME = head('Arrowhead Cinepoint · Camera, lighting and grip rental in Metro Ma
 <li><b>Get your quote</b>We confirm and send your quote.</li>
 <li><b>Shoot</b>Pick up or delivery, operator included.</li>
 </ol></section>
-<section class="sec2 trust"><details class="fold" open><summary><h2>Productions we work with</h2></summary><div class="logos">''' + CLIENT_LOGOS + '''</div></details></section>
+<section class="sec2 trust" id="productions"><details class="fold" open><summary><h2>Productions we work with</h2></summary><div class="logos">''' + CLIENT_LOGOS + '''</div></details></section>
 <section class="sec2"><details class="fold" open><summary><h2>More than a rental house</h2></summary><div class="why">
 <div><b>Package</b><p>Built around your shoot, accessories included.</p></div>
 <div><b>People</b><p>Operators and crew go out with the gear.</p></div>
@@ -201,6 +201,7 @@ HOME = head('Arrowhead Cinepoint · Camera, lighting and grip rental in Metro Ma
 <style>.foot3{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:13px;margin-top:34px}.foot3 a{color:var(--mute);padding:4px 0}.foot3+.foot2{margin-top:22px}</style><div class="foot3 wrap"><a href="camera-rental-manila.html">Camera rental</a><a href="cinema-lens-rental-philippines.html">Lens rental</a><a href="lighting-equipment-rental-manila.html">Lighting rental</a><a href="grip-equipment-rental-philippines.html">Grip rental</a><a href="gimbal-rental-manila.html">Gimbal rental</a><a href="video-village-rental-manila.html">Video village</a><a href="camera-crew-rental-philippines.html">Crew</a></div>
 <footer class="wrap foot2"><span>Arrowhead Cinepoint Audio Visual Rental · Caloocan City, Metro Manila</span><a href="gear.html">Gear &amp; rates</a><a href="terms.html">Rental terms</a><a href="terms.html#privacy">Privacy</a><a href="faq.html">FAQ</a><a href="%%MSG%%">Messenger</a><a href="''' + esc(CONTACT['facebook']) + '''">Facebook</a><a href="https://www.instagram.com/arrowhead.cinepoint/">Instagram</a><small class="dev2">Website developed by Adam Dumaguin in New Zealand, 2026</small></footer>
 <script>try{if(matchMedia('(max-width:700px)').matches)document.querySelectorAll('details.fold').forEach(d=>d.open=false)}catch(e){}</script>
+<script>try{if(location.hash==='#productions'){const d=document.querySelector('#productions details');if(d)d.open=true}}catch(e){}</script>
 <script>{const h=location.hash;if(/^#(l|list|add|c|q)=/.test(h))location.replace('gear.html'+h)}</script>
 </body></html>'''
 LEAD_HTML = ('<section class="sec2 lead2"><div><h2>Run by filmmakers</h2><p>Arrowhead is led by cinematographer and filmmaker Adam Dumaguin, '

@@ -1,4 +1,4 @@
-import json, base64, io, os
+import json, base64, io, os, re
 from datetime import datetime
 from zoneinfo import ZoneInfo
 from PIL import Image
@@ -74,6 +74,20 @@ footer.wrap{padding-top:22px;padding-bottom:110px}
 .topnav nav a:hover{color:#fff;background:#262626}.topnav nav a[aria-current=page]{color:#fff;background:#2e2e2e}
 .topnav a.msg{flex:none;background:#fff;color:#141414;text-decoration:none;font-weight:600;font-size:13.5px;padding:8px 14px;border-radius:99px;white-space:nowrap}
 @media(max-width:640px){.topnav .wrap{flex-wrap:wrap;gap:6px;padding-block:10px}.topnav .logo{font-size:13.5px}.topnav nav{width:100%;margin:0 calc(-1*max(4vw,14px));padding:0 calc(max(4vw,14px) - 11px)}.topnav nav a{font-size:13px;padding:7px 11px}}
+.topnav{position:relative;z-index:50}.topnav .dnav{margin-left:auto;overflow:visible}.topnav .logo{margin-right:0}
+.dd{position:relative;display:inline-flex;align-items:center}.dd>a{padding-right:4px!important}
+.ddb{flex:none;background:none;border:0;color:#d8d8d8;cursor:pointer;width:28px;height:30px;border-radius:99px;display:inline-grid;place-items:center;padding:0}.ddb:hover{background:#262626;color:#fff}.dd.open .ddb svg{transform:rotate(180deg)}
+.ddp{display:none;position:absolute;left:0;top:calc(100% + 10px);width:min(640px,92vw);background:#1b1b1b;border:1px solid #2e2e2e;border-radius:14px;padding:14px;box-shadow:0 16px 40px rgba(0,0,0,.4);z-index:60}
+.dd.open .ddp{display:block}@media(hover:hover){.dd:hover .ddp{display:block}.dd:hover .ddb svg{transform:rotate(180deg)}.dd:hover::after{content:'';position:absolute;left:0;right:0;top:100%;height:12px}}
+.ddc{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px}.ddc a,.dda a{display:block;color:#e6e6e6;text-decoration:none;font-size:13.5px;padding:8px 10px;border-radius:8px;white-space:normal!important}.ddc a:hover,.dda a:hover{background:#2a2a2a;color:#fff}
+.dda{display:flex;gap:6px;border-top:1px solid #2e2e2e;margin-top:10px;padding-top:10px}.dda a{font-weight:600;color:#f2a33a}
+.hb{display:none;flex:none;width:44px;height:40px;border:1px solid #3a3a3a;background:transparent;border-radius:10px;cursor:pointer;padding:0;flex-direction:column;align-items:center;justify-content:center;gap:4px}.hb i{display:block;width:18px;height:2px;background:#fff;border-radius:2px;transition:transform .2s,opacity .2s}
+.mopen .hb i:nth-child(1){transform:translateY(6px) rotate(45deg)}.mopen .hb i:nth-child(2){opacity:0}.mopen .hb i:nth-child(3){transform:translateY(-6px) rotate(-45deg)}
+.mm{position:absolute;left:0;right:0;top:100%;background:#141414;border-bottom:1px solid #2a2a2a;padding:14px max(4vw,14px) 22px;max-height:calc(100vh - 70px);overflow:auto;box-shadow:0 20px 40px rgba(0,0,0,.45)}.mm[hidden]{display:none}
+.mm a{display:block;color:#eee;text-decoration:none;font-size:15px;font-weight:500;padding:12px 4px;border-bottom:1px solid #262626}.mm .mq{background:#f2a33a;color:#1f1f1f;font-weight:600;text-align:center;border-radius:99px;border:0;padding:13px;margin-bottom:14px}
+.mm .mh{margin:6px 0 4px;color:#a8a8a8;font-size:11.5px;font-weight:600;letter-spacing:.08em;text-transform:uppercase}.mm .mc{display:grid;grid-template-columns:1fr 1fr;column-gap:12px;margin-bottom:6px}.mm .mc a{font-size:14px;padding:10px 4px}
+@media(max-width:760px){.topnav .dnav{display:none}.hb{display:flex}.topnav .logo{margin-right:auto}.topnav .wrap{flex-wrap:nowrap!important}.topnav a.msg{font-size:12.5px;padding:8px 12px}}
+@media(min-width:761px){.mm{display:none!important}}
 .topnav .sm{display:none}@media(max-width:640px){.topnav .sm{display:inline}.topnav .lg{display:none}.topnav nav{gap:2px}.topnav nav a{padding:7px 9px;font-size:12.5px}.topnav nav{order:3}.topnav a.msg{font-size:12.5px;padding:7px 12px}}
 .plate .hd>img{display:none}.plate .hd{grid-template-columns:minmax(0,1fr)}
 
@@ -793,13 +807,43 @@ xsend = ''
 if CONTACT['viber']: xsend += '<button class="btn ghost" id="sendv">Send on Viber</button>'
 if CONTACT['whatsapp']: xsend += '<button class="btn ghost" id="sendw">Send on WhatsApp</button>'
 
+def _menu_cats():
+    out = []
+    for r in ROWS:
+        t = (r[0] if r else '').strip()
+        if t and re.fullmatch(r"[A-Z][A-Z ,&']+", t) and not any(r[1:]) and t != 'HOW TO READ THIS LIST':
+            nm = re.sub(r'\b\w', lambda m: m.group(0).upper(), t.lower()).replace(' And ', ' and ')
+            out.append((re.sub(r'-+', '-', re.sub(r'[^a-z0-9]+', '-', nm.lower())).strip('-'), nm))
+    return out
 def nav_html(path):
     p = '../' * path.count('/')
     cur = 'home' if path == '' else 'gear' if (path.startswith('gear')) else 'terms' if path.startswith('terms') else 'faq' if path.startswith('faq') else ''
-    L = [('home', p or './', 'Home'), ('gear', p + 'gear.html', 'Gear &amp; rates'), ('terms', p + 'terms.html', '<span class="lg">Terms &amp; student rates</span><span class="sm">Terms</span>'), ('faq', p + 'faq.html', 'FAQ')]
-    links = ''.join(f'<a href="{h}"' + (' aria-current="page"' if k == cur else '') + f'>{t}</a>' for k, h, t in L)
+    cats = _menu_cats()
+    cl = ''.join(f'<a href="{p}gear.html#c={k}" data-c="{k}">{n.replace("&", "&amp;")}</a>' for k, n in cats)
+    cur_a = lambda k: ' aria-current="page"' if k == cur else ''
+    prod = f'{p or "./"}#productions'
+    desk = (f'<a href="{p or "./"}"{cur_a("home")}>Home</a>'
+            f'<span class="dd"><a href="{p}gear.html"{cur_a("gear")}>Gear &amp; rates</a><button type="button" class="ddb" aria-expanded="false" aria-controls="ddp" aria-label="Gear categories"><svg width="10" height="6" viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>'
+            f'<div class="ddp" id="ddp"><div class="ddc">{cl}</div><div class="dda"><a href="{p}gear.html">All gear and day rates</a><a href="{p}gear.html#paste" data-paste>Paste a gear list</a></div></div></span>'
+            f'<a href="{prod}">Productions</a>'
+            f'<a href="{p}terms.html"{cur_a("terms")}><span class="lg">Terms &amp; student rates</span><span class="sm">Terms</span></a><a href="{p}faq.html"{cur_a("faq")}>FAQ</a>')
+    mob = (f'<a class="mq" href="{p}gear.html#paste" data-paste>Request a quote</a><p class="mh">Gear by category</p><div class="mc">{cl}</div>'
+           f'<a href="{p}gear.html">All gear and day rates</a><a href="{prod}">Productions we work with</a><a href="{p}terms.html">Terms &amp; student rates</a><a href="{p}faq.html">FAQ</a><a href="%%MSG%%">Message us</a>')
     return (f'<header class="topnav"><div class="wrap"><a class="logo" href="{p or "./"}"><img src="%%LOGO%%" alt="">Arrowhead Cinepoint</a>'
-            f'<nav aria-label="Main">{links}</nav><a class="msg" href="%%MSG%%">Message us</a></div></header>')
+            f'<nav aria-label="Main" class="dnav">{desk}</nav><a class="msg" href="%%MSG%%">Message us</a>'
+            f'<button type="button" class="hb" aria-label="Menu" aria-expanded="false" aria-controls="mm"><i></i><i></i><i></i></button></div>'
+            f'<div class="mm" id="mm" hidden>{mob}</div>{MENU_JS}</header>')
+MENU_JS = """<script>(function(){var h=document.querySelector('.topnav');if(!h)return;var hb=h.querySelector('.hb'),mm=h.querySelector('#mm'),db=h.querySelector('.ddb'),dd=h.querySelector('.dd');
+function closeAll(){mm.hidden=true;hb.setAttribute('aria-expanded','false');h.classList.remove('mopen');if(dd){dd.classList.remove('open');db.setAttribute('aria-expanded','false')}}
+hb.addEventListener('click',function(){var o=mm.hidden;closeAll();if(o){mm.hidden=false;hb.setAttribute('aria-expanded','true');h.classList.add('mopen')}});
+db.addEventListener('click',function(e){e.stopPropagation();var o=!dd.classList.contains('open');closeAll();if(o){dd.classList.add('open');db.setAttribute('aria-expanded','true')}});
+document.addEventListener('click',function(e){if(!h.contains(e.target))closeAll()});
+document.addEventListener('keydown',function(e){if(e.key==='Escape')closeAll()});
+h.addEventListener('click',function(e){var a=e.target.closest('a');if(!a)return;var c=a.dataset.c;
+ if(c&&typeof setFilter==='function'){e.preventDefault();closeAll();setFilter(c);return}
+ if(a.hasAttribute('data-paste')&&typeof openPaste==='function'){e.preventDefault();closeAll();openPaste();return}
+ closeAll()});
+window.addEventListener('resize',closeAll)})()</script>"""
 MOTION_JS = "<script>(function(){\nvar rm=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;\n// photos fade in as they load\nvar sel='.th img,.ci img,.card img,.cat2 img,.pic img,.wkp img,#pdi';\nfunction mark(i){if(i.complete&&i.naturalWidth)i.classList.add('ld')}\nfunction prep(root){if(rm)return;(root||document).querySelectorAll(sel).forEach(function(i){if(!i.classList.contains('fi')){i.classList.add('fi');mark(i)}})}\ndocument.addEventListener('load',function(e){var t=e.target;if(t&&t.tagName==='IMG')t.classList.add('ld')},true);\nprep();new MutationObserver(function(m){m.forEach(function(r){r.addedNodes.forEach(function(n){if(n.nodeType===1){if(n.matches&&n.matches(sel)&&!n.classList.contains('fi')){n.classList.add('fi');mark(n)}else prep(n)}})})}).observe(document.body,{childList:true,subtree:true});\n// sections fade up on scroll (home and gear detail pages)\nif(!rm&&'IntersectionObserver' in window){var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}})},{rootMargin:'0px 0px -8% 0px'});\ndocument.querySelectorAll('main .sec2, .item').forEach(function(el){el.classList.add('rv');io.observe(el)})}\n// dialogs animate out before closing\nif(!rm&&window.HTMLDialogElement){var C=HTMLDialogElement.prototype.close;HTMLDialogElement.prototype.close=function(v){var d=this;if(!d.open||d.classList.contains('closing'))return C.call(d,v);d.classList.add('closing');setTimeout(function(){d.classList.remove('closing');C.call(d,v)},150)}}\n})();</script>"
 DEF_DESC = 'Camera, lens, lighting, grip and crew rental in Metro Manila. See day rates, build your gear list and get a quote from Arrowhead Cinepoint, North Caloocan.'
 def fill(t, title, desc=DEF_DESC, path=''):
