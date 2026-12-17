@@ -823,20 +823,17 @@ def nav_html(path):
     cur_a = lambda k: ' aria-current="page"' if k == cur else ''
     prod = f'{p or "./"}#productions'
     desk = (f'<a href="{p or "./"}"{cur_a("home")}>Home</a>'
-            f'<span class="dd"><a href="{p}gear.html"{cur_a("gear")}>Gear &amp; rates</a><button type="button" class="ddb" aria-expanded="false" aria-controls="ddp" aria-label="Gear categories"><svg width="10" height="6" viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>'
-            f'<div class="ddp" id="ddp"><div class="ddc">{cl}</div><div class="dda"><a href="{p}gear.html">All gear and day rates</a><a href="{p}gear.html#paste" data-paste>Paste a gear list</a></div></div></span>'
+            f'<a href="{p}gear.html"{cur_a("gear")}>Gear &amp; rates</a>'
             f'<a href="{prod}">Productions</a>'
             f'<a href="{p}terms.html"{cur_a("terms")}><span class="lg">Terms &amp; student rates</span><span class="sm">Terms</span></a><a href="{p}faq.html"{cur_a("faq")}>FAQ</a>')
-    mob = (f'<a class="mq" href="{p}gear.html#paste" data-paste>Request a quote</a><p class="mh">Gear by category</p><div class="mc">{cl}</div>'
-           f'<a href="{p}gear.html">All gear and day rates</a><a href="{prod}">Productions we work with</a><a href="{p}terms.html">Terms &amp; student rates</a><a href="{p}faq.html">FAQ</a><a href="%%MSG%%">Message us</a>')
+    mob = (f'<a class="mq" href="{p}gear.html#paste" data-paste>Request a quote</a><a href="{p}gear.html">Gear &amp; rates</a><a href="{p}terms.html">Terms &amp; student rates</a><a href="{p}faq.html">FAQ</a><a href="{prod}">Productions we work with</a><a href="%%MSG%%">Message us</a>')
     return (f'<header class="topnav"><div class="wrap"><a class="logo" href="{p or "./"}"><img src="%%LOGO%%" alt="">Arrowhead Cinepoint</a>'
             f'<nav aria-label="Main" class="dnav">{desk}</nav><a class="msg" href="%%MSG%%">Message us</a>'
             f'<button type="button" class="hb" aria-label="Menu" aria-expanded="false" aria-controls="mm"><i></i><i></i><i></i></button></div>'
             f'<div class="mm" id="mm" hidden>{mob}</div>{MENU_JS}</header>')
-MENU_JS = """<script>(function(){var h=document.querySelector('.topnav');if(!h)return;var hb=h.querySelector('.hb'),mm=h.querySelector('#mm'),db=h.querySelector('.ddb'),dd=h.querySelector('.dd');
-function closeAll(){mm.hidden=true;hb.setAttribute('aria-expanded','false');h.classList.remove('mopen');if(dd){dd.classList.remove('open');db.setAttribute('aria-expanded','false')}}
+MENU_JS = """<script>(function(){var h=document.querySelector('.topnav');if(!h)return;var hb=h.querySelector('.hb'),mm=h.querySelector('#mm');
+function closeAll(){mm.hidden=true;hb.setAttribute('aria-expanded','false');h.classList.remove('mopen')}
 hb.addEventListener('click',function(){var o=mm.hidden;closeAll();if(o){mm.hidden=false;hb.setAttribute('aria-expanded','true');h.classList.add('mopen')}});
-db.addEventListener('click',function(e){e.stopPropagation();var o=!dd.classList.contains('open');closeAll();if(o){dd.classList.add('open');db.setAttribute('aria-expanded','true')}});
 document.addEventListener('click',function(e){if(!h.contains(e.target))closeAll()});
 document.addEventListener('keydown',function(e){if(e.key==='Escape')closeAll()});
 h.addEventListener('click',function(e){var a=e.target.closest('a');if(!a)return;var c=a.dataset.c;
