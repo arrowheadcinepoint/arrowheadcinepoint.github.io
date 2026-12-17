@@ -166,6 +166,17 @@ HOME = head('Arrowhead Cinepoint · Camera, lighting and grip rental in Metro Ma
 .films{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}.films div{background:var(--plate);color:#fff;border-radius:12px;padding:18px 16px}.films b{display:block;font-size:18px;font-weight:600}.films span{color:#bdbdbd;font-size:13.5px}
 .lead2{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px;align-items:start;border:1px solid var(--line);border-radius:14px;padding:clamp(18px,3vw,28px)}.lead2 h2{margin:0 0 6px}.lead2 p{margin:0 0 8px;color:var(--mute)}.lead2 ul{margin:0;padding-left:18px;font-size:14.5px}
 .herovid{position:relative;overflow:hidden;background:#1f1f1f;min-height:min(80vh,620px);display:flex;align-items:center}.herovid .wrap{width:100%}@media(max-width:700px){.herovid{min-height:0}}.herovid video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0}.herovid:before{content:'';position:absolute;inset:0;z-index:1;background:linear-gradient(180deg,rgba(15,15,15,.28),rgba(15,15,15,.5))}.herovid .wrap{position:relative;z-index:2}.hero h1,.hero p.lead,.hero p.tag{text-shadow:0 1px 14px rgba(0,0,0,.45)}.hero p.lead{color:#e6e6e6}
+@media (prefers-reduced-motion:no-preference){
+.hero .tag,.hero h1,.hero p.lead,.hero .cta{animation:heroIn .8s cubic-bezier(.2,.8,.2,1) backwards}
+.hero h1{animation-delay:.08s}.hero p.lead{animation-delay:.18s}.hero .cta{animation-delay:.28s}
+@keyframes heroIn{from{opacity:0;transform:translateY(20px)}}
+.facts>div{animation:heroIn .7s cubic-bezier(.2,.8,.2,1) backwards;animation-delay:calc(.35s + var(--i,0)*70ms)}
+.rv.in .grid>*,.rv.in .catg>*,.rv.in .steps>li,.rv.in .why>div,.rv.in .logos>div,.rv.in .tgrid>*{animation:stg .55s cubic-bezier(.2,.8,.2,1) backwards;animation-delay:calc(var(--i,0)*55ms)}
+@keyframes stg{from{opacity:0;transform:translateY(14px)}}
+:root{interpolate-size:allow-keywords}
+.fold::details-content{height:0;overflow:clip;transition:height .3s cubic-bezier(.2,.8,.2,1),content-visibility .3s allow-discrete}
+.fold[open]::details-content{height:auto}
+}
 </style></head><body>
 <header class="hero"><div class="herovid"><video id="reel" autoplay muted loop playsinline preload="metadata" poster="photos/bumper-poster.jpg" aria-hidden="true"><source src="video/arrowhead-bumper-720.mp4" media="(max-width:700px)" type="video/mp4"><source src="video/arrowhead-bumper.mp4" type="video/mp4"></video><div class="wrap">
 <p class="tag">Where every shot hits the mark</p>
@@ -203,6 +214,12 @@ HOME = head('Arrowhead Cinepoint · Camera, lighting and grip rental in Metro Ma
 <script>try{if(matchMedia('(max-width:700px)').matches)document.querySelectorAll('details.fold').forEach(d=>d.open=false)}catch(e){}</script>
 <script>try{if(location.hash==='#productions'){const d=document.querySelector('#productions details');if(d)d.open=true}}catch(e){}</script>
 <script>{const h=location.hash;if(/^#(l|list|add|c|q)=/.test(h))location.replace('gear.html'+h)}</script>
+<script>(function(){var rm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+document.querySelectorAll('.grid,.catg,.steps,.why,.logos,.tgrid,.facts').forEach(function(c){Array.prototype.forEach.call(c.children,function(k,i){k.style.setProperty('--i',Math.min(i,9))})});
+if(rm||!('IntersectionObserver' in window))return;
+var io=new IntersectionObserver(function(es){es.forEach(function(e){if(!e.isIntersecting)return;io.unobserve(e.target);var el=e.target,m=el.dataset.n.match(/^(\\d+)(\\D*)$/);if(!m)return;var to=+m[1],suf=m[2],t0=performance.now(),D=1100;
+(function f(t){var p=Math.min(1,(t-t0)/D),v=Math.round(to*(1-Math.pow(1-p,3)));el.textContent=v+suf;if(p<1)requestAnimationFrame(f)})(t0)})},{threshold:.6});
+document.querySelectorAll('.facts b').forEach(function(b){b.dataset.n=b.textContent.trim();b.textContent=b.dataset.n.replace(/^\\d+/,'0');io.observe(b)})})()</script>
 </body></html>'''
 LEAD_HTML = ('<section class="sec2 lead2"><div><h2>Run by filmmakers</h2><p>Arrowhead is led by cinematographer and filmmaker Adam Dumaguin, '
   'with a team that is on set every week. We prepare each package the way we would want it on our own shoots.</p></div>'

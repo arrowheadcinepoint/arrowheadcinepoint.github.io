@@ -93,6 +93,7 @@ footer.wrap{padding-top:22px;padding-bottom:110px}
 .mm .mhome{margin-top:4px}.mm .mq{background:#fff;color:#1f1f1f;text-align:center;border-radius:99px;border:0;padding:14px;margin:8px 0 4px;font-size:16px}
 .mm .mf{margin-top:auto;padding-top:28px}.mm .mf .mt{font:500 14px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;color:#cfcfcf;border:0;padding:8px 0}
 html.nolock{overflow:hidden}
+@media (prefers-reduced-motion:no-preference){.mopen .mm>*{animation:mmIn .4s cubic-bezier(.2,.8,.2,1) backwards;animation-delay:calc(90ms + var(--j,0)*45ms)}@keyframes mmIn{from{opacity:0;transform:translateX(16px)}}}
 @media(max-width:760px){.topnav .dnav{display:none}.hb{display:flex}.topnav .logo{margin-right:auto}.topnav .wrap{flex-wrap:nowrap!important}.topnav a.msg{font-size:12.5px;padding:8px 12px}}
 @media(min-width:761px){.mm,.mb{display:none!important}}
 .topnav .sm{display:none}@media(max-width:640px){.topnav .sm{display:inline}.topnav .lg{display:none}.topnav nav{gap:2px}.topnav nav a{padding:7px 9px;font-size:12.5px}.topnav nav{order:3}.topnav a.msg{font-size:12.5px;padding:7px 12px}}
@@ -847,7 +848,7 @@ def nav_html(path):
 MENU_JS = """<script>(function(){var h=document.querySelector('.topnav');if(!h)return;var hb=h.querySelector('.hb'),mm=h.querySelector('#mm'),root=document.documentElement;
 function closeAll(){h.classList.remove('mopen');root.classList.remove('nolock');hb.setAttribute('aria-expanded','false');mm.setAttribute('aria-hidden','true')}
 function openM(){h.classList.add('mopen');root.classList.add('nolock');hb.setAttribute('aria-expanded','true');mm.setAttribute('aria-hidden','false')}
-mm.setAttribute('aria-hidden','true');
+mm.setAttribute('aria-hidden','true');Array.prototype.forEach.call(mm.children,function(c,i){c.style.setProperty('--j',i)});
 hb.addEventListener('click',openM);h.querySelector('.mx').addEventListener('click',closeAll);h.querySelector('.mb').addEventListener('click',closeAll);
 document.addEventListener('keydown',function(e){if(e.key==='Escape')closeAll()});
 mm.addEventListener('click',function(e){var a=e.target.closest('a');if(!a)return;
