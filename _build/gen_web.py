@@ -149,12 +149,15 @@ dialog.closing::backdrop{animation:bdOut .16s ease-in forwards}
 
 INDEX = HEAD + '''</head><body>
 <a class="skip" href="#list">Skip to the gear list</a>
-<header class="plate"><div class="wrap hd"><img src="%%LOGO%%" alt="Arrowhead Cinepoint logo"><div><h1>Gear and day rates</h1><p id="sub">Equipment and Crew Rate Card 2026 · North Caloocan, Metro Manila</p></div></div></header>
+<header class="plate"><div class="wrap hd"><img src="%%LOGO%%" alt="Arrowhead Cinepoint logo"><div><h1>Gear and day rates</h1><p id="sub">Camera, lighting, grip and crew · North Caloocan, Metro Manila</p></div></div></header>
 
 <style>
-.guide{background:var(--sand);margin-top:22px;border-radius:6px;padding:18px clamp(16px,3vw,26px)}
-.guide h2{margin:0 0 8px;font-size:14px;font-weight:600;display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px 12px}.upd{font-weight:500;font-size:12.5px;color:var(--mute)}
-.guide ul{margin:0;padding:0;list-style:none;display:grid;gap:7px;font-size:14px}.guide b{font-weight:500}
+.guide{margin-top:10px;border:1px solid var(--line);border-radius:12px;padding:0}
+.guide summary{list-style:none;cursor:pointer;padding:12px 16px;font-size:14px;font-weight:600;display:flex;justify-content:space-between;align-items:center}.guide summary::-webkit-details-marker{display:none}
+.guide summary::after{content:"+";font-size:20px;font-weight:400;color:var(--mute);line-height:1}.guide[open] summary::after{content:"\2212"}
+.guide ul{margin:0;padding:0 16px 14px;list-style:none;display:grid;gap:7px;font-size:14px}.guide b{font-weight:500}
+.chips2{display:flex;flex-wrap:wrap;gap:6px;margin-top:18px}.chips2 span{font-size:12.5px;color:var(--mute);border:1px solid var(--line);border-radius:99px;padding:5px 12px}
+.plate .hd{padding-block:clamp(18px,3vw,28px)}
 .how{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin:18px 0 0;padding:0;list-style:none;counter-reset:s}
 .how li{border:1px solid var(--line);border-radius:8px;padding:12px 14px;font-size:13.5px;counter-increment:s}
 .how li::before{content:counter(s);display:inline-grid;place-items:center;width:22px;height:22px;border-radius:99px;background:var(--btn);color:var(--btnink);font-weight:600;font-size:12px;margin-right:8px}
@@ -170,7 +173,8 @@ INDEX = HEAD + '''</head><body>
 @media(max-width:520px){.cgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.cgrid b{font-size:12.5px}}
 </style>
 <section class="wrap" id="tools">
-<section class="guide" aria-label="How to read this list"><h2><span id="ghead">How to read this list</span><span class="upd" id="upd">Rates updated %%UPDATED%%</span></h2><ul id="guide"></ul></section>
+<div class="chips2"><span>Rates updated %%UPDATED%%</span><span>Per 14-hour shoot day</span><span>Students 50% off</span></div>
+<details class="guide" aria-label="How to read this list"><summary><span id="ghead">How this works</span></summary><ul id="guide"></ul></details>
 <section class="fast" aria-label="Quick start"><div><b>Already have a gear list?</b> Paste it from your notes or shot list and we match it to our gear.</div><button type="button" class="btn" id="pasteb2">Paste a gear list</button></section>
 <section class="popr hide" id="popr" aria-label="Popular right now"><h2>Popular right now</h2><div class="popl" id="popl"></div></section>
 <section class="fast hide" id="hist" aria-label="Your recent lists"><div><b>Renting again?</b> Start from a list you sent before.</div><div id="histl" class="histl"></div></section>
@@ -655,7 +659,7 @@ fetch(FEED,{cache:'no-store'}).then(r=>r.ok?r.text():Promise.reject()).then(t=>{
   const nItems=m.sections.reduce((a,s)=>a+s.blocks.reduce((b,x)=>b+x.rows.filter(r=>r.c).length,0),0);
   if(m.sections.length<8||nItems<80||/#REF!|#N\\/A|Loading/.test(t.slice(0,4000)))return;
   if(JSON.stringify(rows)===JSON.stringify(ROWS))return;
-  ROWS=rows;render(m);$('#upd').textContent='Rates are live from our rate sheet';
+  ROWS=rows;render(m);
 }).catch(()=>{});
 }
 </script>
