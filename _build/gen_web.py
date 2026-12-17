@@ -161,7 +161,7 @@ INDEX = HEAD + '''</head><body>
 .chips button[aria-pressed=true]{background:var(--btn);color:var(--btnink);border-color:var(--btn)}
 #count{font-size:13px;color:var(--mute)}
 </style>
-<div class="bar"><div class="wrap"><span class="qw"><input id="q" type="search" placeholder="Search gear, e.g. FX6, Nanlite, gimbal" aria-label="Search the rate card" autocomplete="off"><button type="button" id="qx" aria-label="Clear search" hidden>×</button></span><span id="count" aria-live="polite"></span><button type="button" class="tb" id="pasteb">Paste a gear list</button><button type="button" class="tb" id="compactb" aria-pressed="false">Compact view</button><div class="chips" id="chips" role="group" aria-label="Filter by category"></div></div></div>
+<div class="bar"><div class="wrap"><span class="qw"><input id="q" type="search" placeholder="Search gear, e.g. FX6, Nanlite, gimbal" aria-label="Search the rate card" autocomplete="off"><button type="button" id="qx" aria-label="Clear search" hidden>×</button></span><span id="count" aria-live="polite"></span><button type="button" class="tb" id="pasteb">Paste a gear list</button><span class="vw" role="group" aria-label="Choose how the list looks"><button type="button" id="vphoto" aria-pressed="true">Photo</button><button type="button" id="vcompact" aria-pressed="false">Compact</button><button type="button" id="vtiles" aria-pressed="false">Tiles</button></span><div class="chips" id="chips" role="group" aria-label="Filter by category"></div></div></div>
 
 <style>
 .sec h2{margin:34px 0 10px;font-size:clamp(20px,2.6vw,26px);font-weight:600}
@@ -259,6 +259,21 @@ dialog{border:0;padding:0;border-radius:12px;background:var(--bg);color:var(--in
 .pr.miss select{border-color:#c0392b;color:#c0392b}.psum{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:baseline;background:var(--sand);border-radius:10px;padding:10px 12px;margin:4px 0 8px;font-size:13px}.psum b{font-size:16px}.psum .pt{margin-left:auto;font-weight:600;font-size:16px;text-align:right}.psum .pt small{display:block;font-weight:500;font-size:11px;color:var(--mute)}#puseall{margin:2px 0 8px;font-size:13.5px}.pwarn{font-size:12.5px;color:#8a5a14;background:#fdf3e1;border-radius:6px;padding:6px 8px}.pr.isfit select{border-color:#2f7d4f;color:#1f5e3a}.pab small{display:block;font-weight:500;font-size:11px;opacity:.7}.praw b{color:var(--ink);font-weight:600}
 .pr.isalt select{border-color:#b7791f;color:#8a5a14}.palt{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:12.5px;color:var(--mute)}.palt span{width:100%}.pab{font:inherit;font-size:13px;font-weight:600;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:99px;padding:5px 11px;cursor:pointer}.pab.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .chkb{border-color:var(--ink);background:var(--sand)}.chkb .sr{flex-wrap:wrap}.chkb .sr span{flex:1 1 220px}.ab.ghost2{border-color:var(--line);font-weight:500}
+.vw{display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden}.vw button{font:inherit;font-size:13px;font-weight:500;min-height:44px;padding:8px 12px;border:0;background:var(--bg);color:var(--ink);cursor:pointer;white-space:nowrap}.vw button+button{border-left:1px solid var(--line)}.vw button[aria-pressed=true]{background:var(--ink);color:var(--bg)}.vw button:focus-visible{outline:2px solid var(--ink);outline-offset:-2px}
+body.tiles .t.std{display:block}body.tiles .t.std thead{display:none}
+body.tiles .t.std tbody{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px;padding:8px 0 4px}
+body.tiles .t.std tr.g{display:block;grid-column:1/-1}body.tiles .t.std tr.g td{display:block}
+body.tiles .t.std tr.i{display:flex;flex-direction:column;gap:6px;border:1px solid var(--line);border-radius:12px;padding:10px;background:var(--bg);min-width:0}
+body.tiles .t.std tr.i td{display:block;border:0;padding:0;min-width:0}
+body.tiles .t.std tr.i td:not(.c0):not(.pr):not(.add){display:none}
+body.tiles .t.std .it{flex-direction:column;gap:8px}
+body.tiles .t.std .th{width:100%;height:auto;aspect-ratio:1;padding:6px;box-sizing:border-box;cursor:pointer}
+body.tiles .t.std tr.i:not(.has) .it::before{content:"";display:block;width:100%;aspect-ratio:1;background:var(--sand);border-radius:6px}
+body.tiles .t.std .sp,body.tiles .t.std .more{display:none}
+body.tiles .t.std .nm b{font-size:14px;line-height:1.3}
+body.tiles .t.std tr.i td.c0{flex:1 1 auto}body.tiles .t.std tr.i td.pr{text-align:left}body.tiles .t.std tr.i td.pr::before{display:none}body.tiles .t.std td.pr{font-weight:600}body.tiles .t.std td.pr::after{content:" / day";font-weight:500;font-size:12px;color:var(--mute)}
+body.tiles .t.std tr.i td.add{width:auto;text-align:left;margin-top:auto;padding-top:4px;align-self:stretch}body.tiles .t.std td.add .adw{display:block;width:100%}body.tiles .t.std td.add .ab{width:100%!important;min-height:38px}body.tiles .t.std .stp{width:100%;justify-content:space-between}
+@media(max-width:640px){.vw{flex:1 1 auto}.vw button{flex:1;min-height:38px;padding:6px 8px}body.tiles .t.std tbody{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}}
 body.compact .th,body.compact .sp,body.compact .more,body.compact .cats,body.compact .how,body.compact .fast{display:none!important}
 .t td.pr{display:table-cell;padding:9px 10px;border-bottom:1px solid var(--line)}body.compact .t td{padding-top:5px;padding-bottom:5px}body.compact .ab,body.compact .stp{min-height:32px}body.compact .stp button{height:32px}body.compact .t td.c1{font-size:12px}
 @media(max-width:640px){body.compact .stack tr.i{padding:6px 0}body.compact .stack tr.i td:not(.c0):not(.add):not(.pr){display:none}.bar .tb{flex:1 1 auto;min-height:38px;padding:6px 10px}}

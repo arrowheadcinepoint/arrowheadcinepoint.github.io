@@ -339,9 +339,9 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-hist]');if
   cart=r.c.filter(x=>ITEMS[x[0]]).map(x=>({n:x[0],o:+x[1]||0,q:+x[2]||1}));save();drawCart();openDlg($('#cart'));toast('Last list loaded. Update your dates, then send')});
 
 /* ---------- compact view ---------- */
-function setCompact(on){document.body.classList.toggle('compact',on);$('#compactb').setAttribute('aria-pressed',on);$('#compactb').textContent=on?'Photo view':'Compact view';store.set('ah_compact',on)}
-$('#compactb').addEventListener('click',()=>setCompact(!document.body.classList.contains('compact')));
-setCompact(!!store.get('ah_compact',false));
+function setView(m){document.body.classList.toggle('compact',m==='compact');document.body.classList.toggle('tiles',m==='tiles');[['vphoto','photo'],['vcompact','compact'],['vtiles','tiles']].forEach(p=>$('#'+p[0]).setAttribute('aria-pressed',m===p[1]));store.set('ah_view',m)}
+['photo','compact','tiles'].forEach(v=>$('#v'+v).addEventListener('click',()=>setView(v)));
+setView(store.get('ah_view',null)||(store.get('ah_compact',false)?'compact':'photo'));
 
 /* ---------- tentative crew (Marvin's method: roles come from the gear) ---------- */
 var CREW=[];var CREWMODE='crew';
