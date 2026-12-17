@@ -409,8 +409,7 @@ function table(b,sec){
       if(j===0){
         const sp=c[7]?`<span class="sp">${esc(c[7])}</span>`:'';
         const tag=r.p&&k!=='matrix'?'<span class="tag">Set</span>':'';
-        const stk=max>0?`<span class="stk"><i></i>${max===1?'1 unit':max+' units'} in stock</span>`:'';
-        v=`<span class="it">${ph?`<img class="th" src="${esc(ph.t)}" alt="" loading="lazy" decoding="async">`:''}<span class="nm"><b>${v}${tag}</b>${sp}${stk}${ph?'<button type="button" class="more">Photo and details</button>':''}</span></span>`;
+        v=`<span class="it">${ph?`<img class="th" src="${esc(ph.t)}" alt="" loading="lazy" decoding="async">`:''}<span class="nm"><b>${v}${tag}</b>${sp}${ph?'<button type="button" class="more">Photo and details</button>':''}</span></span>`;
       }
       return `<td class="${cl}" data-l="${esc(REN[h[j]]||h[j])}">${v}</td>`}).join('');
     if(k==='crew'){o.push(`<tr class="i" data-k="${esc(name)}">${tds}<td class="add"><span class="asg">Assigned by us</span></td></tr>`);continue}
