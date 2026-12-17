@@ -89,7 +89,7 @@ footer.wrap{padding-top:22px;padding-bottom:110px}
 .mx{align-self:flex-end;width:44px;height:44px;display:grid;place-items:center;background:none;border:0;color:#fff;cursor:pointer;margin:-6px -10px 6px 0}
 .mm .mh{margin:22px 0 4px;color:#9a9a9a;font:600 11.5px/1 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.16em;text-transform:uppercase}
 .mm a{display:block;color:#f2f2f2;text-decoration:none;font-size:19px;font-weight:600;padding:13px 0;border-bottom:1px solid #262626}
-.mm .mq{background:#c9a45c;color:#1f1f1f;text-align:center;border-radius:99px;border:0;padding:14px;margin:8px 0 4px;font-size:16px}
+.mm .mhome{margin-top:4px}.mm .mq{background:#c9a45c;color:#1f1f1f;text-align:center;border-radius:99px;border:0;padding:14px;margin:8px 0 4px;font-size:16px}
 .mm .mf{margin-top:auto;padding-top:28px}.mm .mf .mt{font:500 14px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;color:#cfcfcf;border:0;padding:8px 0}
 html.nolock{overflow:hidden}
 @media(max-width:760px){.topnav .dnav{display:none}.hb{display:flex}.topnav .logo{margin-right:auto}.topnav .wrap{flex-wrap:nowrap!important}.topnav a.msg{font-size:12.5px;padding:8px 12px}}
@@ -835,7 +835,7 @@ def nav_html(path):
     ph = CONTACT.get('phone') or ''
     phl = f'<a class="mt" href="tel:{ph.replace(" ", "")}">{ph}</a>' if ph else ''
     mob = (f'<button type="button" class="mx" aria-label="Close menu"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 2l14 14M16 2L2 16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>'
-           f'<p class="mh">Rent</p><a class="mq" href="{p}gear.html#paste" data-paste>Request a quote</a><a href="{p}gear.html">Gear &amp; rates</a>'
+           f'<a class="mhome" href="{p or "./"}">Home</a><p class="mh">Rent</p><a class="mq" href="{p}gear.html#paste" data-paste>Request a quote</a><a href="{p}gear.html">Gear &amp; rates</a>'
            f'<p class="mh">Work</p><a href="{prod}">Productions we work with</a>'
            f'<p class="mh">Info</p><a href="{p}terms.html">Terms &amp; student rates</a><a href="{p}faq.html">FAQ</a>'
            f'<div class="mf"><a class="mt" href="%%MSG%%">Message us on Messenger</a>{phl}</div>')
