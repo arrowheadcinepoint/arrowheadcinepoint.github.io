@@ -160,7 +160,7 @@ HOME = head('Arrowhead Cinepoint · Camera, lighting and grip rental in Metro Ma
 .wkb{padding:12px 14px 14px;display:flex;flex-direction:column;gap:2px}.wkb b{font-size:16px}.wkb small{color:var(--mute);font-size:12.5px}
 .chips2{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 6px}.chip{font-size:12px;font-weight:500;border:1px solid var(--line);border-radius:99px;padding:3px 9px;text-decoration:none}.chip:hover{border-color:var(--ink)}
 .ig{font-size:12.5px;font-weight:600;margin-top:auto;padding-top:4px}
-.more{margin-top:14px}.qband{border-left:3px solid var(--acc)}.fold summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center}.fold summary::-webkit-details-marker{display:none}.fold summary h2{margin:0 0 8px}.fold summary::after{content:'+';font-size:22px;font-weight:500;display:none;padding:0 6px}.fold[open] summary::after{content:'\\2212'}@media(max-width:700px){.fold summary::after{display:block}}.qband .qb{display:flex;flex-wrap:wrap;gap:8px}
+.more{margin-top:14px}@media(max-width:700px){.pk{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:12px;margin-right:calc(-1*max(4vw,14px));padding-right:max(4vw,14px);padding-bottom:6px;scrollbar-width:none}.pk::-webkit-scrollbar{display:none}.pk .card{flex:0 0 64%;scroll-snap-align:start}}.qband{border-left:3px solid var(--acc)}.fold summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center}.fold summary::-webkit-details-marker{display:none}.fold summary h2{margin:0 0 8px}.fold summary::after{content:'+';font-size:22px;font-weight:500;display:none;padding:0 6px}.fold[open] summary::after{content:'\\2212'}@media(max-width:700px){.fold summary::after{display:block}}.qband .qb{display:flex;flex-wrap:wrap;gap:8px}
 .logos{background:var(--plate);border-radius:14px;overflow:hidden;display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:1px;border:1px solid #2e2e2e;background:#2e2e2e}.logos div{display:flex;align-items:center;justify-content:center;min-height:104px;padding:22px 20px;background:var(--plate);transition:background .2s}.logos div:hover{background:#262626}.logos img{max-width:100%;max-height:44px;width:auto;height:auto;opacity:.8;transition:opacity .2s}.logos div:hover img{opacity:1}.logos div.wide img{max-height:52px}.trust .note{margin:14px 0 0;color:var(--mute);font-size:13.5px}
 .tgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}.tgrid div{border-top:2px solid var(--ink);padding-top:10px}.tgrid small{display:block;font-size:11.5px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);margin-bottom:4px}.tgrid p{margin:0;font-size:15.5px;font-weight:600;line-height:1.5}
 .films{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}.films div{background:var(--plate);color:#fff;border-radius:12px;padding:18px 16px}.films b{display:block;font-size:18px;font-weight:600}.films span{color:#bdbdbd;font-size:13.5px}
@@ -189,9 +189,11 @@ HOME = head('Arrowhead Cinepoint · Camera, lighting and grip rental in Metro Ma
 <div class="facts"><div><b>132+</b><span>full-unit production bookings in 2026</span></div><div><b>100+</b><span>crew deployed every month</span></div><div><b>20</b><span>shoots a month on average</span></div><div><b>''' + str(n_items) + '''</b><span>items you can rent</span></div></div>
 </header>
 <main class="wrap">
+<section class="sec2 band hide" id="again"><div><h2>Welcome back</h2><p id="againt"></p></div><div class="qb"><a class="btn" href="gear.html#reorder">Reorder your last list</a></div></section>
 <section class="sec2"><h2>What we rent</h2><div class="catg">''' + ''.join(cats) + '''</div></section>
 <section class="sec2 band qband"><div><h2>Got a gear list?</h2><p>Paste it and we match it to our rate card.</p></div><div class="qb"><a class="btn" href="gear.html#paste">Paste your gear list</a> <a class="btn ghost" href="%%MSG%%">Message us</a></div></section>
-<section class="sec2"><h2>Popular kits</h2><div class="grid">''' + ''.join(feat) + '''</div><p class="more"><a class="btn ghost" href="gear.html">Browse all gear</a></p></section>
+<section class="sec2 hide" id="rvh"><h2>Pick up where you left off</h2><div class="grid pk" id="rvhg"></div></section>
+<section class="sec2"><h2>Popular kits</h2><div class="grid pk">''' + ''.join(feat) + '''</div><p class="more"><a class="btn ghost" href="gear.html">Browse all gear</a></p></section>
 <section class="sec2"><h2>How booking works</h2><ol class="steps">
 <li><b>Build your list</b>Add gear, or paste your list.</li>
 <li><b>Send it to us</b>Send it to our Messenger page.</li>
@@ -221,6 +223,9 @@ if(rm||!('IntersectionObserver' in window))return;
 var io=new IntersectionObserver(function(es){es.forEach(function(e){if(!e.isIntersecting)return;io.unobserve(e.target);var el=e.target,m=el.dataset.n.match(/^(\\d+)(\\D*)$/);if(!m)return;var to=+m[1],suf=m[2],t0=performance.now(),D=1100;
 (function f(t){var p=Math.min(1,(t-t0)/D),v=Math.round(to*(1-Math.pow(1-p,3)));el.textContent=v+suf;if(p<1)requestAnimationFrame(f)})(t0)})},{threshold:.6});
 document.querySelectorAll('.facts b').forEach(function(b){b.dataset.n=b.textContent.trim();b.textContent=b.dataset.n.replace(/^\\d+/,'0');io.observe(b)})})()</script>
+<script>(function(){try{var g=function(k){try{return JSON.parse(localStorage.getItem(k)||'[]')}catch(e){return[]}},E=function(t){return String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;')};
+var rv=g('ah_rv');if(rv.length){document.getElementById('rvhg').innerHTML=rv.slice(0,4).map(function(x){return '<a class="card" href="gear/'+E(x.s)+'.html"><span class="ph">'+(x.t?'<img src="'+E(x.t)+'" alt="" loading="lazy">':'')+'</span><b>'+E(x.n)+'</b><span class="pr">'+E(x.p)+'</span></a>'}).join('');document.getElementById('rvh').classList.remove('hide')}
+var h=g('ah_hist');if(h.length){var r=h[0],n=r.c.reduce(function(a,x){return a+(x[2]||1)},0),d=new Date(r.d).toLocaleDateString('en-PH',{month:'short',day:'numeric'});document.getElementById('againt').textContent=(r.p?r.p+' · ':'')+'Your last list: '+n+(n===1?' item':' items')+', sent '+d+'.';document.getElementById('again').classList.remove('hide')}}catch(e){}})()</script>
 </body></html>'''
 LEAD_HTML = ('<section class="sec2 lead2"><div><h2>Run by filmmakers</h2><p>Arrowhead is led by cinematographer and filmmaker Adam Dumaguin, '
   'with a team that is on set every week. We prepare each package the way we would want it on our own shoots.</p></div>'
@@ -239,6 +244,23 @@ open(D + 'web/index.html', 'w').write(fill(HOME, 'Arrowhead Cinepoint · Camera,
      'Camera, cinema lens, lighting, grip, car rig and crew rental in Metro Manila. Live day rates, paste your gear list, and get a quote on Messenger. North Caloocan.', ''))
 
 # ---------- one page per item ----------
+SUGP = [('PYXIS|FX6', ['DZOFilm Arles Prime Set', 'Tilta Nucleus M II', 'Tilta Mirage Mattebox Full Kit', '188Wh V-mount Battery', 'Accsoon CineView SDI Transmitter']), ('Prime Set|Zoom Set|Anamorphic Set', ['Tilta Nucleus M II', 'Tilta Mirage Mattebox Full Kit', 'Vaxis Black Mist Set']), ('Mattebox', ['Vaxis Black Mist Set', 'Vaxis Pure Mist Set', 'Neewer 4x5.65 ND Filter Kit']), ('Ronin 2 Full Kit', ['Ronin 2 Stand', 'Accsoon CineView SDI Transmitter']), ('RS4 Pro|RS3 Pro', ['Tilta Nucleus Nano II', 'Accsoon CineView HDMI Transmitter', 'Ronin RS4 / RS3 Stand']), ('Jimmy Jib', ['Sandbag', 'Accsoon CineView SDI Transmitter']), ('Nanlux 1200B|Nanlite 1200C|Nanlite 720|Nanlite 500', ['Hi-roller Stand', 'Nanlite Rapid 90 Parabolic Softbox', 'Nanlite Fresnel', 'Sandbag']), ('Nanlite 300|Nanlite 120|Nanlite 60B', ['C-stand', 'Lantern Softbox', 'Nanlite Fresnel', 'Sandbag']), ('Butterfly|Tubular Frame', ['Hi-roller Stand', 'Sandbag']), ('Playback', ['Foldable VTR Cart', 'Production Cart, Medium (1.5x3ft)']), ('Sennheiser|AT875R', ['Carbon Fiber Boom Pole', 'TASCAM Portacapture X8 Recorder']), ('TASCAM', ['Deity TC-1 Timecode']), ('Generator', ['30m Generator Cable', 'Straight Cable Extension', '15m Extension Reel']), ('Oil Haze', ['Haze Liquid (Oil)']), ('Water Haze', ['Haze Liquid (Water)'])]
+def together(n):
+    out = []
+    for rx, lst in SUGP:
+        if re.search(rx, n, re.I):
+            for m in lst:
+                if m in byname and m != n and m not in out and byname[m]['kind'] != 'crew': out.append(m)
+    return out[:4]
+def card_h(x):
+    nm = x['name']
+    im = ('<img src="' + esc('../' + PH[nm]['t']) + '" alt="" loading=lazy>') if nm in PH else ''
+    return f'<a class="card" href="{slug(nm)}.html"><span class="ph">{im}</span><b>{esc(nm)}</b><span class="pr">{esc(rate_text(x).split(" · ")[0])}</span></a>'
+RV_JS = """<script>(function(){var c=%CUR%;try{var k='ah_rv',l=JSON.parse(localStorage.getItem(k)||'[]').filter(function(x){return x.s!==c.s}),show=l.slice(0,4);l.unshift(c);localStorage.setItem(k,JSON.stringify(l.slice(0,12)));if(!show.length)return;var E=function(t){return String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;')};document.getElementById('rvg').innerHTML=show.map(function(x){return '<a class="card" href="'+E(x.s)+'.html"><span class="ph">'+(x.t?'<img src="../'+E(x.t)+'" alt="" loading="lazy">':'')+'</span><b>'+E(x.n)+'</b><span class="pr">'+E(x.p)+'</span></a>'}).join('');document.getElementById('rv').classList.remove('hide')}catch(e){}})()</script>"""
+def rv_html(n, sl, it):
+    cur = json.dumps({'n': n, 's': sl, 't': PH.get(n, {}).get('t', ''), 'p': rate_text(it).split(' · ')[0]}, ensure_ascii=False).replace('</', '<\\/')
+    return '<section class="sec2 hide" id="rv"><h2>Recently viewed</h2><div class="grid" id="rvg"></div></section>' + RV_JS.replace('%CUR%', cur)
+
 import os
 os.makedirs(D + 'web/gear', exist_ok=True)
 for f in os.listdir(D + 'web/gear'): os.remove(D + 'web/gear/' + f)
@@ -284,7 +306,7 @@ for it in ITEMS:
 <table>''' + tbl + '''</table>
 <div class="acts"><a class="btn" href="../gear.html#add=''' + hc(n) + '''">Add to my list</a><a class="btn ghost" href="%%MSG%%">Ask on Messenger</a></div>
 <p class="fine">Day rate per 14-hour shoot day in Philippine Peso. Package and multi-day discounts apply. Students get 50% off equipment. Product photo for reference.</p></div></div>
-''' + (f'<section class="sec2"><h2>More in {esc(secname)}</h2><div class="grid">{sibh}</div></section>' if sibh else '') + '''
+''' + (('<section class="sec2"><h2>Rented together</h2><div class="grid">' + ''.join(card_h(byname[m]) for m in together(n)) + '</div></section>') if together(n) else '') + (f'<section class="sec2"><h2>More in {esc(secname)}</h2><div class="grid">{sibh}</div></section>' if sibh else '') + rv_html(n, s, it) + '''
 </main>
 <style>.foot3{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:13px;margin-top:34px}.foot3 a{color:var(--mute);padding:4px 0}.foot3+.foot2{margin-top:22px}</style><div class="foot3 wrap"><a href="../camera-rental-manila.html">Camera rental</a><a href="../cinema-lens-rental-philippines.html">Lens rental</a><a href="../lighting-equipment-rental-manila.html">Lighting rental</a><a href="../grip-equipment-rental-philippines.html">Grip rental</a><a href="../gimbal-rental-manila.html">Gimbal rental</a><a href="../video-village-rental-manila.html">Video village</a><a href="../camera-crew-rental-philippines.html">Crew</a></div>
 <footer class="wrap foot2"><span>Arrowhead Cinepoint Audio Visual Rental · Caloocan City, Metro Manila</span><a href="../gear.html">Gear &amp; rates</a><a href="../terms.html">Rental terms</a><a href="../terms.html#privacy">Privacy</a><a href="../faq.html">FAQ</a><small class="dev2">Website developed by Adam Dumaguin in New Zealand, 2026</small></footer>
