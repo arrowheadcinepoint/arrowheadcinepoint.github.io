@@ -153,7 +153,7 @@ INDEX = HEAD + '''</head><body>
 .how li::before{content:counter(s);display:inline-grid;place-items:center;width:22px;height:22px;border-radius:99px;background:var(--btn);color:var(--btnink);font-weight:600;font-size:12px;margin-right:8px}
 .how b{font-weight:600}
 .cats h2{margin:26px 0 10px;font-size:clamp(18px,2.4vw,22px);font-weight:600}
-.cgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}@media(max-width:900px) and (min-width:521px){.cgrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.cgrid[hidden]{display:none}.cgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}@media(max-width:900px) and (min-width:521px){.cgrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .cgrid button{display:grid;grid-template-columns:44px minmax(0,1fr);grid-template-rows:auto auto;column-gap:10px;align-items:center;padding:6px 10px 6px 6px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit;text-align:left;cursor:pointer;min-height:56px}
 .cgrid button:hover{border-color:var(--ink)}.cgrid button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 .cgrid .ci{grid-row:1/3;width:44px;height:44px;background:#fff;border-radius:6px;display:flex;align-items:center;justify-content:center;overflow:hidden}
@@ -166,7 +166,7 @@ INDEX = HEAD + '''</head><body>
 <section class="guide" aria-label="How to read this list"><h2><span id="ghead">How to read this list</span><span class="upd" id="upd">Rates updated %%UPDATED%%</span></h2><ul id="guide"></ul></section>
 <section class="fast" aria-label="Quick start"><div><b>Already have a gear list?</b> Paste it from your notes or shot list and we match it to our gear.</div><button type="button" class="btn" id="pasteb2">Paste a gear list</button></section>
 <section class="fast hide" id="hist" aria-label="Your recent lists"><div><b>Renting again?</b> Start from a list you sent before.</div><div id="histl" class="histl"></div></section>
-<section class="cats" aria-label="Browse by category"><h2>Browse by category</h2><div class="cgrid" id="cgrid"></div></section>
+<div class="cgrid" id="cgrid" hidden></div>
 </section>
 
 <style>
