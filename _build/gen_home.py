@@ -280,7 +280,7 @@ for it in ITEMS:
 <main class="wrap">
 <p class="crumb"><a href="../">Home</a> › <a href="../gear.html#c=''' + slug(secname) + '''">''' + esc(secname) + '''</a> › ''' + esc(n) + '''</p>
 <div class="item"><div class="pic">''' + (f'<img src="{esc(img)}" alt="{esc(n)}">' if img else '') + '''</div>
-<div><h1>''' + esc(n) + '''</h1>''' + (f'<p class="stk"><i></i>{esc(it["qty"])} {"unit" if it["qty"]=="1" else "units"} in stock</p>' if it.get('qty','').isdigit() and int(it['qty'])>0 else '') + (f'<p class="spec">{esc(it["spec"])}</p>' if it['spec'] else '') + '''
+<div><h1>''' + esc(n) + '''</h1>''' + (f'<p class="spec">{esc(it["spec"])}</p>' if it['spec'] else '') + '''
 <table>''' + tbl + '''</table>
 <div class="acts"><a class="btn" href="../gear.html#add=''' + hc(n) + '''">Add to my list</a><a class="btn ghost" href="%%MSG%%">Ask on Messenger</a></div>
 <p class="fine">Day rate per 14-hour shoot day in Philippine Peso. Package and multi-day discounts apply. Students get 50% off equipment. Product photo for reference.</p></div></div>
