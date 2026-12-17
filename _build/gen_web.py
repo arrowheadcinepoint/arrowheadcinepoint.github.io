@@ -34,6 +34,8 @@ LOGO = 'data:image/png;base64,' + base64.b64encode(buf.getvalue()).decode()
 HEAD = '''<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'; form-action 'self'">
 <title>%%TITLE%%</title>
 <meta name="description" content="%%DESC%%">
 <link rel="canonical" href="%%CANON%%">
@@ -352,8 +354,8 @@ body.compact .th,body.compact .sp,body.compact .more,body.compact .cats,body.com
 <input id="f_hp" class="hide" tabindex="-1" autocomplete="off" aria-hidden="true">
 </div>
 <div class="tot"><span>List rate per day<small id="totnote">Your quote is usually lower: package and multi-day discounts are applied.</small></span><span id="ctot">₱0</span></div>
-<label class="agree"><input type="checkbox" id="f_terms"> I have read and agree to the <a href="terms.html" target="_blank">rental terms</a>.</label>
-<p class="privn">We use your details only to prepare and manage your rental. See our <a href="terms.html#privacy" target="_blank">privacy notice</a>.</p>
+<label class="agree"><input type="checkbox" id="f_terms"> I have read and agree to the <a href="terms.html" target="_blank" rel="noopener">rental terms</a>.</label>
+<p class="privn">We use your details only to prepare and manage your rental. See our <a href="terms.html#privacy" target="_blank" rel="noopener">privacy notice</a>.</p>
 <button type="button" class="btn submitb" id="submitb">Submit</button>
 <div class="sendopts hide" id="sendopts"><h4>How do you want to send it?</h4>
 <div class="optg"><button class="btn" id="sendm">Send to Arrowhead Messenger page</button>%%XSEND%%<button class="btn ghost" id="copyl">Copy list</button><button class="btn ghost" id="estb">Download estimate (PDF)</button></div>
