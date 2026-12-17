@@ -48,7 +48,7 @@ HEAD = '''<!DOCTYPE html>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:ital,opsz,wght@0,6..12,400;0,6..12,500;0,6..12,600;0,6..12,700;0,6..12,800;1,6..12,400&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#141414);--ink:light-dark(#1f1f1f,#eeeeee);--mute:light-dark(#595959,#a8a8a8);--line:light-dark(#e6e6e6,#2c2c2c);--sand:light-dark(#f4f1ea,#1d1b18);--pkg:light-dark(#fbf7ef,#1f1c17);--head:light-dark(#efefef,#222);--plate:#1f1f1f;--btn:light-dark(#1f1f1f,#eeeeee);--btnink:light-dark(#fff,#141414)}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#141414);--ink:light-dark(#1f1f1f,#eeeeee);--mute:light-dark(#595959,#a8a8a8);--line:light-dark(#e6e6e6,#2c2c2c);--sand:light-dark(#f6f6f4,#1d1d1d);--pkg:light-dark(#faf8f4,#1f1e1c);--head:light-dark(#efefef,#222);--plate:#1f1f1f;--btn:#f2a33a;--acc:#f2a33a;--btnink:#1f1f1f}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Avenir Next",Avenir,"Nunito Sans","Helvetica Neue",Arial,sans-serif;overflow-x:clip}
 .wrap{max-width:1120px;margin:0 auto;padding:0 max(4vw,14px)}
@@ -98,7 +98,7 @@ dialog.closing::backdrop{animation:bdOut .16s ease-in forwards}
 @media(max-width:640px){@keyframes dlgIn{from{opacity:.4;transform:translateY(60px)}}@keyframes dlgOut{to{opacity:0;transform:translateY(60px)}}}
 .btn,.tb,.ab,.stp button,.cgrid button,.chips button,.topnav a,.fab,.cat2,.card,.chip{transition:transform .12s ease,border-color .15s,background-color .15s,box-shadow .2s}
 .btn:active,.tb:active,.ab:active,.stp button:active,.cgrid button:active,.chips button:active,.fab:active,.cat2:active,.card:active{transform:scale(.96)}
-@media(hover:hover){.card:hover,.cat2:hover,.cgrid button:hover{transform:translateY(-2px);box-shadow:0 6px 18px rgba(0,0,0,.08)}.card:hover,.cat2:hover,.cgrid button:hover,.btn:hover{border-color:var(--ink)}.btn:not(.ghost):hover{opacity:.88}.btn.ghost:hover{background:var(--sand)}.t tr.i:hover td{background:var(--sand)}body.tiles .t tr.i:hover{transform:translateY(-2px);box-shadow:0 6px 18px rgba(0,0,0,.1)}}.btn:focus-visible,.card:focus-visible,.cat2:focus-visible{outline:2px solid var(--ink);outline-offset:2px}.btn:active,.cat2:active,.card:active{transform:scale(.97)}
+@media(hover:hover){.card:hover,.cat2:hover,.cgrid button:hover{transform:translateY(-2px);box-shadow:0 6px 18px rgba(0,0,0,.08)}.card:hover,.cat2:hover,.cgrid button:hover,.btn:hover{border-color:var(--ink)}.btn:not(.ghost):hover{background:#f7b45a;border-color:#f7b45a;opacity:1}.btn.ghost:hover{background:var(--sand)}.t tr.i:hover td{background:var(--sand)}body.tiles .t tr.i:hover{transform:translateY(-2px);box-shadow:0 6px 18px rgba(0,0,0,.1)}}.btn:focus-visible,.card:focus-visible,.cat2:focus-visible{outline:2px solid var(--ink);outline-offset:2px}.btn:active,.cat2:active,.card:active{transform:scale(.97)}
 .stp.pop{animation:pop .22s cubic-bezier(.2,.9,.3,1.4)}
 @keyframes pop{from{transform:scale(.7);opacity:.3}}
 #fabn.bump{animation:bump .35s cubic-bezier(.2,.9,.3,1.6)}
@@ -133,7 +133,7 @@ INDEX = HEAD + '''</head><body>
 .how li::before{content:counter(s);display:inline-grid;place-items:center;width:22px;height:22px;border-radius:99px;background:var(--btn);color:var(--btnink);font-weight:600;font-size:12px;margin-right:8px}
 .how b{font-weight:600}
 .cats h2{margin:26px 0 10px;font-size:clamp(18px,2.4vw,22px);font-weight:600}
-.cgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px}
+.cgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}@media(max-width:900px) and (min-width:521px){.cgrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .cgrid button{display:grid;grid-template-columns:44px minmax(0,1fr);grid-template-rows:auto auto;column-gap:10px;align-items:center;padding:6px 10px 6px 6px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit;text-align:left;cursor:pointer;min-height:56px}
 .cgrid button:hover{border-color:var(--ink)}.cgrid button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 .cgrid .ci{grid-row:1/3;width:44px;height:44px;background:#fff;border-radius:6px;display:flex;align-items:center;justify-content:center;overflow:hidden}

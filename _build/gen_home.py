@@ -98,7 +98,7 @@ for s in SECS:
 FEAT = ['Sony FX6 Full Kit', 'Blackmagic PYXIS 6K Full Kit', 'DZOFilm Arles Prime Set', 'DZOFilm Arcana Anamorphic Set', 'Nanlux 1200B', 'Nanlite 1200C',
         'DJI Ronin 2 Full Kit', 'MotoCrane Radical Camera Car Package']
 byname = {i['name']: i for i in ITEMS}
-def tr90(t,n=90):
+def tr90(t,n=84):
     t=t or ''
     if len(t)<=n: return t
     c=t[:n].rsplit(' ',1)[0].rstrip(' ,;:-')
@@ -149,7 +149,7 @@ HOME = head('Arrowhead Cinepoint · Camera, lighting and grip rental in Metro Ma
 .tag{margin:0 0 14px;color:#bdbdbd;font-weight:600;font-size:12.5px;letter-spacing:.08em;text-transform:uppercase}.brand{display:flex;align-items:center;gap:12px;margin-bottom:clamp(22px,4vw,40px)}.brand img{width:48px;height:auto}.brand span{font-weight:600;font-size:15px;letter-spacing:.02em}
 .hero h1{margin:0;font-size:clamp(30px,6vw,60px);line-height:1.04;font-weight:600;letter-spacing:-.02em;max-width:16ch;text-wrap:balance}
 .hero p.lead{color:#d6d6d6;font-size:clamp(15px,1.8vw,18px);max-width:620px;margin:16px 0 22px}
-.hero .cta{display:flex;flex-wrap:wrap;gap:10px}.hero .btn{background:#fff;color:#1f1f1f;border-color:#fff}.hero .btn.ghost{background:transparent;color:#fff;border-color:#666}
+.hero .cta{display:flex;flex-wrap:wrap;gap:10px}.hero .btn{background:var(--acc);color:#1f1f1f;border-color:var(--acc)}.hero .btn.ghost{background:transparent;color:#fff;border-color:#666}
 .facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:1px;background:#333;border-top:1px solid #333}.facts div{background:var(--plate);padding:16px max(4vw,14px)}.facts b{display:block;font-size:22px;font-weight:600}.facts span{color:#bdbdbd;font-size:13px}
 .why{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}.why div{border:1px solid var(--line);border-radius:12px;padding:16px}.why b{display:block;font-size:15.5px;margin-bottom:4px}.why p{margin:0;color:var(--mute);font-size:14px}
 .steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;counter-reset:s;list-style:none;padding:0;margin:0}.steps li{counter-increment:s;background:var(--sand);border-radius:12px;padding:16px;font-size:14px}.steps li::before{content:counter(s);display:inline-grid;place-items:center;width:26px;height:26px;border-radius:99px;background:var(--btn);color:var(--btnink);font-weight:600;margin-bottom:8px}.steps b{display:block;font-size:15px;margin-bottom:2px}
@@ -169,34 +169,34 @@ HOME = head('Arrowhead Cinepoint · Camera, lighting and grip rental in Metro Ma
 </style></head><body>
 <header class="hero"><div class="herovid"><video id="reel" autoplay muted loop playsinline preload="metadata" poster="photos/bumper-poster.jpg" aria-hidden="true"><source src="video/arrowhead-bumper-720.mp4" media="(max-width:700px)" type="video/mp4"><source src="video/arrowhead-bumper.mp4" type="video/mp4"></video><div class="wrap">
 <p class="tag">Where every shot hits the mark</p>
-<h1>Camera, lighting and grip rental, with the crew to run it.</h1>
-<p class="lead">Cinema cameras, lens sets, LED lighting, gimbals, car rigs and video village for films, commercials and music videos across Metro Manila. Based in North Caloocan.</p>
+<h1>Camera, lighting and grip rental. Crew included.</h1>
+<p class="lead">For films, commercials and music videos across Metro Manila.</p>
 <div class="cta"><a class="btn" href="gear.html#paste">Request a quote</a><a class="btn ghost" href="gear.html">See gear and day rates</a><a class="btn ghost" href="%%MSG%%">Message us</a></div>
 </div></div>
 <script>try{if(matchMedia('(prefers-reduced-motion: reduce)').matches){const v=document.getElementById('reel');v.removeAttribute('autoplay');v.pause()}}catch(e){}</script>
 <div class="facts"><div><b>132+</b><span>full-unit production bookings in 2026</span></div><div><b>100+</b><span>crew deployed every month</span></div><div><b>20</b><span>shoots a month on average</span></div><div><b>''' + str(n_items) + '''</b><span>items you can rent</span></div></div>
 </header>
 <main class="wrap">
-<section class="sec2"><h2>What we rent</h2><p class="sub">Every rate is live from our rate sheet. Tap a category to see the gear and add it to your list.</p><div class="catg">''' + ''.join(cats) + '''</div></section>
-<section class="sec2 band qband"><div><h2>Got a gear list? Get your quote today.</h2><p>Paste what you have and we match it to our rate card, or message us and we put the package together.</p></div><div class="qb"><a class="btn" href="gear.html#paste">Paste your gear list</a> <a class="btn ghost" href="%%MSG%%">Message us</a></div></section>
-<section class="sec2"><h2>Popular kits</h2><p class="sub">The packages productions book most.</p><div class="grid">''' + ''.join(feat) + '''</div><p class="more"><a class="btn ghost" href="gear.html">Browse all gear</a></p></section>
+<section class="sec2"><h2>What we rent</h2><div class="catg">''' + ''.join(cats) + '''</div></section>
+<section class="sec2 band qband"><div><h2>Got a gear list?</h2><p>Paste it and we match it to our rate card.</p></div><div class="qb"><a class="btn" href="gear.html#paste">Paste your gear list</a> <a class="btn ghost" href="%%MSG%%">Message us</a></div></section>
+<section class="sec2"><h2>Popular kits</h2><div class="grid">''' + ''.join(feat) + '''</div><p class="more"><a class="btn ghost" href="gear.html">Browse all gear</a></p></section>
 <section class="sec2"><h2>How booking works</h2><ol class="steps">
-<li><b>Build your list</b>Add gear on the rates page, or paste the list you already have. We work out the crew from your gear.</li>
-<li><b>Send it to us</b>Submit and send it to our Messenger page. Your list is already typed in.</li>
-<li><b>Get your quote</b>We confirm availability and send a packaged quote, rental agreement and billing statement.</li>
-<li><b>Shoot</b>Pick up from North Caloocan or ask about delivery. Our operator comes with the gear.</li>
+<li><b>Build your list</b>Add gear, or paste your list.</li>
+<li><b>Send it to us</b>Send it to our Messenger page.</li>
+<li><b>Get your quote</b>We confirm and send your quote.</li>
+<li><b>Shoot</b>Pick up or delivery, operator included.</li>
 </ol></section>
-<section class="sec2 trust"><details class="fold" open><summary><h2>Productions we work with</h2></summary><div class="logos">''' + CLIENT_LOGOS + '''</div><p class="note">From Metro Manila agencies and studios to international productions, including Eccholine, a production company from Belgium.</p></details></section>
-<section class="sec2"><details class="fold" open><summary><h2>More than a rental house</h2></summary><p class="sub">Boutique in scale, complete in capability. The value is not only the gear. It is a team that knows how a Philippine shoot actually moves.</p><div class="why">
-<div><b>Package</b><p>We build a camera, lens, lighting and grip package that fits your production, with media, monitors, batteries and adapters included.</p></div>
-<div><b>People</b><p>Operators, technicians, grips and caretakers go out with the gear. We work out the crew from your list.</p></div>
-<div><b>Logistics</b><p>Pull-out, transport, setup and returns are handled, with every item accounted for.</p></div>
-<div><b>Flexibility</b><p>From a focused unit to multi-department packages, scaled to your shoot.</p></div>
+<section class="sec2 trust"><details class="fold" open><summary><h2>Productions we work with</h2></summary><div class="logos">''' + CLIENT_LOGOS + '''</div></details></section>
+<section class="sec2"><details class="fold" open><summary><h2>More than a rental house</h2></summary><div class="why">
+<div><b>Package</b><p>Built around your shoot, accessories included.</p></div>
+<div><b>People</b><p>Operators and crew go out with the gear.</p></div>
+<div><b>Logistics</b><p>Pull-out, setup and returns handled.</p></div>
+<div><b>Flexibility</b><p>From a small unit to full departments.</p></div>
 </div></details></section>
 %%LEAD%%
-<section class="sec2 band"><div><h2>For production companies</h2><p>Accounting needs our company documents? We send DTI, BIR 2303 and other papers on request, and issue BIR-registered invoices.</p></div>
+<section class="sec2 band"><div><h2>For production companies</h2><p>Company documents and BIR-registered invoices on request.</p></div>
 <ul><li>Rental agreement and billing statement per job</li><li>Payment by BPI bank transfer</li><li>Multi-day and package rates</li><li><a href="%%MSG%%">Request our company documents</a></li></ul></section>
-<section class="sec2 band"><div><h2>Students</h2><p>Students from any school get 50% off equipment rental. Show a valid school ID.</p></div><div><a class="btn" href="terms.html#students">Student rates</a></div></section>
+<section class="sec2 band"><div><h2>Students</h2><p>50% off equipment with a valid school ID.</p></div><div><a class="btn" href="terms.html#students">Student rates</a></div></section>
 </main>
 <style>.foot3{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:13px;margin-top:34px}.foot3 a{color:var(--mute);padding:4px 0}.foot3+.foot2{margin-top:22px}</style><div class="foot3 wrap"><a href="camera-rental-manila.html">Camera rental</a><a href="cinema-lens-rental-philippines.html">Lens rental</a><a href="lighting-equipment-rental-manila.html">Lighting rental</a><a href="grip-equipment-rental-philippines.html">Grip rental</a><a href="gimbal-rental-manila.html">Gimbal rental</a><a href="video-village-rental-manila.html">Video village</a><a href="camera-crew-rental-philippines.html">Crew</a></div>
 <footer class="wrap foot2"><span>Arrowhead Cinepoint Audio Visual Rental · Caloocan City, Metro Manila</span><a href="gear.html">Gear &amp; rates</a><a href="terms.html">Rental terms</a><a href="terms.html#privacy">Privacy</a><a href="faq.html">FAQ</a><a href="%%MSG%%">Messenger</a><a href="''' + esc(CONTACT['facebook']) + '''">Facebook</a><a href="https://www.instagram.com/arrowhead.cinepoint/">Instagram</a><small class="dev2">Website developed by Adam Dumaguin in New Zealand, 2026</small></footer>
