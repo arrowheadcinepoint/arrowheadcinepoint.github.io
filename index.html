@@ -60,6 +60,8 @@ footer.wrap{padding-top:22px;padding-bottom:110px}
 .mm .mhome{margin-top:4px}.mm .mq{background:#fff;color:#1f1f1f;text-align:center;border-radius:99px;border:0;padding:14px;margin:8px 0 4px;font-size:16px}
 .mm .mf{margin-top:auto;padding-top:28px}.mm .mf .mt{font:500 14px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;color:#cfcfcf;border:0;padding:8px 0}
 html.nolock{overflow:hidden}
+.stk{display:flex;width:fit-content;align-items:center;gap:6px;font-size:12px;font-weight:600;color:#2f7d4f;margin-top:3px}.stk i{width:7px;height:7px;border-radius:50%;background:#34a265;box-shadow:0 0 0 3px rgba(52,162,101,.18)}
+@media(prefers-color-scheme:dark){.stk{color:#6fcf97}}body.compact .stk{display:none}
 @media (prefers-reduced-motion:no-preference){.mopen .mm>*{animation:mmIn .4s cubic-bezier(.2,.8,.2,1) backwards;animation-delay:calc(90ms + var(--j,0)*45ms)}@keyframes mmIn{from{opacity:0;transform:translateX(16px)}}}
 @media(max-width:760px){.topnav .dnav{display:none}.hb{display:flex}.topnav .logo{margin-right:auto}.topnav .wrap{flex-wrap:nowrap!important}.topnav a.msg{font-size:12.5px;padding:8px 12px}}
 @media(min-width:761px){.mm,.mb{display:none!important}}
@@ -125,7 +127,7 @@ dialog.closing::backdrop{animation:bdOut .16s ease-in forwards}
 .tag{margin:0 0 14px;color:var(--acc);font-weight:600;font-size:12.5px;letter-spacing:.08em;text-transform:uppercase}.brand{display:flex;align-items:center;gap:12px;margin-bottom:clamp(22px,4vw,40px)}.brand img{width:48px;height:auto}.brand span{font-weight:600;font-size:15px;letter-spacing:.02em}
 .hero h1{margin:0;font-size:clamp(30px,6vw,60px);line-height:1.06;font-weight:600;letter-spacing:-.02em;max-width:16ch;text-wrap:balance}
 .hero p.lead{color:#d6d6d6;font-size:clamp(15px,1.8vw,18px);max-width:620px;margin:16px 0 22px}
-.hero .cta{display:flex;flex-wrap:wrap;gap:10px}.hero .btn{background:#fff;color:#1f1f1f;border-color:#fff}.hero .btn.ghost{background:transparent;color:#fff;border-color:#666}
+.hero .cta{display:flex;flex-wrap:wrap;gap:10px}.trusted{margin:22px 0 0;color:#bdbdbd;font-size:13px;letter-spacing:.01em}.trusted b{color:#e6e6e6;font-weight:600}.hero .btn{background:#fff;color:#1f1f1f;border-color:#fff}.hero .btn.ghost{background:transparent;color:#fff;border-color:#666}
 .facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:1px;background:#333;border-top:1px solid #333}.facts div{background:var(--plate);padding:16px max(4vw,14px)}.facts b{display:block;font-size:22px;font-weight:600}.facts span{color:#bdbdbd;font-size:13px}
 .why{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}.why div{border:1px solid var(--line);border-radius:12px;padding:16px}.why b{display:block;font-size:15.5px;margin-bottom:4px}.why p{margin:0;color:var(--mute);font-size:14px}
 .steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;counter-reset:s;list-style:none;padding:0;margin:0}.steps li{counter-increment:s;background:var(--sand);border-radius:12px;padding:16px;font-size:14px}.steps li::before{content:counter(s);display:inline-grid;place-items:center;width:26px;height:26px;border-radius:99px;background:var(--acc);color:#1f1f1f;font-weight:600;margin-bottom:8px}.steps b{display:block;font-size:15px;margin-bottom:2px}
@@ -168,6 +170,7 @@ window.addEventListener('resize',closeAll)})()</script></header>
 <h1>Camera, lighting and grip rental. Crew included.</h1>
 <p class="lead">For films, commercials and music videos across Metro Manila.</p>
 <div class="cta"><a class="btn" href="gear.html#paste">Request a quote</a><a class="btn ghost" href="gear.html">See gear and day rates</a><a class="btn ghost" href="https://m.me/61586393670468">Message us</a></div>
+<p class="trusted">Trusted by <b>Pizzabox Productions</b> · <b>Arcade</b> · <b>FR:GM:NT</b> · <b>Ilaya Ilaya</b> · <b>This Side Up</b></p>
 </div></div>
 <script>try{if(matchMedia('(prefers-reduced-motion: reduce)').matches){const v=document.getElementById('reel');v.removeAttribute('autoplay');v.pause()}}catch(e){}</script>
 <div class="facts"><div><b>132+</b><span>full-unit production bookings in 2026</span></div><div><b>100+</b><span>crew deployed every month</span></div><div><b>20</b><span>shoots a month on average</span></div><div><b>240</b><span>items you can rent</span></div></div>
