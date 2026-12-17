@@ -862,7 +862,7 @@ def nav_html(path):
     ph = CONTACT.get('phone') or ''
     phl = f'<a class="mt" href="tel:{ph.replace(" ", "")}">{ph}</a>' if ph else ''
     mob = (f'<button type="button" class="mx" aria-label="Close menu"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 2l14 14M16 2L2 16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>'
-           f'<a class="mhome" href="{p or "./"}">Home</a><p class="mh">Rent</p><a class="mq" href="{p}gear.html#paste" data-paste>Request a quote</a><a href="{p}gear.html">Gear &amp; rates</a>'
+           f'<a class="mhome" href="{p or "./"}">Home</a><p class="mh">Rent</p><a href="{p}gear.html#paste" data-paste>Paste a gear list</a><a href="{p}gear.html">Gear &amp; rates</a>'
            f'<p class="mh">Work</p><a href="{prod}">Productions we work with</a>'
            f'<p class="mh">Info</p><a href="{p}terms.html">Terms &amp; student rates</a><a href="{p}faq.html">FAQ</a>'
            f'<div class="mf"><a class="mt" href="%%MSG%%">Message us on Messenger</a>{phl}</div>')
