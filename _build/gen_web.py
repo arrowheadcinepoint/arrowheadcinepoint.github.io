@@ -93,6 +93,8 @@ footer.wrap{padding-top:22px;padding-bottom:110px}
 .mm .mhome{margin-top:4px}.mm .mq{background:#fff;color:#1f1f1f;text-align:center;border-radius:99px;border:0;padding:14px;margin:8px 0 4px;font-size:16px}
 .mm .mf{margin-top:auto;padding-top:28px}.mm .mf .mt{font:500 14px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;color:#cfcfcf;border:0;padding:8px 0}
 html.nolock{overflow:hidden}
+.stk{display:flex;width:fit-content;align-items:center;gap:6px;font-size:12px;font-weight:600;color:#2f7d4f;margin-top:3px}.stk i{width:7px;height:7px;border-radius:50%;background:#34a265;box-shadow:0 0 0 3px rgba(52,162,101,.18)}
+@media(prefers-color-scheme:dark){.stk{color:#6fcf97}}body.compact .stk{display:none}
 @media (prefers-reduced-motion:no-preference){.mopen .mm>*{animation:mmIn .4s cubic-bezier(.2,.8,.2,1) backwards;animation-delay:calc(90ms + var(--j,0)*45ms)}@keyframes mmIn{from{opacity:0;transform:translateX(16px)}}}
 @media(max-width:760px){.topnav .dnav{display:none}.hb{display:flex}.topnav .logo{margin-right:auto}.topnav .wrap{flex-wrap:nowrap!important}.topnav a.msg{font-size:12.5px;padding:8px 12px}}
 @media(min-width:761px){.mm,.mb{display:none!important}}
@@ -433,7 +435,8 @@ function table(b,sec){
       if(j===0){
         const sp=c[7]?`<span class="sp">${esc(c[7])}</span>`:'';
         const tag=r.p&&k!=='matrix'?'<span class="tag">Set</span>':'';
-        v=`<span class="it">${ph?`<img class="th" src="${esc(ph.t)}" alt="" loading="lazy" decoding="async">`:''}<span class="nm"><b>${v}${tag}</b>${sp}${ph?'<button type="button" class="more">Photo and details</button>':''}</span></span>`;
+        const stk=max>0?`<span class="stk"><i></i>${max===1?'1 unit':max+' units'} in stock</span>`:'';
+        v=`<span class="it">${ph?`<img class="th" src="${esc(ph.t)}" alt="" loading="lazy" decoding="async">`:''}<span class="nm"><b>${v}${tag}</b>${sp}${stk}${ph?'<button type="button" class="more">Photo and details</button>':''}</span></span>`;
       }
       return `<td class="${cl}" data-l="${esc(REN[h[j]]||h[j])}">${v}</td>`}).join('');
     if(k==='crew'){o.push(`<tr class="i" data-k="${esc(name)}">${tds}<td class="add"><span class="asg">Assigned by us</span></td></tr>`);continue}

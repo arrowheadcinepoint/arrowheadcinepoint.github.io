@@ -149,7 +149,7 @@ HOME = head('Arrowhead Cinepoint · Camera, lighting and grip rental in Metro Ma
 .tag{margin:0 0 14px;color:var(--acc);font-weight:600;font-size:12.5px;letter-spacing:.08em;text-transform:uppercase}.brand{display:flex;align-items:center;gap:12px;margin-bottom:clamp(22px,4vw,40px)}.brand img{width:48px;height:auto}.brand span{font-weight:600;font-size:15px;letter-spacing:.02em}
 .hero h1{margin:0;font-size:clamp(30px,6vw,60px);line-height:1.06;font-weight:600;letter-spacing:-.02em;max-width:16ch;text-wrap:balance}
 .hero p.lead{color:#d6d6d6;font-size:clamp(15px,1.8vw,18px);max-width:620px;margin:16px 0 22px}
-.hero .cta{display:flex;flex-wrap:wrap;gap:10px}.hero .btn{background:#fff;color:#1f1f1f;border-color:#fff}.hero .btn.ghost{background:transparent;color:#fff;border-color:#666}
+.hero .cta{display:flex;flex-wrap:wrap;gap:10px}.trusted{margin:22px 0 0;color:#bdbdbd;font-size:13px;letter-spacing:.01em}.trusted b{color:#e6e6e6;font-weight:600}.hero .btn{background:#fff;color:#1f1f1f;border-color:#fff}.hero .btn.ghost{background:transparent;color:#fff;border-color:#666}
 .facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:1px;background:#333;border-top:1px solid #333}.facts div{background:var(--plate);padding:16px max(4vw,14px)}.facts b{display:block;font-size:22px;font-weight:600}.facts span{color:#bdbdbd;font-size:13px}
 .why{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}.why div{border:1px solid var(--line);border-radius:12px;padding:16px}.why b{display:block;font-size:15.5px;margin-bottom:4px}.why p{margin:0;color:var(--mute);font-size:14px}
 .steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;counter-reset:s;list-style:none;padding:0;margin:0}.steps li{counter-increment:s;background:var(--sand);border-radius:12px;padding:16px;font-size:14px}.steps li::before{content:counter(s);display:inline-grid;place-items:center;width:26px;height:26px;border-radius:99px;background:var(--acc);color:#1f1f1f;font-weight:600;margin-bottom:8px}.steps b{display:block;font-size:15px;margin-bottom:2px}
@@ -183,6 +183,7 @@ HOME = head('Arrowhead Cinepoint · Camera, lighting and grip rental in Metro Ma
 <h1>Camera, lighting and grip rental. Crew included.</h1>
 <p class="lead">For films, commercials and music videos across Metro Manila.</p>
 <div class="cta"><a class="btn" href="gear.html#paste">Request a quote</a><a class="btn ghost" href="gear.html">See gear and day rates</a><a class="btn ghost" href="%%MSG%%">Message us</a></div>
+<p class="trusted">Trusted by %%TRUSTED%%</p>
 </div></div>
 <script>try{if(matchMedia('(prefers-reduced-motion: reduce)').matches){const v=document.getElementById('reel');v.removeAttribute('autoplay');v.pause()}}catch(e){}</script>
 <div class="facts"><div><b>132+</b><span>full-unit production bookings in 2026</span></div><div><b>100+</b><span>crew deployed every month</span></div><div><b>20</b><span>shoots a month on average</span></div><div><b>''' + str(n_items) + '''</b><span>items you can rent</span></div></div>
@@ -225,6 +226,14 @@ LEAD_HTML = ('<section class="sec2 lead2"><div><h2>Run by filmmakers</h2><p>Arro
   'with a team that is on set every week. We prepare each package the way we would want it on our own shoots.</p></div>'
   '<div><p style="font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase">Recognition</p><ul>'
   '<li>Best Cinematographer, Cinemalaya 2026</li><li>Best Screenplay, FAMAS 2025</li><li>Film Ambassador of the Philippines, 2022</li></ul></div></section>\n')
+TRUST_N = [n for n in CL_ORDER if n in CL and n not in ('Eccholine', 'Equinox Manila')][:5]
+HOME = HOME.replace('%%TRUSTED%%', ' · '.join(f'<b>{esc(n)}</b>' for n in TRUST_N))
+try: QUOTES = json.load(open(D + 'testimonials.json'))
+except Exception: QUOTES = []
+if QUOTES:
+    qh = ''.join(f'<figure class="tq"><blockquote>{esc(q["quote"])}</blockquote><figcaption><b>{esc(q["name"])}</b>{(", " + esc(q["role"])) if q.get("role") else ""}</figcaption></figure>' for q in QUOTES[:3])
+    HOME = HOME.replace('<section class="sec2"><details class="fold" open><summary><h2>More than a rental house', '<section class="sec2"><h2>What clients say</h2><div class="tqs">' + qh + '</div></section>\n<section class="sec2"><details class="fold" open><summary><h2>More than a rental house', 1)
+    HOME = HOME.replace('.more{margin-top:14px}', '.more{margin-top:14px}.tqs{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}.tq{margin:0;border:1px solid var(--line);border-top:2px solid var(--acc);border-radius:12px;padding:18px}.tq blockquote{margin:0 0 12px;font-size:16px;line-height:1.5}.tq figcaption{font-size:13px;color:var(--mute)}.tq figcaption b{color:var(--ink)}', 1)
 HOME = HOME.replace('%%LEAD%%', LEAD_HTML)
 open(D + 'web/index.html', 'w').write(fill(HOME, 'Arrowhead Cinepoint · Camera, lighting and grip rental in Metro Manila',
      'Camera, cinema lens, lighting, grip, car rig and crew rental in Metro Manila. Live day rates, paste your gear list, and get a quote on Messenger. North Caloocan.', ''))
@@ -271,7 +280,7 @@ for it in ITEMS:
 <main class="wrap">
 <p class="crumb"><a href="../">Home</a> › <a href="../gear.html#c=''' + slug(secname) + '''">''' + esc(secname) + '''</a> › ''' + esc(n) + '''</p>
 <div class="item"><div class="pic">''' + (f'<img src="{esc(img)}" alt="{esc(n)}">' if img else '') + '''</div>
-<div><h1>''' + esc(n) + '''</h1>''' + (f'<p class="spec">{esc(it["spec"])}</p>' if it['spec'] else '') + '''
+<div><h1>''' + esc(n) + '''</h1>''' + (f'<p class="stk"><i></i>{esc(it["qty"])} {"unit" if it["qty"]=="1" else "units"} in stock</p>' if it.get('qty','').isdigit() and int(it['qty'])>0 else '') + (f'<p class="spec">{esc(it["spec"])}</p>' if it['spec'] else '') + '''
 <table>''' + tbl + '''</table>
 <div class="acts"><a class="btn" href="../gear.html#add=''' + hc(n) + '''">Add to my list</a><a class="btn ghost" href="%%MSG%%">Ask on Messenger</a></div>
 <p class="fine">Day rate per 14-hour shoot day in Philippine Peso. Package and multi-day discounts apply. Students get 50% off equipment. Product photo for reference.</p></div></div>
