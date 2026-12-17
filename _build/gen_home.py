@@ -75,7 +75,7 @@ COMMON_CSS = '''<style>
 .card:hover{border-color:var(--ink)}.card .ph{aspect-ratio:4/3;background:#fff;border-radius:8px;display:flex;align-items:center;justify-content:center;overflow:hidden}.card .ph img{width:86%;height:86%;object-fit:contain}
 .card b{font-size:14.5px;line-height:1.3}.card small{color:var(--mute);font-size:12.5px}.card .pr{font-weight:600;font-size:13.5px;margin-top:auto}
 @media(max-width:520px){.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.card{padding:8px}.card b{font-size:13px}.card small{display:none}.top .links a{font-size:12px;padding:5px 10px;min-height:32px}}
-.catg{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px}
+.catg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}@media(max-width:900px) and (min-width:521px){.catg{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .cat2{display:grid;grid-template-columns:44px minmax(0,1fr);grid-template-rows:auto auto;column-gap:10px;align-items:center;padding:6px 10px 6px 6px;border:1px solid var(--line);border-radius:10px;text-decoration:none;color:inherit;min-height:56px}.cat2:hover{border-color:var(--ink)}
 .cat2 .ci{grid-row:1/3;width:44px;height:44px;background:#fff;border-radius:6px;display:flex;align-items:center;justify-content:center;overflow:hidden}.cat2 .ci img{width:92%;height:92%;object-fit:contain}
 .cat2 b{font-size:13px;line-height:1.2;align-self:end}.cat2 small{color:var(--mute);font-size:11.5px;align-self:start}
@@ -160,45 +160,47 @@ HOME = head('Arrowhead Cinepoint · Camera, lighting and grip rental in Metro Ma
 .wkb{padding:12px 14px 14px;display:flex;flex-direction:column;gap:2px}.wkb b{font-size:16px}.wkb small{color:var(--mute);font-size:12.5px}
 .chips2{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 6px}.chip{font-size:12px;font-weight:500;border:1px solid var(--line);border-radius:99px;padding:3px 9px;text-decoration:none}.chip:hover{border-color:var(--ink)}
 .ig{font-size:12.5px;font-weight:600;margin-top:auto;padding-top:4px}
-.more{margin-top:14px}
+.more{margin-top:14px}.fold summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center}.fold summary::-webkit-details-marker{display:none}.fold summary h2{margin:0 0 8px}.fold summary::after{content:'+';font-size:22px;font-weight:500;display:none;padding:0 6px}.fold[open] summary::after{content:'\\2212'}@media(max-width:700px){.fold summary::after{display:block}}.qband .qb{display:flex;flex-wrap:wrap;gap:8px}
 .logos{background:var(--plate);border-radius:14px;overflow:hidden;display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:1px;border:1px solid #2e2e2e;background:#2e2e2e}.logos div{display:flex;align-items:center;justify-content:center;min-height:104px;padding:22px 20px;background:var(--plate);transition:background .2s}.logos div:hover{background:#262626}.logos img{max-width:100%;max-height:44px;width:auto;height:auto;opacity:.8;transition:opacity .2s}.logos div:hover img{opacity:1}.logos div.wide img{max-height:52px}.trust .note{margin:14px 0 0;color:var(--mute);font-size:13.5px}
 .tgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}.tgrid div{border-top:2px solid var(--ink);padding-top:10px}.tgrid small{display:block;font-size:11.5px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);margin-bottom:4px}.tgrid p{margin:0;font-size:15.5px;font-weight:600;line-height:1.5}
 .films{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}.films div{background:var(--plate);color:#fff;border-radius:12px;padding:18px 16px}.films b{display:block;font-size:18px;font-weight:600}.films span{color:#bdbdbd;font-size:13.5px}
 .lead2{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px;align-items:start;border:1px solid var(--line);border-radius:14px;padding:clamp(18px,3vw,28px)}.lead2 h2{margin:0 0 6px}.lead2 p{margin:0 0 8px;color:var(--mute)}.lead2 ul{margin:0;padding-left:18px;font-size:14.5px}
-.herovid{position:relative;overflow:hidden;background:#1f1f1f}.herovid video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0}.herovid:before{content:'';position:absolute;inset:0;z-index:1;background:linear-gradient(180deg,rgba(15,15,15,.45),rgba(15,15,15,.58))}.herovid .wrap{position:relative;z-index:2}.hero h1,.hero p.lead,.hero p.tag{text-shadow:0 1px 14px rgba(0,0,0,.45)}.hero p.lead{color:#e6e6e6}
+.herovid{position:relative;overflow:hidden;background:#1f1f1f;min-height:min(80vh,620px);display:flex;align-items:center}.herovid .wrap{width:100%}@media(max-width:700px){.herovid{min-height:0}}.herovid video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0}.herovid:before{content:'';position:absolute;inset:0;z-index:1;background:linear-gradient(180deg,rgba(15,15,15,.28),rgba(15,15,15,.5))}.herovid .wrap{position:relative;z-index:2}.hero h1,.hero p.lead,.hero p.tag{text-shadow:0 1px 14px rgba(0,0,0,.45)}.hero p.lead{color:#e6e6e6}
 </style></head><body>
 <header class="hero"><div class="herovid"><video id="reel" autoplay muted loop playsinline preload="metadata" poster="photos/bumper-poster.jpg" aria-hidden="true"><source src="video/arrowhead-bumper-720.mp4" media="(max-width:700px)" type="video/mp4"><source src="video/arrowhead-bumper.mp4" type="video/mp4"></video><div class="wrap">
 <p class="tag">Where every shot hits the mark</p>
 <h1>Camera, lighting and grip rental, with the crew to run it.</h1>
 <p class="lead">Cinema cameras, lens sets, LED lighting, gimbals, car rigs and video village for films, commercials and music videos across Metro Manila. Based in North Caloocan.</p>
-<div class="cta"><a class="btn" href="gear.html">See gear and day rates</a><a class="btn ghost" href="gear.html#paste">Paste your gear list</a><a class="btn ghost" href="%%MSG%%">Message us</a></div>
+<div class="cta"><a class="btn" href="gear.html#paste">Request a quote</a><a class="btn ghost" href="gear.html">See gear and day rates</a><a class="btn ghost" href="%%MSG%%">Message us</a></div>
 </div></div>
 <script>try{if(matchMedia('(prefers-reduced-motion: reduce)').matches){const v=document.getElementById('reel');v.removeAttribute('autoplay');v.pause()}}catch(e){}</script>
 <div class="facts"><div><b>132+</b><span>full-unit production bookings in 2026</span></div><div><b>100+</b><span>crew deployed every month</span></div><div><b>20</b><span>shoots a month on average</span></div><div><b>''' + str(n_items) + '''</b><span>items you can rent</span></div></div>
 </header>
 <main class="wrap">
 <section class="sec2"><h2>What we rent</h2><p class="sub">Every rate is live from our rate sheet. Tap a category to see the gear and add it to your list.</p><div class="catg">''' + ''.join(cats) + '''</div></section>
+<section class="sec2 band qband"><div><h2>Got a gear list? Get your quote today.</h2><p>Paste what you have and we match it to our rate card, or message us and we put the package together.</p></div><div class="qb"><a class="btn" href="gear.html#paste">Paste your gear list</a> <a class="btn ghost" href="%%MSG%%">Message us</a></div></section>
 <section class="sec2"><h2>Popular kits</h2><p class="sub">The packages productions book most.</p><div class="grid">''' + ''.join(feat) + '''</div><p class="more"><a class="btn ghost" href="gear.html">Browse all gear</a></p></section>
-<section class="sec2 trust"><h2>Productions we work with</h2><div class="logos">''' + CLIENT_LOGOS + '''</div><p class="note">From Metro Manila agencies and studios to international productions, including Eccholine, a production company from Belgium.</p></section>
-<section class="sec2"><h2>More than a rental house</h2><p class="sub">Boutique in scale, complete in capability. The value is not only the gear. It is a team that knows how a Philippine shoot actually moves.</p><div class="why">
-<div><b>Package</b><p>We build a camera, lens, lighting and grip package that fits your production, with media, monitors, batteries and adapters included.</p></div>
-<div><b>People</b><p>Operators, technicians, grips and caretakers go out with the gear. We work out the crew from your list.</p></div>
-<div><b>Logistics</b><p>Pull-out, transport, setup and returns are handled, with every item accounted for.</p></div>
-<div><b>Flexibility</b><p>From a focused unit to multi-department packages, scaled to your shoot.</p></div>
-</div></section>
-%%LEAD%%
 <section class="sec2"><h2>How booking works</h2><ol class="steps">
 <li><b>Build your list</b>Add gear on the rates page, or paste the list you already have. We work out the crew from your gear.</li>
 <li><b>Send it to us</b>Submit and send it to our Messenger page. Your list is already typed in.</li>
 <li><b>Get your quote</b>We confirm availability and send a packaged quote, rental agreement and billing statement.</li>
 <li><b>Shoot</b>Pick up from North Caloocan or ask about delivery. Our operator comes with the gear.</li>
 </ol></section>
+<section class="sec2 trust"><details class="fold" open><summary><h2>Productions we work with</h2></summary><div class="logos">''' + CLIENT_LOGOS + '''</div><p class="note">From Metro Manila agencies and studios to international productions, including Eccholine, a production company from Belgium.</p></details></section>
+<section class="sec2"><details class="fold" open><summary><h2>More than a rental house</h2></summary><p class="sub">Boutique in scale, complete in capability. The value is not only the gear. It is a team that knows how a Philippine shoot actually moves.</p><div class="why">
+<div><b>Package</b><p>We build a camera, lens, lighting and grip package that fits your production, with media, monitors, batteries and adapters included.</p></div>
+<div><b>People</b><p>Operators, technicians, grips and caretakers go out with the gear. We work out the crew from your list.</p></div>
+<div><b>Logistics</b><p>Pull-out, transport, setup and returns are handled, with every item accounted for.</p></div>
+<div><b>Flexibility</b><p>From a focused unit to multi-department packages, scaled to your shoot.</p></div>
+</div></details></section>
+%%LEAD%%
 <section class="sec2 band"><div><h2>For production companies</h2><p>Accounting needs our company documents? We send DTI, BIR 2303 and other papers on request, and issue BIR-registered invoices.</p></div>
 <ul><li>Rental agreement and billing statement per job</li><li>Payment by BPI bank transfer</li><li>Multi-day and package rates</li><li><a href="%%MSG%%">Request our company documents</a></li></ul></section>
 <section class="sec2 band"><div><h2>Students</h2><p>Students from any school get 50% off equipment rental. Show a valid school ID.</p></div><div><a class="btn" href="terms.html#students">Student rates</a></div></section>
 </main>
 <style>.foot3{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:13px;margin-top:34px}.foot3 a{color:var(--mute);padding:4px 0}.foot3+.foot2{margin-top:22px}</style><div class="foot3 wrap"><a href="camera-rental-manila.html">Camera rental</a><a href="cinema-lens-rental-philippines.html">Lens rental</a><a href="lighting-equipment-rental-manila.html">Lighting rental</a><a href="grip-equipment-rental-philippines.html">Grip rental</a><a href="gimbal-rental-manila.html">Gimbal rental</a><a href="video-village-rental-manila.html">Video village</a><a href="camera-crew-rental-philippines.html">Crew</a></div>
 <footer class="wrap foot2"><span>Arrowhead Cinepoint Audio Visual Rental · Caloocan City, Metro Manila</span><a href="gear.html">Gear &amp; rates</a><a href="terms.html">Rental terms</a><a href="terms.html#privacy">Privacy</a><a href="faq.html">FAQ</a><a href="%%MSG%%">Messenger</a><a href="''' + esc(CONTACT['facebook']) + '''">Facebook</a><a href="https://www.instagram.com/arrowhead.cinepoint/">Instagram</a><small class="dev2">Website developed by Adam Dumaguin in New Zealand, 2026</small></footer>
+<script>try{if(matchMedia('(max-width:700px)').matches)document.querySelectorAll('details.fold').forEach(d=>d.open=false)}catch(e){}</script>
 <script>{const h=location.hash;if(/^#(l|list|add|c|q)=/.test(h))location.replace('gear.html'+h)}</script>
 </body></html>'''
 LEAD_HTML = ('<section class="sec2 lead2"><div><h2>Run by filmmakers</h2><p>Arrowhead is led by cinematographer and filmmaker Adam Dumaguin, '

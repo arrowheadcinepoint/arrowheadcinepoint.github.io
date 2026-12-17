@@ -48,7 +48,7 @@ HEAD = '''<!DOCTYPE html>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:ital,opsz,wght@0,6..12,400;0,6..12,500;0,6..12,600;0,6..12,700;0,6..12,800;1,6..12,400&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#141414);--ink:light-dark(#1f1f1f,#eeeeee);--mute:light-dark(#6b6b6b,#a3a3a3);--line:light-dark(#e6e6e6,#2c2c2c);--sand:light-dark(#f4f1ea,#1d1b18);--pkg:light-dark(#fbf7ef,#1f1c17);--head:light-dark(#efefef,#222);--plate:#1f1f1f;--btn:light-dark(#1f1f1f,#eeeeee);--btnink:light-dark(#fff,#141414)}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#141414);--ink:light-dark(#1f1f1f,#eeeeee);--mute:light-dark(#595959,#a8a8a8);--line:light-dark(#e6e6e6,#2c2c2c);--sand:light-dark(#f4f1ea,#1d1b18);--pkg:light-dark(#fbf7ef,#1f1c17);--head:light-dark(#efefef,#222);--plate:#1f1f1f;--btn:light-dark(#1f1f1f,#eeeeee);--btnink:light-dark(#fff,#141414)}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Avenir Next",Avenir,"Nunito Sans","Helvetica Neue",Arial,sans-serif;overflow-x:clip}
 .wrap{max-width:1120px;margin:0 auto;padding:0 max(4vw,14px)}
@@ -98,7 +98,7 @@ dialog.closing::backdrop{animation:bdOut .16s ease-in forwards}
 @media(max-width:640px){@keyframes dlgIn{from{opacity:.4;transform:translateY(60px)}}@keyframes dlgOut{to{opacity:0;transform:translateY(60px)}}}
 .btn,.tb,.ab,.stp button,.cgrid button,.chips button,.topnav a,.fab,.cat2,.card,.chip{transition:transform .12s ease,border-color .15s,background-color .15s,box-shadow .2s}
 .btn:active,.tb:active,.ab:active,.stp button:active,.cgrid button:active,.chips button:active,.fab:active,.cat2:active,.card:active{transform:scale(.96)}
-@media(hover:hover){.card:hover,.cat2:hover,.cgrid button:hover{transform:translateY(-2px);box-shadow:0 6px 18px rgba(0,0,0,.08)}}
+@media(hover:hover){.card:hover,.cat2:hover,.cgrid button:hover{transform:translateY(-2px);box-shadow:0 6px 18px rgba(0,0,0,.08)}.card:hover,.cat2:hover,.cgrid button:hover,.btn:hover{border-color:var(--ink)}.btn:not(.ghost):hover{opacity:.88}.btn.ghost:hover{background:var(--sand)}.t tr.i:hover td{background:var(--sand)}body.tiles .t tr.i:hover{transform:translateY(-2px);box-shadow:0 6px 18px rgba(0,0,0,.1)}}.btn:focus-visible,.card:focus-visible,.cat2:focus-visible{outline:2px solid var(--ink);outline-offset:2px}.btn:active,.cat2:active,.card:active{transform:scale(.97)}#addall{margin-left:6px}
 .stp.pop{animation:pop .22s cubic-bezier(.2,.9,.3,1.4)}
 @keyframes pop{from{transform:scale(.7);opacity:.3}}
 #fabn.bump{animation:bump .35s cubic-bezier(.2,.9,.3,1.6)}
@@ -161,7 +161,7 @@ INDEX = HEAD + '''</head><body>
 .chips button[aria-pressed=true]{background:var(--btn);color:var(--btnink);border-color:var(--btn)}
 #count{font-size:13px;color:var(--mute)}
 </style>
-<div class="bar"><div class="wrap"><span class="qw"><input id="q" type="search" placeholder="Search gear, e.g. FX6, Nanlite, gimbal" aria-label="Search the rate card" autocomplete="off"><button type="button" id="qx" aria-label="Clear search" hidden>×</button></span><span id="count" aria-live="polite"></span><button type="button" class="tb" id="pasteb">Paste a gear list</button><span class="vw" role="group" aria-label="Choose how the list looks"><button type="button" id="vphoto" aria-pressed="true">List</button><button type="button" id="vcompact" aria-pressed="false">Compact</button><button type="button" id="vtiles" aria-pressed="false">Tiles</button></span><div class="chips" id="chips" role="group" aria-label="Filter by category"></div></div></div>
+<div class="bar"><div class="wrap"><span class="qw"><input id="q" type="search" placeholder="Search gear, e.g. FX6, Nanlite, gimbal" aria-label="Search the rate card" autocomplete="off"><button type="button" id="qx" aria-label="Clear search" hidden>×</button></span><span id="count" aria-live="polite"></span><button type="button" class="tb hide" id="addall">Add all shown</button><button type="button" class="tb" id="pasteb">Paste a gear list</button><span class="vw" role="group" aria-label="Choose how the list looks"><button type="button" id="vphoto" aria-pressed="true">List</button><button type="button" id="vcompact" aria-pressed="false">Compact</button><button type="button" id="vtiles" aria-pressed="false">Tiles</button></span><div class="chips" id="chips" role="group" aria-label="Filter by category"></div></div></div>
 
 <style>
 .sec h2{margin:34px 0 10px;font-size:clamp(20px,2.6vw,26px);font-weight:600}
@@ -281,7 +281,7 @@ body.compact .th,body.compact .sp,body.compact .more,body.compact .cats,body.com
 </style>
 <dialog id="pd" aria-label="Product details"><button class="x" data-close aria-label="Close">×</button><div class="pimg"><img id="pdi" alt=""></div><div class="pb"><h3 id="pdn"></h3><p class="pr" id="pdp"></p><p class="spx" id="pds"></p><p class="inc" id="pdc"></p><p class="op" id="pdo"></p><div class="acts"><button class="btn" id="pda">Add to my list</button><a class="btn ghost" href="%%MSG%%">Ask on Messenger</a><a class="btn ghost" id="pdl" href="#">Full page</a></div><p class="note2">Product photo for reference. Actual kit may differ slightly.</p></div></dialog>
 
-<button class="fab hide" id="fab" aria-haspopup="dialog">My list <span class="cnt" id="fabn">0</span></button>
+<button class="fab hide" id="fab" aria-haspopup="dialog">My list <span class="cnt" id="fabn">0</span><span id="fabt"></span></button>
 <dialog id="cart" aria-label="My gear list"><button class="x" data-close aria-label="Close">×</button><div class="cb">
 <h3>My gear list</h3><p class="lead">Send this list to us and we will reply with your quote.</p>
 <ul class="cl" id="cl"></ul><p class="empty hide" id="cempty">Your list is empty. Tap + Add next to any item, or <button type="button" class="linkb" id="pasteb3">paste a gear list</button>.</p>
@@ -439,8 +439,12 @@ function run(){
   }
   $('#count').textContent=v?total+(total===1?' match':' matches'):'';
   $('#none').classList.toggle('hide',total>0);
+  const rows=(v||filter)?[...document.querySelectorAll('.sec:not(.hide) tr.i:not(.hide) .adw')]:[];
+  const ks=rows.map(w=>w.dataset.k).filter(k=>ITEMS[k]&&ITEMS[k].kind!=='crew'&&ITEMS[k].opts[0].p);
+  const ab=$('#addall');ab.classList.toggle('hide',!(ks.length>1&&ks.length<=30));ab.textContent='Add all '+ks.length+' shown';ab._ks=ks;
 }
 $('#q').addEventListener('input',run);
+$('#addall').addEventListener('click',()=>{const ks=$('#addall')._ks||[];let n=0;for(const k of ks){if(!cart.find(x=>x.n===k)){cart.push({n:k,o:0,q:1});n++}}save();toast(n?`Added ${n} items to your list`:'Already in your list')});
 const qxSync=()=>{$('#qx').hidden=!$('#q').value};$('#q').addEventListener('input',qxSync);
 $('#qx').addEventListener('click',()=>{$('#q').value='';qxSync();run();$('#q').focus()});
 function setFilter(f){filter=f||'';for(const x of $('#chips').children)x.setAttribute('aria-pressed',x.dataset.f===filter);$('#q').value='';run();document.querySelectorAll('.sec').forEach(x=>{x.classList.remove('enter');if(!x.classList.contains('hide')){void x.offsetWidth;x.classList.add('enter')}});const bar=document.querySelector('.bar');window.scrollTo({top:bar.getBoundingClientRect().top+window.scrollY-1,behavior:'smooth'})}
@@ -461,7 +465,7 @@ function refreshAdds(){
   const qty={};for(const x of cart)qty[x.n]=(qty[x.n]||0)+x.q;
   for(const w of document.querySelectorAll('.adw')){const q=qty[w.dataset.k]||0,it=ITEMS[w.dataset.k];w.querySelector('.ab').classList.toggle('hide',q>0);const st=w.querySelector('.stp');const was=st.classList.contains('hide');st.classList.toggle('hide',!q);if(q&&was&&refreshAdds.ready){st.classList.remove('pop');void st.offsetWidth;st.classList.add('pop')}if(q){st.querySelector('.q').textContent=q;st.querySelector('[data-plus]').disabled=!!(it&&it.max&&q>=it.max)}}
   for(const b of document.querySelectorAll('#sugl [data-add],#pda')){}
-  const n=cart.reduce((a,x)=>a+x.q,0);const fn=$('#fabn');if(refreshAdds.ready&&String(n)!==fn.textContent&&n){fn.classList.remove('bump');void fn.offsetWidth;fn.classList.add('bump')}fn.textContent=n;refreshAdds.ready=true;$('#fab').classList.toggle('hide',!n);
+  const n=cart.reduce((a,x)=>a+x.q,0);const fn=$('#fabn');if(refreshAdds.ready&&String(n)!==fn.textContent&&n){fn.classList.remove('bump');void fn.offsetWidth;fn.classList.add('bump')}fn.textContent=n;refreshAdds.ready=true;{let eq=0;for(const x of cart){const it=ITEMS[x.n];if(!it||it.kind==='exp'||it.kind==='crew')continue;const o=it.opts[x.o]||it.opts[0];eq+=o.p*x.q}$('#fabt').textContent=eq?' · '+peso(eq)+' / day':''}$('#fab').classList.toggle('hide',!n);
   if($('#cart').open)drawCart();
 }
 function days(){return Math.max(1,parseInt($('#f_days').value)||1)}
