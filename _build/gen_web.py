@@ -247,7 +247,31 @@ dialog{border:0;padding:0;border-radius:12px;background:var(--bg);color:var(--in
 .fab{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:max(16px,env(safe-area-inset-bottom));z-index:20;display:inline-flex;align-items:center;gap:8px;min-height:52px;padding:12px 20px;border-radius:99px;border:0;background:var(--btn);color:var(--btnink);font:inherit;font-weight:600;font-size:15px;box-shadow:0 8px 24px rgba(0,0,0,.25);cursor:pointer}
 .fab .cnt{display:inline-grid;place-items:center;min-width:24px;height:24px;border-radius:99px;background:var(--btnink);color:var(--btn);font-size:13px;padding:0 6px}
 #cart{width:min(620px,96vw);max-height:94vh}
-#cart .cb{padding:20px 20px 22px;overflow:auto;max-height:94vh}
+#cart .cb{padding:20px 20px 0;overflow:auto;max-height:94vh}#cs2{padding-bottom:24px}#cs1{padding-bottom:6px}
+
+.chd{display:flex;align-items:center;gap:6px;padding-right:46px;margin:0 0 12px;min-height:40px}.chd h3{flex:1;margin:0!important}.chd h3 span{font-weight:500;color:var(--mute);font-size:16px}
+.cback{width:36px;height:36px;border:0;background:none;color:var(--ink);font-size:30px;line-height:1;cursor:pointer;margin-left:-8px;border-radius:99px}
+.cedit{border:0;background:none;color:var(--ink);font:inherit;font-size:14px;font-weight:500;cursor:pointer;padding:8px 6px}
+#cart [hidden]{display:none!important}
+.ccard{background:var(--bg);border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-bottom:14px}.ccard .cl{margin:0;border:0}
+.cl li.ci{display:block;position:relative;padding:0;overflow:hidden;border-bottom:1px solid var(--line);background:var(--bg)}.cl li.ci:last-child{border-bottom:0}
+.cis{display:flex;gap:12px;padding:14px;background:var(--bg);transition:transform .25s cubic-bezier(.2,.8,.2,1);position:relative;z-index:1}
+.cth{flex:0 0 84px;height:84px;border-radius:10px;background:#fff;border:1px solid var(--line);display:grid;place-items:center;overflow:hidden}.cth img{width:90%;height:90%;object-fit:contain}.cth:empty::before{content:"";width:34px;height:34px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23b3ad9f' stroke-width='1.3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3l8 4v10l-8 4-8-4V7zM12 11v10M4 7l8 4 8-4'/%3E%3C/svg%3E") center/contain no-repeat}
+.cmain{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}.cmain .cn{font-size:14.5px;font-weight:500;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.cmain select{align-self:flex-start;max-width:100%;border-radius:99px;background:var(--sand);padding:5px 10px;margin-top:2px}
+.cmain .cp{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px}.cmain .cp .rm{padding:2px 0;font-size:12px}
+.crow{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:2px}.cpr{font-size:16px;font-weight:700}.cpr small{font-size:11.5px;font-weight:500;color:var(--mute)}
+.cmain .qty button{width:32px;height:32px}
+.cl li.ci .cnote{margin-top:4px}
+.cdel{position:absolute;top:0;right:0;bottom:0;width:88px;border:0;background:#c0392b;color:#fff;font:inherit;font-size:15px;font-weight:600;cursor:pointer;z-index:0}
+.cl li.ci.sw .cis,.editing .cl li.ci .cis{transform:translateX(-88px)}
+.cbar{position:sticky;bottom:0;display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 -20px;padding:12px 20px calc(12px + env(safe-area-inset-bottom));background:var(--bg);border-top:1px solid var(--line);z-index:3}
+.cbt{display:flex;flex-direction:column;line-height:1.2}.cbt small{font-size:12px;color:var(--mute)}.cbt b{font-size:20px}.cbt .cbn{font-size:11px}
+.cbar .btn{min-width:140px;min-height:48px;font-size:16px}.cbar .btn:disabled{opacity:.4;cursor:not-allowed}
+#sug{border:0;padding:0;margin:0 0 14px}#sug h4{font-size:15px;margin:2px 0 10px}#sugl{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.sg{border:1px solid var(--line);border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:3px;min-width:0}.sg .sth{aspect-ratio:1;background:#fff;border-radius:8px;display:grid;place-items:center;overflow:hidden;margin-bottom:4px}.sg .sth img{width:88%;height:88%;object-fit:contain}.sg b{font-size:13px;line-height:1.25;font-weight:500;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.sg span{font-size:12.5px;color:var(--mute)}.sg .ab{margin-top:4px;width:100%}
+.invf{display:grid;gap:10px;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--sand)}
+@media(max-width:600px){#cart{width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;border-radius:0;margin:0}#cart .cb{height:100dvh;max-height:100dvh;padding:16px 16px 0}.cbar{margin:0 -16px;padding-inline:16px}#cs2{padding-bottom:24px}}
 #cart h3{margin:0 0 2px;font-size:20px;font-weight:600}#cart .lead{margin:0 0 14px;color:var(--mute);font-size:13.5px}
 .cl{list-style:none;margin:0 0 14px;padding:0;border-top:1px solid var(--line)}
 .cl li{display:grid;grid-template-columns:1fr auto auto;gap:6px 10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
@@ -329,12 +353,17 @@ body.compact .th,body.compact .sp,body.compact .more,body.compact .cats,body.com
 
 <button class="fab hide" id="fab" aria-haspopup="dialog"><span class="fth" id="fth"></span>My list <span class="cnt" id="fabn">0</span><span id="fabt"></span></button>
 <dialog id="cart" aria-label="My gear list"><button class="x" data-close aria-label="Close">×</button><div class="cb">
-<h3>My gear list</h3><p class="lead">Send this list to us and we will reply with your quote.</p>
-<ul class="cl" id="cl"></ul><p class="empty hide" id="cempty">Your list is empty. Tap + Add next to any item, or <button type="button" class="linkb" id="pasteb3">paste a gear list</button>.</p>
+<div class="chd"><button type="button" class="cback" id="cback" aria-label="Back to my list" hidden>‹</button><h3 id="cttl">My gear list <span id="cnum"></span></h3><button type="button" class="cedit" id="cedit">Edit</button></div>
+<div id="cs1">
+<div class="ccard"><ul class="cl" id="cl"></ul></div><p class="empty hide" id="cempty">Your list is empty. Tap + Add next to any item, or <button type="button" class="linkb" id="pasteb3">paste a gear list</button>.</p>
 <div class="crewb hide" id="crewb"><h4>Tentative crew <small>We assign the crew. Final crew is confirmed in your quote.</small></h4>
 <ul class="cl crl" id="crl"></ul><p class="crn" id="crn"></p></div>
 <div class="sug chkb hide" id="chk"><h4>Before you send</h4><div id="chkl"></div></div>
 <div class="sug hide" id="sug"><h4>Usually rented with</h4><div id="sugl"></div></div>
+</div>
+<div class="cbar" id="cbar"><div class="cbt"><small>Total per day</small><b id="cbtot">₱0</b><small class="cbn">List rate. Your quote is usually lower.</small></div><button type="button" class="btn" id="cnext">Continue</button></div>
+<div id="cs2" hidden>
+<p class="lead">Tell us about your shoot and we will reply with your quote.</p>
 <div class="fm">
 <h4 class="full">You</h4>
 <label>Rentee name<input id="f_name" autocomplete="name" placeholder="Your full name"></label>
@@ -345,12 +374,18 @@ body.compact .th,body.compact .sp,body.compact .more,body.compact .cats,body.com
 <h4 class="full">Project</h4>
 <label>Production<input id="f_prod" autocomplete="organization" placeholder="Production or company"></label>
 <label>Project code<input id="f_code" autocomplete="off" placeholder="If you have one"></label>
-<input type="hidden" id="f_bill"><input type="hidden" id="f_tin">
+
 <h4 class="full">Shoot</h4>
 <div class="full dr"><span class="drl">Shoot dates</span><div id="drs"></div><button type="button" class="linkb" id="dradd">+ Add separate dates</button><p class="drn" id="drn"></p><input type="hidden" id="f_date"><input type="hidden" id="f_days" value="1"></div>
 <label class="full">Shoot location<input id="f_loc" placeholder="City or venue" autocomplete="off"></label>
 <input type="hidden" id="f_pay">
 <label class="full">Notes<textarea id="f_note" placeholder="Crew needs, special requests, anything else"></textarea></label>
+<label class="chk full"><input type="checkbox" id="f_inv"> I need a BIR sales invoice</label>
+<div class="full invf hide" id="w_inv">
+<label>Company name<input id="f_bill" autocomplete="organization" placeholder="Name to print on the invoice"></label>
+<label>Company address<input id="f_baddr" autocomplete="street-address" placeholder="Business address, not the shoot location"></label>
+<label>TIN<input id="f_tin" inputmode="numeric" autocomplete="off" placeholder="000-000-000-00000"></label>
+</div>
 <input id="f_hp" class="hide" tabindex="-1" autocomplete="off" aria-hidden="true">
 </div>
 <div class="tot"><span>List rate per day<small id="totnote">Your quote is usually lower: package and multi-day discounts are applied.</small></span><span id="ctot">₱0</span></div>
@@ -361,6 +396,7 @@ body.compact .th,body.compact .sp,body.compact .more,body.compact .cats,body.com
 <div class="optg"><button class="btn" id="sendm">Send to Arrowhead Messenger page</button>%%XSEND%%<button class="btn ghost" id="copyl">Copy list</button><button class="btn ghost" id="estb">Download estimate (PDF)</button></div>
 <p class="sendst" id="sendst" role="status" aria-live="polite"></p>
 <p class="lead">Messenger: we open our page with your list already typed in the chat box. Just tap send. If the box is empty, paste it (we copy it for you too). Copy list includes a short link that opens this same list, handy for sending to your team.</p></div>
+</div>
 </div></dialog>
 <dialog id="paste" aria-label="Paste a gear list"><button class="x" data-close aria-label="Close">×</button><div class="cb">
 <h3>Paste a gear list</h3><p class="lead">Paste your list or tech rider the way you wrote it. We match each line to our gear, pick the closest fit for general requests, and suggest alternatives for gear we don't carry. Quantities like "2x", "x2", "(2)" or "- 2" are picked up.</p>
@@ -520,12 +556,13 @@ function drawCart(){
   let tot=0;
   $('#cl').innerHTML=cart.map((x,i)=>{const it=ITEMS[x.n],o=it.opts[x.o]||it.opts[0];const line=o.p*x.q;if(it.kind!=='exp')tot+=line;
     const sel=it.kind==='matrix'?`<br><select data-o="${i}" aria-label="Number of cameras">${it.opts.map((p,j)=>`<option value="${j}"${j===x.o?' selected':''}>${esc(p.l)} · ${peso(p.p)}</option>`).join('')}</select>`:'';
-    return `<li><div><div class="cn">${esc(x.n)}</div><div class="cp">${o.p?peso(o.p)+' '+it.unit:'Rate on request'}${it.max>1?` · ${it.max} available`:''}</div>${sel}</div><span class="qty"><button type="button" data-d="${i}" aria-label="Less">−</button><span>${x.q}</span><button type="button" data-u="${i}" aria-label="More"${it.max&&x.q>=it.max?' disabled':''}>+</button></span><button type="button" class="rm" data-r="${i}">Remove</button>`
+    const ph=PH[x.n];
+    return `<li class="ci"><div class="cis"><div class="cth">${ph?`<img src="${esc(ph.t)}" alt="" loading="lazy">`:''}</div><div class="cmain"><div class="cn">${esc(x.n)}</div>${sel}<div class="cp"><span>${it.max>1?it.max+' available':''}</span><button type="button" class="rm" data-r="${i}">Remove</button></div><div class="crow"><span class="cpr">${o.p?peso(o.p)+' <small>'+esc(it.unit)+'</small>':'Rate on request'}</span><span class="qty"><button type="button" data-d="${i}" aria-label="Less">−</button><span>${x.q}</span><button type="button" data-u="${i}" aria-label="More"${it.max&&x.q>=it.max?' disabled':''}>+</button></span></div>`
       +(x.t||x.ne?`<div class="cnote">${x.ne?`<textarea data-nt="${i}" rows="2" maxlength="200" placeholder="e.g. need PL mount, with 2 extra batteries, Day 2 only">${esc(x.t||'')}</textarea><button type="button" class="ndone" data-nd="${i}">Done</button>`:`<button type="button" class="nview" data-ne="${i}"><span>Note:</span> ${esc(x.t)}</button>`}</div>`
-        :`<div class="cnote"><button type="button" class="nadd" data-ne="${i}">+ Add a note</button></div>`)+`</li>`}).join('');
+        :`<div class="cnote"><button type="button" class="nadd" data-ne="${i}">+ Add a note</button></div>`)+`</div></div><button type="button" class="cdel" data-r="${i}">Delete</button></li>`}).join('');
   tot+=drawCrew();
   const stu=$('#f_student').checked;let eq=0;for(const x of cart){const it=ITEMS[x.n],o=it.opts[x.o]||it.opts[0];if(it.kind!=='exp'&&it.kind!=='crew')eq+=o.p*x.q}
-  $('#ctot').textContent=peso(stu?tot-eq/2:tot);
+  $('#ctot').textContent=peso(stu?tot-eq/2:tot);$('#cbtot').textContent=$('#ctot').textContent;{const nq=cart.reduce((a,x)=>a+x.q,0);$('#cnum').textContent=nq?'('+nq+')':'';$('#cnext').disabled=!cart.length;$('#cedit').hidden=!cart.length||$('#cs1').hidden;if(!cart.length)$('#cs1').classList.remove('editing')}
   $('#totnote').textContent=stu?'Student rate: 50% off equipment shown. Bring a valid school ID.':'Your quote is usually lower: package and multi-day discounts are applied.';
   drawSug();drawCheck();
 }
@@ -549,7 +586,7 @@ function drawSug(){
   const have=new Set(cart.map(x=>x.n)),out=[];
   for(const x of cart)for(const [re,list] of SUG)if(re.test(x.n))for(const n of list)if(ITEMS[n]&&!have.has(n)&&!out.includes(n))out.push(n);
   const top=out.slice(0,4);$('#sug').classList.toggle('hide',!top.length);
-  $('#sugl').innerHTML=top.map(n=>{const it=ITEMS[n],o=it.opts[0];return `<div class="sr"><span>${esc(n)}<small>${o.p?peso(o.p)+' '+it.unit:''}</small></span><button type="button" class="ab" data-add="${esc(n)}">+ Add</button></div>`}).join('');
+  $('#sugl').innerHTML=top.map(n=>{const it=ITEMS[n],o=it.opts[0],ph=PH[n];return `<div class="sg"><div class="sth">${ph?`<img src="${esc(ph.t)}" alt="" loading="lazy">`:''}</div><b>${esc(n)}</b><span>${o.p?peso(o.p)+' '+esc(it.unit):''}</span><button type="button" class="ab" data-add="${esc(n)}">+ Add</button></div>`}).join('');
 }
 function parts(notes){const g=[],cr=[],ex=[];for(const x of cart){const it=ITEMS[x.n];if(!it)continue;const o=it.opts[x.o]||it.opts[0];const l=`${x.q}x ${x.n}${it.kind==='matrix'?' ('+o.l+')':''}`+(notes&&x.t&&x.t.trim()?` (note: ${x.t.trim()})`:'');if(it.kind==='crew')continue;(it.kind==='exp'?ex:g).push(l)}for(const c of (CREW||[]))cr.push(`${c.q}x ${c.n}`);return {g,cr,ex}}
 const v=id=>{const e=$(id);return e.type==='checkbox'?e.checked:e.value.trim()};
@@ -560,7 +597,7 @@ function listText(){
   const add=(l,id)=>{if(v(id))L.push(l+': '+v(id))};
   add('Rentee name','#f_name');add('Contact number','#f_tel');add('Email','#f_email');
   if(v('#f_student'))L.push('Student: Yes'+(v('#f_school')?' ('+v('#f_school')+')':'')+', will show school ID');
-  add('Production','#f_prod');add('Project code','#f_code');add('Billing name','#f_bill');add('TIN','#f_tin');
+  add('Production','#f_prod');add('Project code','#f_code');if($('#f_inv').checked){L.push('BIR sales invoice: Yes');add('Company name','#f_bill');add('Company address','#f_baddr');add('TIN','#f_tin')}
   add('Shoot date(s)','#f_date');L.push('Shoot days: '+days());add('Shoot location','#f_loc');
   add('Payment method','#f_pay');
   if(g.length)L.push('','Gear:',...g.map(x=>'- '+x));if(cr.length)L.push('','Tentative crew (Arrowhead to confirm):',...cr.map(x=>'- '+x));if(ex.length)L.push('','Expendables:',...ex.map(x=>'- '+x));
@@ -574,17 +611,28 @@ function logReq(via){
   saveHist();if(!REQ)return;const t=listText();let h=0;for(const ch of t)h=(h*31+ch.charCodeAt(0))|0;
   if(store.get('ah_last',0)===h)return;store.set('ah_last',h);
   const {g,cr,ex}=parts();
-  const d={hp:$('#f_hp').value,name:v('#f_name'),tel:v('#f_tel'),email:v('#f_email'),student:v('#f_student'),school:v('#f_school'),prod:v('#f_prod'),code:v('#f_code'),bill:v('#f_bill'),tin:v('#f_tin'),date:v('#f_date'),days:days(),loc:v('#f_loc'),mode:'',addr:'',pay:v('#f_pay'),gear:g.join('\\n'),crew:cr.join('\\n'),exp:ex.join('\\n'),total:$('#ctot').textContent,note:v('#f_note'),terms:$('#f_terms').checked,items:cart.map(x=>{const it=ITEMS[x.n],o=it.opts[x.o]||it.opts[0];return {n:x.n+(it.kind==='matrix'?' ('+o.l+')':''),q:x.q,k:it.kind,m:it.max||0,t:(x.t||'').trim()}}).concat((CREW||[]).map(c=>({n:c.n,q:c.q,k:'crew'}))),crewmode:CREWMODE,ranges:(Array.isArray(form.f_ranges)?form.f_ranges:[]).filter(r=>r[0]||r[1]),via,text:t};
+  const d={hp:$('#f_hp').value,name:v('#f_name'),tel:v('#f_tel'),email:v('#f_email'),student:v('#f_student'),school:v('#f_school'),prod:v('#f_prod'),code:v('#f_code'),bill:$('#f_inv').checked?v('#f_bill'):'',baddr:$('#f_inv').checked?v('#f_baddr'):'',tin:$('#f_inv').checked?v('#f_tin'):'',date:v('#f_date'),days:days(),loc:v('#f_loc'),mode:'',addr:'',pay:v('#f_pay'),gear:g.join('\\n'),crew:cr.join('\\n'),exp:ex.join('\\n'),total:$('#ctot').textContent,note:v('#f_note'),terms:$('#f_terms').checked,items:cart.map(x=>{const it=ITEMS[x.n],o=it.opts[x.o]||it.opts[0];return {n:x.n+(it.kind==='matrix'?' ('+o.l+')':''),q:x.q,k:it.kind,m:it.max||0,t:(x.t||'').trim()}}).concat((CREW||[]).map(c=>({n:c.n,q:c.q,k:'crew'}))),crewmode:CREWMODE,ranges:(Array.isArray(form.f_ranges)?form.f_ranges:[]).filter(r=>r[0]||r[1]),via,text:t};
   try{fetch(REQ,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(d),keepalive:true}).catch(()=>{})}catch(e){}
 }
-function ready(){if(!cart.length){toast('Add some gear first');return false}if(!$('#f_terms').checked){toast('Please agree to the rental terms first');$('.agree').classList.add('need');$('#f_terms').focus();return false}$('.agree').classList.remove('need');if(!$('#f_name').value.trim()||!$('#f_tel').value.trim()){toast('Please add your name and contact number');($('#f_name').value.trim()?$('#f_tel'):$('#f_name')).focus();return false}if(($('#f_tel').value.match(/\\d/g)||[]).length<7){toast('Please check your contact number');$('#f_tel').focus();return false}if(!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test($('#f_email').value.trim())){toast('Please add a valid email. Your agreement is sent there');$('#f_email').focus();return false}if(!$('#f_date').value){toast('Please pick your shoot date');const di=document.querySelector('#drs input');if(di)di.focus();return false}return true}
+function ready(){if(!cart.length){toast('Add some gear first');return false}if(!$('#f_terms').checked){toast('Please agree to the rental terms first');$('.agree').classList.add('need');$('#f_terms').focus();return false}$('.agree').classList.remove('need');if(!$('#f_name').value.trim()||!$('#f_tel').value.trim()){toast('Please add your name and contact number');($('#f_name').value.trim()?$('#f_tel'):$('#f_name')).focus();return false}if(($('#f_tel').value.match(/\\d/g)||[]).length<7){toast('Please check your contact number');$('#f_tel').focus();return false}if(!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test($('#f_email').value.trim())){toast('Please add a valid email. Your agreement is sent there');$('#f_email').focus();return false}if(!$('#f_date').value){toast('Please pick your shoot date');const di=document.querySelector('#drs input');if(di)di.focus();return false}if($('#f_inv').checked){if(!$('#f_bill').value.trim()){toast('Please add your company name for the invoice');$('#f_bill').focus();return false}if(!$('#f_baddr').value.trim()){toast('Please add your company address for the invoice');$('#f_baddr').focus();return false}if(($('#f_tin').value.match(/\\d/g)||[]).length<9){toast('Please check your TIN. It has at least 9 digits');$('#f_tin').focus();return false}}return true}
 async function copy(t){try{await navigator.clipboard.writeText(t);return true}catch(e){const a=document.createElement('textarea');a.value=t;a.style.position='fixed';a.style.opacity='0';document.body.appendChild(a);a.select();let ok=false;try{ok=document.execCommand('copy')}catch(_){}a.remove();return ok}}
 let tt;function toast(m){const t=$('#toast');const dl=document.querySelector('dialog[open]');(dl||document.body).appendChild(t);t.textContent=m;t.classList.remove('hide');clearTimeout(tt);tt=setTimeout(()=>t.classList.add('hide'),2200)}
-const fields=['f_name','f_tel','f_email','f_student','f_school','f_prod','f_code','f_bill','f_tin','f_date','f_days','f_loc','f_pay','f_note'];
-function toggles(){$('#w_school').classList.toggle('hide',!$('#f_student').checked)}
+const fields=['f_name','f_tel','f_email','f_student','f_school','f_prod','f_code','f_inv','f_bill','f_baddr','f_tin','f_date','f_days','f_loc','f_pay','f_note'];
+function toggles(){$('#w_school').classList.toggle('hide',!$('#f_student').checked);$('#w_inv').classList.toggle('hide',!$('#f_inv').checked)}
+function cstep(n){$('#cs1').hidden=n!==1;$('#cs2').hidden=n!==2;$('#cbar').hidden=n!==1;$('#cback').hidden=n!==2;$('#cedit').hidden=n!==1||!cart.length;$('#cttl').firstChild.textContent=n===1?'My gear list ':'Your details';$('#cnum').hidden=n!==1;$('#cart .cb').scrollTop=0}
+$('#cnext').addEventListener('click',()=>{if(!cart.length)return toast('Add some gear first');cstep(2)});
+$('#cback').addEventListener('click',()=>cstep(1));
+$('#cedit').addEventListener('click',()=>{const e=$('#cs1').classList.toggle('editing');$('#cedit').textContent=e?'Done':'Edit'});
+$('#f_inv').addEventListener('change',()=>{if($('#f_inv').checked&&!$('#f_bill').value.trim()&&$('#f_prod').value.trim()){$('#f_bill').value=$('#f_prod').value.trim();form.f_bill=$('#f_bill').value;store.set('ah_form',form)}toggles();if($('#f_inv').checked)setTimeout(()=>$('#f_bill').focus(),50)});
+$('#f_tin').addEventListener('input',e=>{const d=e.target.value.replace(/\\D/g,'').slice(0,14);let o=d.slice(0,3);if(d.length>3)o+='-'+d.slice(3,6);if(d.length>6)o+='-'+d.slice(6,9);if(d.length>9)o+='-'+d.slice(9);e.target.value=o;form.f_tin=o;store.set('ah_form',form)});
+/* swipe an item left to reveal Delete */
+(function(){let x0=null,y0=0,li=null,dx=0,lock='';const cl=$('#cl');
+ cl.addEventListener('touchstart',e=>{const t=e.touches[0];li=e.target.closest('li.ci');x0=t.clientX;y0=t.clientY;dx=0;lock='';document.querySelectorAll('#cl li.sw').forEach(o=>{if(o!==li)o.classList.remove('sw')})},{passive:true});
+ cl.addEventListener('touchmove',e=>{if(!li||x0==null)return;const t=e.touches[0];dx=t.clientX-x0;const dy=t.clientY-y0;if(!lock)lock=Math.abs(dx)>8&&Math.abs(dx)>Math.abs(dy)?'h':(Math.abs(dy)>8?'v':'');if(lock==='h'){const base=li.classList.contains('sw')?-88:0;const v=Math.max(-88,Math.min(0,base+dx));const c=li.querySelector('.cis');c.style.transition='none';c.style.transform='translateX('+v+'px)'}},{passive:true});
+ cl.addEventListener('touchend',()=>{if(!li)return;const c=li.querySelector('.cis');c.style.transition='';c.style.transform='';if(lock==='h'){const open=li.classList.contains('sw');if(dx<-40||(open&&dx<40))li.classList.add('sw');else li.classList.remove('sw')}x0=null;li=null})})();
 for(const f of fields){const el=document.getElementById(f);const ck=el.type==='checkbox';if(form[f]!=null){if(ck)el.checked=!!form[f];else el.value=form[f]}el.addEventListener((el.tagName==='SELECT'||ck)?'change':'input',()=>{form[f]=ck?el.checked:el.value;store.set('ah_form',form);toggles();if(f==='f_days'||f==='f_student'||f==='f_loc')drawCart()})}
 toggles();
-function openDlg(d){try{d.showModal()}catch(e){d.setAttribute('open','')}}
+function openDlg(d){if(d.id==='cart'){cstep(1);$('#cs1').classList.remove('editing');$('#cedit').textContent='Edit'}try{d.showModal()}catch(e){d.setAttribute('open','')}}
 $('#fab').addEventListener('click',()=>{drawCart();openDlg($('#cart'))});
 $('#cl').addEventListener('click',e=>{const t=e.target;let i;
   if((i=t.dataset.u)!=null){const it=ITEMS[cart[i].n];if(it.max&&cart[i].q>=it.max)return toast(`We have ${it.max} of these`);cart[i].q++}else if((i=t.dataset.d)!=null){cart[i].q--;if(cart[i].q<1)cart.splice(i,1)}else if((i=t.dataset.r)!=null)cart.splice(i,1);
