@@ -179,7 +179,7 @@ HOME = head('Arrowhead Cinepoint · Camera, lighting and grip rental in Metro Ma
 <header class="hero"><div class="herovid"><video id="reel" autoplay muted loop playsinline preload="metadata" poster="photos/bumper-poster.jpg" aria-hidden="true"><source src="video/arrowhead-bumper-720.mp4" media="(max-width:700px)" type="video/mp4"><source src="video/arrowhead-bumper.mp4" type="video/mp4"></video><div class="wrap">
 <p class="tag">Where every shot hits the mark</p>
 <h1>Camera, lighting and grip rental. Crew included.</h1>
-<p class="lead">For films, commercials and music videos across Metro Manila.</p>
+<p class="lead">For films, commercials and music videos across Metro Manila. Based in Caloocan City, Philippines.</p>
 <div class="cta"><a class="btn" href="gear.html#paste">Request a quote</a><a class="btn ghost" href="gear.html">See gear and day rates</a><a class="btn ghost" href="%%MSG%%">Message us</a></div>
 <p class="trusted">Trusted by %%TRUSTED%%</p>
 </div></div>
@@ -187,7 +187,7 @@ HOME = head('Arrowhead Cinepoint · Camera, lighting and grip rental in Metro Ma
 <div class="facts"><div><b>132+</b><span>full-unit production bookings in 2026</span></div><div><b>100+</b><span>crew deployed every month</span></div><div><b>20</b><span>shoots a month on average</span></div><div><b>''' + str(n_items) + '''</b><span>items you can rent</span></div></div>
 </header>
 <main class="wrap">
-<section class="sec2 band hide" id="again"><div><h2>Welcome back</h2><p id="againt"></p></div><div class="qb"><a class="btn" href="gear.html#reorder">Reorder your last list</a></div></section>
+<section class="sec2 band hide" id="again"><div><h2>Kumusta</h2><p id="againt"></p></div><div class="qb"><a class="btn" href="gear.html#reorder">Reorder your last list</a></div></section>
 <section class="sec2"><h2>What we rent</h2><div class="catg">''' + ''.join(cats) + '''</div></section>
 <section class="sec2 band qband"><div><h2>Got a gear list?</h2><p>Paste it and we match it to our rate card.</p></div><div class="qb"><a class="btn" href="gear.html#paste">Paste your gear list</a> <a class="btn ghost" href="%%MSG%%">Message us</a></div></section>
 <section class="sec2 hide" id="rvh"><h2>Pick up where you left off</h2><div class="grid pk" id="rvhg"></div></section>
@@ -223,7 +223,7 @@ var io=new IntersectionObserver(function(es){es.forEach(function(e){if(!e.isInte
 document.querySelectorAll('.facts b').forEach(function(b){b.dataset.n=b.textContent.trim();b.textContent=b.dataset.n.replace(/^\\d+/,'0');io.observe(b)})})()</script>
 <script>(function(){try{var g=function(k){try{return JSON.parse(localStorage.getItem(k)||'[]')}catch(e){return[]}},E=function(t){return String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;')};
 var rv=g('ah_rv');if(rv.length){document.getElementById('rvhg').innerHTML=rv.slice(0,4).map(function(x){return '<a class="card" href="gear/'+E(x.s)+'.html"><span class="ph">'+(x.t?'<img src="'+E(x.t)+'" alt="" loading="lazy">':'')+'</span><b>'+E(x.n)+'</b><span class="pr">'+E(x.p)+'</span></a>'}).join('');document.getElementById('rvh').classList.remove('hide')}
-var h=g('ah_hist');if(h.length){var r=h[0],n=r.c.reduce(function(a,x){return a+(x[2]||1)},0),d=new Date(r.d).toLocaleDateString('en-PH',{month:'short',day:'numeric'});var fm=g('ah_form'),nm=String((fm&&fm.f_name)||'').trim().split(/\\s+/)[0].slice(0,20);if(nm)document.querySelector('#again h2').textContent='Welcome back, '+nm;document.getElementById('againt').textContent=(r.p?r.p+' · ':'')+'Your last list: '+n+(n===1?' item':' items')+', sent '+d+'.';document.getElementById('again').classList.remove('hide')}}catch(e){}})()</script>
+var h=g('ah_hist');if(h.length){var r=h[0],n=r.c.reduce(function(a,x){return a+(x[2]||1)},0),d=new Date(r.d).toLocaleDateString('en-PH',{month:'short',day:'numeric'});var fm=g('ah_form'),nm=String((fm&&fm.f_name)||'').trim().split(/\\s+/)[0].slice(0,20);if(nm)document.querySelector('#again h2').textContent='Kumusta, '+nm;document.getElementById('againt').textContent='Welcome back. '+(r.p?r.p+' · ':'')+'Your last list: '+n+(n===1?' item':' items')+', sent '+d+'.';document.getElementById('again').classList.remove('hide')}}catch(e){}})()</script>
 </body></html>'''
 LEAD_HTML = ('<section class="sec2 lead2"><div><h2>Run by filmmakers</h2><p>Arrowhead is led by cinematographer and filmmaker Adam Dumaguin, '
   'with a team that is on set every week. We prepare each package the way we would want it on our own shoots.</p></div>'

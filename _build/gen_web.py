@@ -186,7 +186,7 @@ INDEX = HEAD + '''</head><body>
 @media(max-width:520px){.cgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.cgrid b{font-size:12.5px}}
 </style>
 <section class="wrap" id="tools">
-<div class="chips2"><span>Rates updated %%UPDATED%%</span><span>Per 14-hour shoot day</span><span>Students 50% off</span></div>
+<div class="chips2"><span>Rates updated %%UPDATED%%</span><span>₱ Philippine Peso, per 14-hour shoot day</span><span>Students 50% off</span></div>
 <details class="guide" aria-label="How to read this list"><summary><span id="ghead">How this works</span></summary><ul id="guide"></ul></details>
 <section class="fast" aria-label="Quick start"><div><b>Already have a gear list?</b> Paste it from your notes or shot list and we match it to our gear.</div><button type="button" class="btn" id="pasteb2">Paste a gear list</button></section>
 <section class="fast hide" id="hist" aria-label="Your recent lists"><div><b>Renting again?</b> Start from a list you sent before.</div><div id="histl" class="histl"></div></section>
