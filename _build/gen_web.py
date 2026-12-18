@@ -156,7 +156,7 @@ INDEX = HEAD + '''</head><body>
 <style>
 .guide{margin-top:10px;border:1px solid var(--line);border-radius:12px;padding:0}
 .guide summary{list-style:none;cursor:pointer;padding:12px 16px;font-size:14px;font-weight:600;display:flex;justify-content:space-between;align-items:center}.guide summary::-webkit-details-marker{display:none}
-.guide summary::after{content:"+";font-size:20px;font-weight:400;color:var(--mute);line-height:1}.guide[open] summary::after{content:"\2212"}
+.guide summary::after{content:"+";font-size:20px;font-weight:400;color:var(--mute);line-height:1}.guide[open] summary::after{content:"−"}
 .guide ul{margin:0;padding:0 16px 14px;list-style:none;display:grid;gap:7px;font-size:14px}.guide b{font-weight:500}
 .chips2{display:flex;flex-wrap:wrap;gap:6px;margin-top:18px}.chips2 span{font-size:12.5px;color:var(--mute);border:1px solid var(--line);border-radius:99px;padding:5px 12px}
 .plate .hd{padding-block:clamp(18px,3vw,28px)}
@@ -178,7 +178,6 @@ INDEX = HEAD + '''</head><body>
 <div class="chips2"><span>Rates updated %%UPDATED%%</span><span>Per 14-hour shoot day</span><span>Students 50% off</span></div>
 <details class="guide" aria-label="How to read this list"><summary><span id="ghead">How this works</span></summary><ul id="guide"></ul></details>
 <section class="fast" aria-label="Quick start"><div><b>Already have a gear list?</b> Paste it from your notes or shot list and we match it to our gear.</div><button type="button" class="btn" id="pasteb2">Paste a gear list</button></section>
-<section class="popr hide" id="popr" aria-label="Popular right now"><h2>Popular right now</h2><div class="popl" id="popl"></div></section>
 <section class="fast hide" id="hist" aria-label="Your recent lists"><div><b>Renting again?</b> Start from a list you sent before.</div><div id="histl" class="histl"></div></section>
 <div class="cgrid" id="cgrid" hidden></div>
 </section>
