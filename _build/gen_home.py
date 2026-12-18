@@ -72,7 +72,7 @@ COMMON_CSS = '''<style>
 .sec2{margin:46px 0 0}.sec2 h2{font-size:clamp(20px,2.8vw,28px);font-weight:600;margin:0 0 6px;letter-spacing:-.01em}.sec2 .sub{color:var(--mute);margin:0 0 18px;max-width:640px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
 .card{display:flex;flex-direction:column;gap:8px;border:1px solid var(--line);border-radius:12px;padding:12px;text-decoration:none;color:inherit;background:var(--bg)}
-.card:hover{border-color:var(--ink)}.card .ph{aspect-ratio:4/3;background:#fff;border-radius:8px;display:flex;align-items:center;justify-content:center;overflow:hidden}.card .ph img{width:86%;height:86%;object-fit:contain}
+.card:hover{border-color:var(--ink)}@media(hover:hover){.card,.cat2{transition:transform .2s,box-shadow .2s,border-color .15s}.card:hover,.cat2:hover{transform:translateY(-3px);box-shadow:0 8px 22px rgba(0,0,0,.09)}}.card .ph{aspect-ratio:4/3;background:#fff;border-radius:8px;display:flex;align-items:center;justify-content:center;overflow:hidden}.card .ph img{width:86%;height:86%;object-fit:contain}
 .card b{font-size:14.5px;line-height:1.3}.card small{color:var(--mute);font-size:12.5px}.card .pr{font-weight:600;font-size:13.5px;margin-top:auto}
 @media(max-width:520px){.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.card{padding:8px}.card b{font-size:13px}.card small{display:none}.top .links a{font-size:12px;padding:5px 10px;min-height:32px}}
 .catg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}@media(max-width:900px) and (min-width:521px){.catg{grid-template-columns:repeat(3,minmax(0,1fr))}}
@@ -218,6 +218,7 @@ HOME = head('Arrowhead Cinepoint · Camera, lighting and grip rental in Metro Ma
 <script>try{if(location.hash==='#productions'){const d=document.querySelector('#productions details');if(d)d.open=true}}catch(e){}</script>
 <script>{const h=location.hash;if(/^#(l|list|add|c|q)=/.test(h))location.replace('gear.html'+h)}</script>
 <script>(function(){var rm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+(function(){if(matchMedia('(prefers-reduced-motion:reduce)').matches||!('IntersectionObserver' in window))return;var io=new IntersectionObserver(function(es){es.forEach(function(e){if(!e.isIntersecting)return;io.unobserve(e.target);var b=e.target,m=b.textContent.match(/^(\\d+)(.*)$/);if(!m)return;var to=+m[1],t0=performance.now();(function f(t){var k=Math.min(1,(t-t0)/1100),v=Math.round(to*(1-Math.pow(1-k,3)));b.textContent=v+m[2];if(k<1)requestAnimationFrame(f)})(t0)})},{threshold:.6});document.querySelectorAll('.facts b').forEach(function(b){io.observe(b)})})();
 document.querySelectorAll('.grid,.catg,.steps,.why,.logos,.tgrid,.facts').forEach(function(c){Array.prototype.forEach.call(c.children,function(k,i){k.style.setProperty('--i',Math.min(i,9))})});
 if(rm||!('IntersectionObserver' in window))return;
 var io=new IntersectionObserver(function(es){es.forEach(function(e){if(!e.isIntersecting)return;io.unobserve(e.target);var el=e.target,m=el.dataset.n.match(/^(\\d+)(\\D*)$/);if(!m)return;var to=+m[1],suf=m[2],t0=performance.now(),D=1100;
