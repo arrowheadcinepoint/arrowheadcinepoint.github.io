@@ -1,4 +1,4 @@
-/* ---------- paste a gear list ---------- */
+/* ---------- paste a tech req (gear list) ---------- */
 const STOP=new Set(['x','pcs','pc','pcs.','units','unit','and','with','w','the','a','of','for','pls','please','need','kit','full','set','sets','qty','nos','no','piece','pieces','day','days']);
 const toks=s=>String(s).toLowerCase().replace(/[’']/g,'').split(/[^a-z0-9#.]+/).map(t=>t.replace(/^[#.]+|[.]+$/g,'')).filter(Boolean).map(t=>t.length>3&&/ies$/.test(t)?t.slice(0,-3)+'y':(t.length>3&&/[^s]s$/.test(t)?t.slice(0,-1):t));
 const compact=s=>String(s).toLowerCase().replace(/[^a-z0-9]/g,'');
@@ -40,8 +40,8 @@ function splitLines(txt){
   const out=[];
   for(let l of txt.split(/\n|;|\u2022|\t|\s\+\s/)){l=l.trim();if(!l)continue;let d=0,cur='';
     for(const ch of l){if(ch==='('||ch==='[')d++;if(ch===')'||ch===']')d=Math.max(0,d-1);if(ch===','&&!d){out.push(cur);cur=''}else cur+=ch}out.push(cur)}
-  return out.map(l=>l.trim().replace(/^[-*\u2013\u2014]+\s*/,'').replace(/^\d{1,2}[.)]\s+/,'').trim()).filter(l=>l&&!/^(gear|crew|camera|cameras|lighting|grip|lights|lens(es)?|sound|expendables|notes?|gear list)\s*:?\s*$/i.test(l)&&!isHead(l))}
-const isHead=l=>/:\s*$/.test(l)||(l===l.toUpperCase()&&!/\d/.test(l)&&l.length<=32&&/CAMERA|LENS|POWER|VIDEO|LIGHT|GRIP|STAND|UTILIT|CONSUMABLE|SOUND|AUDIO|CREW|EXPENDABLE|SUPPORT|ACCESSOR|MISC|VILLAGE|CONTROL|SHAPING|FILTER|GIMBAL|MONITOR|OTHERS?/.test(l));
+  return out.map(l=>l.trim().replace(/^[-*\u2013\u2014]+\s*/,'').replace(/^\d{1,2}[.)]\s+/,'').replace(/\blense(s)?\b/gi,(m,x)=>x?'lenses':'lens').trim()).filter(l=>l&&!/^(gear|crew|camera|cameras|lighting|grip|lights|lens(es)?|sound|expendables|notes?|gear list)\s*:?\s*$/i.test(l)&&!isHead(l))}
+const HEADRE=/^(tech(nical)?\s*req(uirement)?s?|tech(nical)?\s*rider|equipments?(\s*list)?|gear(\s*list)?|g\s*&\s*e|g\s*and\s*e|grip\s*(&|and)\s*(electric|lighting)|(camera|lighting|grip|sound|g&e|electrical)\s*(dept|department)\.?|day\s*\d+|d\d+)\s*[:\-\u2013]?\s*$/i;const METAL=/^(date|shoot\s*dates?|call\s*time|wrap\s*time|location|venue|client|project|production|dop|dp|director|gaffer|contact|prepared\s*by|total|subtotal)\s*[:\-\u2013]/i;const isHead=l=>HEADRE.test(l)||METAL.test(l)||/:\s*$/.test(l)||(l===l.toUpperCase()&&!/\d/.test(l)&&l.length<=32&&/CAMERA|LENS|POWER|VIDEO|LIGHT|GRIP|STAND|UTILIT|CONSUMABLE|SOUND|AUDIO|CREW|EXPENDABLE|SUPPORT|ACCESSOR|MISC|VILLAGE|CONTROL|SHAPING|FILTER|GIMBAL|MONITOR|OTHERS?|DEPT|DEPARTMENT|G&E|ELECTRIC|EQUIPMENT|TECH|RIDER|PACKAGE/.test(l));
 const WORDN={one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,twelve:12,pair:2};
 function qtyOf(l){let m;
   if(m=l.match(/^\s*[x×]\s*(\d{1,3})\s+(?=\S)/i))return [+m[1],l.slice(m[0].length)];
@@ -290,7 +290,7 @@ $('#pres').addEventListener('click',e=>{
 $('#pres').addEventListener('change',e=>{const t=e.target;if(t.dataset.ps!=null){PROWS[t.dataset.ps].pick=+t.value;drawPaste()}if(t.dataset.pq!=null){PROWS[t.dataset.pq].q=Math.max(1,Math.min(99,+t.value||1));drawPaste()}});
 function openPaste(){$('#pres').innerHTML='';$('#padd').classList.add('hide');openDlg($('#paste'));setTimeout(()=>$('#pastet').focus(),50)}
 for(const id of ['pasteb','pasteb2','pasteb3']){const b=document.getElementById(id);if(b)b.addEventListener('click',()=>{if($('#cart').open)$('#cart').close();openPaste()})}
-$('#pmatch').addEventListener('click',()=>{if(!$('#pastet').value.trim())return toast('Paste your gear list first');matchPaste()});
+$('#pmatch').addEventListener('click',()=>{if(!$('#pastet').value.trim())return toast('Paste your tech req first');matchPaste()});
 function addNote(add){const cur=$('#f_note').value.trim();if(!cur.includes(add)){$('#f_note').value=(cur?cur+'\n':'')+add;form.f_note=$('#f_note').value;store.set('ah_form',form)}}
 $('#padd').addEventListener('click',()=>{let n=0;const miss=[],swap=[],fits=[],short=[],crewq=[],pick=[];
   for(const r of PROWS){const lbl=r.sub?`${r.raw} (${r.sub})`:r.raw;

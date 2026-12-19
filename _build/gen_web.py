@@ -188,7 +188,7 @@ INDEX = HEAD + '''</head><body>
 <section class="wrap" id="tools">
 <div class="chips2"><span>Rates updated %%UPDATED%%</span><span>₱ Philippine Peso, per 14-hour shoot day</span><span>Students 50% off</span></div>
 <details class="guide" aria-label="How to read this list"><summary><span id="ghead">How this works</span></summary><ul id="guide"></ul></details>
-<section class="fast" aria-label="Quick start"><div><b>Already have a gear list?</b> Paste it from your notes or shot list and we match it to our gear.</div><button type="button" class="btn" id="pasteb2">Paste a gear list</button></section>
+<section class="fast" aria-label="Quick start"><div><b>Got a tech req?</b> Paste it from your DP, gaffer or producer and we match it to our gear. It also works with a plain gear list.</div><button type="button" class="btn" id="pasteb2">Paste your tech req</button></section>
 <section class="fast hide" id="hist" aria-label="Your recent lists"><div><b>Renting again?</b> Start from a list you sent before.</div><div id="histl" class="histl"></div></section>
 <div class="cgrid" id="cgrid" hidden></div>
 </section>
@@ -205,7 +205,7 @@ INDEX = HEAD + '''</head><body>
 .chips button[aria-pressed=true]{background:var(--btn);color:var(--btnink);border-color:var(--btn)}
 #count{font-size:13px;color:var(--mute)}
 </style>
-<div class="bar"><div class="wrap"><span class="qw"><input id="q" type="search" placeholder="Search gear, e.g. FX6, Nanlite, gimbal" aria-label="Search the rate card" autocomplete="off"><button type="button" id="qx" aria-label="Clear search" hidden>×</button></span><span id="count" aria-live="polite"></span><button type="button" class="tb" id="pasteb">Paste a gear list</button><span class="vw" role="group" aria-label="Choose how the list looks"><button type="button" id="vphoto" aria-pressed="true">List</button><button type="button" id="vcompact" aria-pressed="false">Compact</button><button type="button" id="vtiles" aria-pressed="false">Tiles</button></span><div class="chips" id="chips" role="group" aria-label="Filter by category"></div></div></div>
+<div class="bar"><div class="wrap"><span class="qw"><input id="q" type="search" placeholder="Search gear, e.g. FX6, Nanlite, gimbal" aria-label="Search the rate card" autocomplete="off"><button type="button" id="qx" aria-label="Clear search" hidden>×</button></span><span id="count" aria-live="polite"></span><button type="button" class="tb" id="pasteb">Paste tech req</button><span class="vw" role="group" aria-label="Choose how the list looks"><button type="button" id="vphoto" aria-pressed="true">List</button><button type="button" id="vcompact" aria-pressed="false">Compact</button><button type="button" id="vtiles" aria-pressed="false">Tiles</button></span><div class="chips" id="chips" role="group" aria-label="Filter by category"></div></div></div>
 
 <style>
 .sec h2{margin:34px 0 10px;font-size:clamp(20px,2.6vw,26px);font-weight:600}
@@ -365,7 +365,7 @@ body.compact .th,body.compact .sp,body.compact .more,body.compact .cats,body.com
 <dialog id="cart" aria-label="My gear list"><button class="x" data-close aria-label="Close">×</button><div class="cb">
 <div class="chd"><button type="button" class="cback" id="cback" aria-label="Back to my list" hidden>‹</button><h3 id="cttl">My gear list <span id="cnum"></span></h3><button type="button" class="cedit" id="cedit">Edit</button></div>
 <div id="cs1">
-<div class="ccard"><ul class="cl" id="cl"></ul></div><p class="empty hide" id="cempty">Your list is empty. Tap + Add next to any item, or <button type="button" class="linkb" id="pasteb3">paste a gear list</button>.</p>
+<div class="ccard"><ul class="cl" id="cl"></ul></div><p class="empty hide" id="cempty">Your list is empty. Tap + Add next to any item, or <button type="button" class="linkb" id="pasteb3">paste your tech req</button>.</p>
 <div class="crewb hide" id="crewb"><h4>Tentative crew <small>We assign the crew. Final crew is confirmed in your quote.</small></h4>
 <ul class="cl crl" id="crl"></ul><p class="crn" id="crn"></p></div>
 <div class="sug chkb hide" id="chk"><h4>Before you send</h4><div id="chkl"></div></div>
@@ -408,9 +408,9 @@ body.compact .th,body.compact .sp,body.compact .more,body.compact .cats,body.com
 <p class="lead">Messenger: we open our page with your list already typed in the chat box. Just tap send. If the box is empty, paste it (we copy it for you too). Copy list includes a short link that opens this same list, handy for sending to your team.</p></div>
 </div>
 </div></dialog>
-<dialog id="paste" aria-label="Paste a gear list"><button class="x" data-close aria-label="Close">×</button><div class="cb">
-<h3>Paste a gear list</h3><p class="lead">Paste your list or tech rider the way you wrote it. We match each line to our gear, pick the closest fit for general requests, and suggest alternatives for gear we don't carry. Quantities like "2x", "x2", "(2)" or "- 2" are picked up.</p>
-<textarea id="pastet" rows="8" placeholder="Sony FX6 x2&#10;DZO Arles primes&#10;2x Nanlite 500C&#10;4 C-stands&#10;Car rigger"></textarea>
+<dialog id="paste" aria-label="Send us your tech req"><button class="x" data-close aria-label="Close">×</button><div class="cb">
+<h3>Send us your tech req</h3><p class="lead">Paste the tech req from your DP or gaffer, straight from Messenger, Viber, email or a doc. We match each line to our gear and rates, and suggest alternatives for gear we don't carry. Headings, dates and "2x" or "x2" quantities are handled.</p>
+<textarea id="pastet" rows="8" placeholder="TECH REQ&#10;CAMERA DEPT&#10;2x Sony FX6&#10;DZOFilm Arles primes&#10;G&amp;E&#10;2x Nanlite 500C&#10;4 C-stands&#10;Haze machine"></textarea>
 <div class="sendrow"><button type="button" class="btn" id="pmatch">Match my list</button></div>
 <div id="pres"></div>
 <div class="sendrow"><button type="button" class="btn hide" id="padd">Add all to my list</button></div>
@@ -865,6 +865,7 @@ STUDENTS = HEAD + '''<style>
 </body></html>'''
 
 FAQS = [
+ ("What is a tech req, and how do I send mine?", 'A tech req (technical requirements) is the gear list your DP, gaffer or producer prepares for a shoot. Send yours as it is: tap <b>Paste tech req</b> on the <a href="gear.html">gear &amp; rates page</a>, paste it from Messenger, Viber, email or a doc, and we match each line to our gear and rates. You can edit the list before you send it.'),
  ("How do I get a quote?", 'Add the gear you need on the <a href="gear.html">gear &amp; rates page</a> with the + Add button, open <b>My list</b>, fill in your details and tap <b>Send to Messenger page</b>. You can also send it on Viber or WhatsApp. We reply with your quote.'),
  ("Why is my quote lower than the list rate?", "The rate card shows our list rates. Your quote applies package and multi-day discounts, so it usually comes in lower."),
  ("Does the equipment come with an operator?", "Yes. All equipment goes out with an Arrowhead operator, unless agreed otherwise for special shoot cases. Operator and crew day rates are in the Crew section of the rate card."),
@@ -926,7 +927,7 @@ def nav_html(path):
     ph = CONTACT.get('phone') or ''
     phl = f'<a class="mt" href="tel:{ph.replace(" ", "")}">{ph}</a>' if ph else ''
     mob = (f'<button type="button" class="mx" aria-label="Close menu"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 2l14 14M16 2L2 16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>'
-           f'<a class="mhome" href="{p or "./"}">Home</a><p class="mh">Rent</p><a href="{p}gear.html#paste" data-paste>Paste a gear list</a><a href="{p}gear.html">Gear &amp; rates</a>'
+           f'<a class="mhome" href="{p or "./"}">Home</a><p class="mh">Rent</p><a href="{p}gear.html#paste" data-paste>Paste your tech req</a><a href="{p}gear.html">Gear &amp; rates</a>'
            f'<p class="mh">Work</p><a href="{prod}">Productions we work with</a>'
            f'<p class="mh">Info</p><a href="{p}terms.html">Terms &amp; student rates</a><a href="{p}faq.html">FAQ</a>'
            f'<div class="mf"><a class="mt" href="%%MSG%%">Message us on Messenger</a>{phl}</div>')

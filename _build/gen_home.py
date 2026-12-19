@@ -143,7 +143,7 @@ CL = json.load(open(D + 'clients.json'))
 CL_ORDER = ['Pizzabox Productions', 'Arcade', 'FR:GM:NT', 'Ilaya Ilaya', 'This Side Up', 'Pocket Media Productions', 'TBA Studios', 'Tatler Philippines', 'Eccholine', 'Equinox Manila']
 CLIENT_LOGOS = ''.join(f'<div><img src="{CL[n]["f"]}" alt="{esc(n)}" title="{esc(n)}{", Belgium production company" if n=="Eccholine" else ""}" width="{CL[n]["w"]}" height="{CL[n]["h"]}" loading="lazy"></div>' for n in CL_ORDER if n in CL)
 HOME = head('Arrowhead Cinepoint · Camera, lighting and grip rental in Metro Manila',
-            'Camera, cinema lens, lighting, grip, car rig and crew rental in Metro Manila. Live day rates, paste your gear list, and get a quote on Messenger. North Caloocan.',
+            'Camera, cinema lens, lighting, grip, car rig and crew rental in Metro Manila. Live day rates, paste your tech req (gear list), and get a quote on Messenger. North Caloocan.',
             '', extra='<script type="application/ld+json">' + json.dumps(LD, ensure_ascii=False) + '</script>') + COMMON_CSS + '''<style>
 .hero{background:var(--plate);color:#fff}.hero .wrap{padding-block:clamp(36px,7vw,84px)}
 .tag{margin:0 0 14px;color:var(--acc);font-weight:600;font-size:12.5px;letter-spacing:.08em;text-transform:uppercase}.brand{display:flex;align-items:center;gap:12px;margin-bottom:clamp(22px,4vw,40px)}.brand img{width:48px;height:auto}.brand span{font-weight:600;font-size:15px;letter-spacing:.02em}
@@ -180,7 +180,7 @@ HOME = head('Arrowhead Cinepoint · Camera, lighting and grip rental in Metro Ma
 <p class="tag">Where every shot hits the mark</p>
 <h1>Camera, lighting and grip rental. Crew included.</h1>
 <p class="lead">For films, commercials and music videos across Metro Manila. Based in Caloocan City, Philippines.</p>
-<div class="cta"><a class="btn" href="gear.html#paste">Request a quote</a><a class="btn ghost" href="gear.html">See gear and day rates</a><a class="btn ghost" href="%%MSG%%">Message us</a></div>
+<div class="cta"><a class="btn" href="gear.html#paste">Got a tech req? Get a quote</a><a class="btn ghost" href="gear.html">See gear and day rates</a><a class="btn ghost" href="%%MSG%%">Message us</a></div>
 <p class="trusted">Trusted by %%TRUSTED%%</p>
 </div></div>
 <script>try{if(matchMedia('(prefers-reduced-motion: reduce)').matches){const v=document.getElementById('reel');v.removeAttribute('autoplay');v.pause()}}catch(e){}</script>
@@ -189,11 +189,11 @@ HOME = head('Arrowhead Cinepoint · Camera, lighting and grip rental in Metro Ma
 <main class="wrap">
 <section class="sec2 band hide" id="again"><div><h2>Kumusta</h2><p id="againt"></p></div><div class="qb"><a class="btn" href="gear.html#reorder">Reorder your last list</a></div></section>
 <section class="sec2"><h2>What we rent</h2><div class="catg">''' + ''.join(cats) + '''</div></section>
-<section class="sec2 band qband"><div><h2>Got a gear list?</h2><p>Paste it and we match it to our rate card.</p></div><div class="qb"><a class="btn" href="gear.html#paste">Paste your gear list</a> <a class="btn ghost" href="%%MSG%%">Message us</a></div></section>
+<section class="sec2 band qband"><div><h2>Got a tech req?</h2><p>Paste it and we match it to our rate card. A plain gear list works too.</p></div><div class="qb"><a class="btn" href="gear.html#paste">Paste your tech req</a> <a class="btn ghost" href="%%MSG%%">Message us</a></div></section>
 <section class="sec2 hide" id="rvh"><h2>Pick up where you left off</h2><div class="grid pk" id="rvhg"></div></section>
 <section class="sec2"><h2>Popular kits</h2><div class="grid pk">''' + ''.join(feat) + '''</div><p class="more"><a class="btn ghost" href="gear.html">Browse all gear</a></p></section>
 <section class="sec2"><h2>How booking works</h2><ol class="steps">
-<li><b>Build your list</b>Add gear, or paste your list.</li>
+<li><b>Build your list</b>Add gear, or paste your tech req.</li>
 <li><b>Send it to us</b>Send it to our Messenger page.</li>
 <li><b>Get your quote</b>We confirm and send your quote.</li>
 <li><b>Shoot</b>Pick up or delivery, operator included.</li>
@@ -239,7 +239,7 @@ if QUOTES:
     HOME = HOME.replace('.more{margin-top:14px}', '.more{margin-top:14px}.tqs{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}.tq{margin:0;border:1px solid var(--line);border-top:2px solid var(--acc);border-radius:12px;padding:18px}.tq blockquote{margin:0 0 12px;font-size:16px;line-height:1.5}.tq figcaption{font-size:13px;color:var(--mute)}.tq figcaption b{color:var(--ink)}', 1)
 HOME = HOME.replace('%%LEAD%%', LEAD_HTML)
 open(D + 'web/index.html', 'w').write(fill(HOME, 'Arrowhead Cinepoint · Camera, lighting and grip rental in Metro Manila',
-     'Camera, cinema lens, lighting, grip, car rig and crew rental in Metro Manila. Live day rates, paste your gear list, and get a quote on Messenger. North Caloocan.', ''))
+     'Camera, cinema lens, lighting, grip, car rig and crew rental in Metro Manila. Live day rates, paste your tech req (gear list), and get a quote on Messenger. North Caloocan.', ''))
 
 # ---------- one page per item ----------
 SUGP = [('PYXIS|FX6', ['DZOFilm Arles Prime Set', 'Tilta Nucleus M II', 'Tilta Mirage Mattebox Full Kit', '188Wh V-mount Battery', 'Accsoon CineView SDI Transmitter']), ('Prime Set|Zoom Set|Anamorphic Set', ['Tilta Nucleus M II', 'Tilta Mirage Mattebox Full Kit', 'Vaxis Black Mist Set']), ('Mattebox', ['Vaxis Black Mist Set', 'Vaxis Pure Mist Set', 'Neewer 4x5.65 ND Filter Kit']), ('Ronin 2 Full Kit', ['Ronin 2 Stand', 'Accsoon CineView SDI Transmitter']), ('RS4 Pro|RS3 Pro', ['Tilta Nucleus Nano II', 'Accsoon CineView HDMI Transmitter', 'Ronin RS4 / RS3 Stand']), ('Jimmy Jib', ['Sandbag', 'Accsoon CineView SDI Transmitter']), ('Nanlux 1200B|Nanlite 1200C|Nanlite 720|Nanlite 500', ['Hi-roller Stand', 'Nanlite Rapid 90 Parabolic Softbox', 'Nanlite Fresnel', 'Sandbag']), ('Nanlite 300|Nanlite 120|Nanlite 60B', ['C-stand', 'Lantern Softbox', 'Nanlite Fresnel', 'Sandbag']), ('Butterfly|Tubular Frame', ['Hi-roller Stand', 'Sandbag']), ('Playback', ['Foldable VTR Cart', 'Production Cart, Medium (1.5x3ft)']), ('Sennheiser|AT875R', ['Carbon Fiber Boom Pole', 'TASCAM Portacapture X8 Recorder']), ('TASCAM', ['Deity TC-1 Timecode']), ('Generator', ['30m Generator Cable', 'Straight Cable Extension', '15m Extension Reel']), ('Oil Haze', ['Haze Liquid (Oil)']), ('Water Haze', ['Haze Liquid (Water)'])]
