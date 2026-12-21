@@ -175,7 +175,7 @@ HOME = head('Arrowhead Cinepoint · Camera, lighting and grip rental in Metro Ma
 @keyframes stg{from{opacity:0;transform:translateY(14px)}}
 :root{interpolate-size:allow-keywords}
 }
-</style></head><body>
+#reel::-webkit-media-controls,#reel::-webkit-media-controls-start-playback-button,#reel::-webkit-media-controls-overlay-play-button{display:none!important;-webkit-appearance:none}#reel{pointer-events:none}</style></head><body>
 <header class="hero"><div class="herovid"><video id="reel" autoplay muted loop playsinline preload="metadata" poster="photos/bumper-poster.jpg" aria-hidden="true"><source src="video/arrowhead-bumper-720.mp4" media="(max-width:700px)" type="video/mp4"><source src="video/arrowhead-bumper.mp4" type="video/mp4"></video><div class="wrap">
 <p class="tag">Where every shot hits the mark</p>
 <h1>Camera, lighting and grip rental. Crew included.</h1>
