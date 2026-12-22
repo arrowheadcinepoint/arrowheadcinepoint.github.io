@@ -1,6 +1,6 @@
 """Rebuild arrowheadcinepoint.com from the live rate card.
 
-Run by .github/workflows/rebuild.yml. Fetches the "web" tab of the feed sheet,
+Run by .github/workflows/rebuild.yml. Fetches the public price list from Arrowhead Dispatch (Google "web" tab as fallback),
 and if the rate card changed (or FORCE=1), regenerates every page and copies
 the output to the site root. Photos are read from, and preview cards written to,
 the site's photos/ folder.
@@ -9,13 +9,29 @@ import csv, io, json, os, shutil, subprocess, sys, urllib.request
 
 B = os.path.dirname(os.path.abspath(__file__))          # _build/
 ROOT = os.path.dirname(B)                                 # site root
-FEED = 'https://docs.google.com/spreadsheets/d/1HCFDMZSZoKRnO9D4_hnoIUbN78VPEn457L9GnopXOQg/gviz/tq?tqx=out:csv&headers=0&sheet=web'
+# The price list now comes from Arrowhead Dispatch (the app is the master of the rate card).
+# The Google sheet stays as a fallback while it is kept as a backup.
+FEEDS = ['https://ops.arrowheadcinepoint.com/rates.csv',
+         'https://docs.google.com/spreadsheets/d/1HCFDMZSZoKRnO9D4_hnoIUbN78VPEn457L9GnopXOQg/gviz/tq?tqx=out:csv&headers=0&sheet=web']
 
-req = urllib.request.Request(FEED, headers={'User-Agent': 'Mozilla/5.0 arrowhead-rebuild'})
-raw = open(os.environ['FEED_FILE']).read() if os.environ.get('FEED_FILE') else urllib.request.urlopen(req, timeout=60).read().decode('utf-8')
-rows = list(csv.reader(io.StringIO(raw)))
-if len(rows) < 50 or not any('Rate Card' in ' '.join(r) or 'RATE CARD' in ' '.join(r).upper() for r in rows[:5]):
-    sys.exit('Feed looks wrong (%d rows), not rebuilding.' % len(rows))
+def good(rows):
+    return len(rows) >= 50 and any('RATE CARD' in ' '.join(r).upper() for r in rows[:5])
+
+rows = None
+if os.environ.get('FEED_FILE'):
+    rows = list(csv.reader(io.StringIO(open(os.environ['FEED_FILE']).read())))
+else:
+    for url in FEEDS:
+        try:
+            req = urllib.request.Request(url, headers={'User-Agent': 'Mozilla/5.0 arrowhead-rebuild'})
+            got = list(csv.reader(io.StringIO(urllib.request.urlopen(req, timeout=60).read().decode('utf-8'))))
+        except Exception as e:
+            print('Could not read %s: %s' % (url, e)); continue
+        if good(got):
+            print('Prices from %s' % url); rows = got; break
+        print('%s did not look like the price list, trying the next source.' % url)
+if not rows or not good(rows):
+    sys.exit('No price list could be read; keeping the last good prices, not rebuilding.')
 fp = os.path.join(B, 'feed.json')
 old = json.load(open(fp)) if os.path.exists(fp) else None
 if old == rows and os.environ.get('FORCE') != '1':

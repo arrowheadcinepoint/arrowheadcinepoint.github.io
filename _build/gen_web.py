@@ -420,7 +420,8 @@ body.compact .th,body.compact .sp,body.compact .more,body.compact .cats,body.com
 
 <script>
 {
-const FEED='https://docs.google.com/spreadsheets/d/%%FEED%%/gviz/tq?tqx=out:csv&headers=0&sheet=web';
+const FEEDS=['https://ops.arrowheadcinepoint.com/rates.csv','https://docs.google.com/spreadsheets/d/%%FEED%%/gviz/tq?tqx=out:csv&headers=0&sheet=web'];
+const getFeed=i=>fetch(FEEDS[i],{cache:'no-store'}).then(r=>r.ok?r.text():Promise.reject()).then(t=>{if(!/rate card/i.test(t.slice(0,600)))throw 0;return t}).catch(e=>i+1<FEEDS.length?getFeed(i+1):Promise.reject(e));
 const C=%%CONTACT%%;
 const PH=%%PH%%;
 let ROWS=%%ROWS%%;
@@ -718,7 +719,7 @@ let filterInit=filter;
 render(parse(ROWS));loadShared();
 (function(){const h=location.hash;let m;if(m=h.match(/^#c=([\\w-]+)/)){history.replaceState(null,'',location.pathname);setTimeout(()=>setFilter(m[1]),50)}else if(m=h.match(/^#add=(\\w+)/)){const map={};for(const n in ITEMS)map[hc(n)]=n;history.replaceState(null,'',location.pathname);if(map[m[1]]){add(map[m[1]]);drawCart();openDlg($('#cart'))}}else if(h==='#reorder'){history.replaceState(null,'',location.pathname);setTimeout(()=>{const b=document.querySelector('[data-hist="0"]');if(b)b.click()},350)}else if(h==='#paste'){history.replaceState(null,'',location.pathname);setTimeout(()=>openPaste(),100)}else if(m=h.match(/^#q=(.+)/)){history.replaceState(null,'',location.pathname);$('#q').value=decodeURIComponent(m[1]);run()}})();
 function csv(t){const out=[];let row=[],f='',q=false;for(let i=0;i<t.length;i++){const c=t[i];if(q){if(c==='"'){if(t[i+1]==='"'){f+='"';i++}else q=false}else f+=c}else if(c==='"')q=true;else if(c===','){row.push(f);f=''}else if(c==='\\n'){row.push(f);out.push(row);row=[];f=''}else if(c!=='\\r')f+=c}if(f||row.length){row.push(f);out.push(row)}return out}
-fetch(FEED,{cache:'no-store'}).then(r=>r.ok?r.text():Promise.reject()).then(t=>{
+getFeed(0).then(t=>{
   const rows=csv(t);const m=parse(rows);
   const nItems=m.sections.reduce((a,s)=>a+s.blocks.reduce((b,x)=>b+x.rows.filter(r=>r.c).length,0),0);
   if(m.sections.length<8||nItems<80||/#REF!|#N\\/A|Loading/.test(t.slice(0,4000)))return;
