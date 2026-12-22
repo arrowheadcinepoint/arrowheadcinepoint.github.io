@@ -1,0 +1,473 @@
+/* ---------- tech req matcher ----------
+   Generated from the Arrowhead Dispatch matcher (matcher.js + matcher-app.js). Do not hand-edit here: change it in Dispatch, then regenerate.
+   Pure functions, no network, no stored data. makeMatcher(ITEMS) -> M;  readMessage(M, text) -> rows. */
+// Pure functions, no network. makeMatcher(ITEMS) where ITEMS = { name: {name,kind,sec,max,opts:[{p}],inc,spec} }.
+function makeMatcher(ITEMS) {
+/* ---------- paste a tech req (gear list) ---------- */
+const STOP=new Set(['x','pcs','pc','pcs.','units','unit','and','with','w','the','a','of','for','pls','please','need','kit','full','set','sets','qty','nos','no','piece','pieces','day','days']);
+const toks=s=>String(s).toLowerCase().replace(/[’']/g,'').split(/[^a-z0-9#.]+/).map(t=>t.replace(/^[#.]+|[.]+$/g,'')).filter(Boolean).map(t=>t.length>3&&/ies$/.test(t)?t.slice(0,-3)+'y':(t.length>3&&/[^s]s$/.test(t)?t.slice(0,-1):t));
+const compact=s=>String(s).toLowerCase().replace(/[^a-z0-9]/g,'');
+let IDX=null,DF={},NIT=1;
+const GEN=new Set(['set','kit','full','package','pro','ii','iii','system','base','large','small','medium','with','case','floor']);
+function buildIdx(){IDX=Object.values(ITEMS).filter(it=>it.kind!=='crew').map(it=>{const tk=toks(it.name);return {n:it.name,tk:new Set(tk),all:tk,cp:compact(it.name),sec:it.sec}});
+  DF={};for(const e of IDX)for(const t of e.tk)DF[t]=(DF[t]||0)+1;NIT=IDX.length||1}
+const DESC=new Set(['filter','power','cinema','electric','item','needed','required','len','lense','boxe','light','camera','cameras','lens','lenses','light','lights','lighting','led','box','boxes','machine','tape','black','white','rig','equipment','gear','body','unit','bag','board','piece','new','old','standard','basic','small','big','large','mini','pro','professional','wireless','video','audio','sound','portable','heavy','duty','kit','full','set']);
+const idf=t=>{const d=DF[t]||0;let w=d?Math.log((NIT+1)/(d+1))+0.4:2.2;if(DESC.has(t))w=Math.min(w,0.9);if(/\d/.test(t)&&/[a-z]/.test(t))w*=1.4;else if(/^[\d.]/.test(t))w*=0.9;if(GEN.has(t))w*=0.3;if(t.length<=1)w*=0.5;return w};
+const isWord=t=>t.length>2&&/[a-z]/.test(t)&&!/^\d+(ft|in|inch|mm|cm|m|w|wh|k|kva|pcs?|x)$/.test(t);
+function lev1(a,b){if(a===b)return true;if(Math.abs(a.length-b.length)>1)return false;let i=0;while(i<a.length&&i<b.length&&a[i]===b[i])i++;
+  if(a.length===b.length)return a.slice(i+1)===b.slice(i+1)||(a[i]===b[i+1]&&a[i+1]===b[i]&&a.slice(i+2)===b.slice(i+2));
+  return a.length>b.length?a.slice(i+1)===b.slice(i):b.slice(i+1)===a.slice(i)}
+/* how well query token t is covered by item e: 1 exact, <1 partial, 0 none */
+function tmatch(t,e){if(e.tk.has(t))return 1;
+  const dig=/\d/.test(t);
+  if(!dig&&t.length>=4){for(const x of e.tk){if(x.length>=4&&(x.startsWith(t)||t.startsWith(x)))return 0.85}}
+  if(t.length>=5&&e.cp.includes(t))return 0.75;
+  if(!dig&&t.length>=5){for(const x of e.tk)if(x.length>=5&&!/\d/.test(x)&&lev1(t,x))return 0.8}
+  return 0}
+function score(line){
+  const lt=toks(line).filter(t=>!STOP.has(t));if(!lt.length)return [];
+  const lcp=compact(line);
+  let Tq=0;for(const t of lt)Tq+=idf(t);
+  const out=[];
+  for(const e of IDX){let Wq=0,strong=false,pen=0,hits=0;
+    for(const t of lt){const m=tmatch(t,e),w=idf(t);
+      if(m){Wq+=w*m;hits++;if(w>=2.2||/\d/.test(t))strong=true}
+      else if(/\d/.test(t)&&[...e.tk].some(x=>/\d/.test(x)))pen+=0.9}
+    if(!hits||!strong)continue;
+    let Ti=0,Wi=0;for(const x of e.tk){const w=idf(x);Ti+=w;if(lt.some(t=>tmatch(t,{tk:new Set([x]),cp:x})>=0.75))Wi+=w}
+    const qcov=Wq/Tq,icov=Ti?Wi/Ti:0;
+    let s=5*qcov+2*icov-pen;
+    if(lcp.includes(e.cp)&&e.cp.length>=5)s+=2;
+    let miss=0;for(const t of lt)if(!tmatch(t,e)&&!DESC.has(t))miss+=idf(t);const dir=(qcov>=0.99&&s>=4)||(qcov>=0.66&&icov>=0.45&&s>=3.4&&miss<=1.3);
+    if(qcov>=0.5&&s>=2.2)out.push({n:e.n,s,dir,q:qcov,i:icov,m:miss})}
+  return out.sort((a,b)=>b.s-a.s).slice(0,4)}
+function splitLines(txt){
+  const out=[];
+  for(let l of txt.split(/\n|;|\u2022|\t|\s\+\s/)){l=l.trim();if(!l)continue;let d=0,cur='';
+    for(const ch of l){if(ch==='('||ch==='[')d++;if(ch===')'||ch===']')d=Math.max(0,d-1);if(ch===','&&!d){out.push(cur);cur=''}else cur+=ch}out.push(cur)}
+  return out.map(l=>l.trim().replace(/^[-*\u2013\u2014]+\s*/,'').replace(/^\d{1,2}[.)]\s+/,'').replace(/\blense(s)?\b/gi,(m,x)=>x?'lenses':'lens').trim()).filter(l=>l&&!/^(gear|crew|camera|cameras|lighting|grip|lights|lens(es)?|sound|expendables|notes?|gear list)\s*:?\s*$/i.test(l)&&!isHead(l))}
+const HEADRE=/^(tech(nical)?\s*req(uirement)?s?|tech(nical)?\s*rider|equipments?(\s*list)?|gear(\s*list)?|g\s*&\s*e|g\s*and\s*e|grip\s*(&|and)\s*(electric|lighting)|(camera|lighting|grip|sound|g&e|electrical)\s*(dept|department)\.?|day\s*\d+|d\d+)\s*[:\-\u2013]?\s*$/i;const METAL=/^(date|shoot\s*dates?|call\s*time|wrap\s*time|location|venue|client|project|production|dop|dp|director|gaffer|contact|prepared\s*by|total|subtotal)\s*[:\-\u2013]/i;const isHead=l=>HEADRE.test(l)||METAL.test(l)||/:\s*$/.test(l)||(l===l.toUpperCase()&&!/\d/.test(l)&&l.length<=32&&/CAMERA|LENS|POWER|VIDEO|LIGHT|GRIP|STAND|UTILIT|CONSUMABLE|SOUND|AUDIO|CREW|EXPENDABLE|SUPPORT|ACCESSOR|MISC|VILLAGE|CONTROL|SHAPING|FILTER|GIMBAL|MONITOR|OTHERS?|DEPT|DEPARTMENT|G&E|ELECTRIC|EQUIPMENT|TECH|RIDER|PACKAGE/.test(l));
+const WORDN={one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,twelve:12,pair:2};
+function qtyOf(l){let m;
+  if(m=l.match(/^\s*[x×]\s*(\d{1,3})\s+(?=\S)/i))return [+m[1],l.slice(m[0].length)];
+  if(m=l.match(/^\s*\(\s*(\d{1,3})\s*\)\s*/))return [+m[1],l.slice(m[0].length)];
+  if(m=l.match(/^\s*(\d{1,3})\s*(x|pcs?\.?|units?|sets?\s+of|×)(?![\d.])\s*/i))return [+m[1],l.slice(m[0].length)];
+  if(m=l.match(/(^|[\s,(-])(x|×)\s*(\d{1,3})\s*\)?\s*$/i))return [+m[3],l.slice(0,m.index)];
+  if(m=l.match(/\s*\(\s*(\d{1,3})\s*(pcs?|x|units?)?\s*\)\s*$/i))return [+m[1],l.slice(0,m.index)];
+  if(m=l.match(/[\s,:-]+(qty|quantity)?\s*:?\s*(\d{1,3})\s*(pcs?|units?|sets?)\.?\s*$/i))return [+m[2],l.slice(0,m.index)];
+  if(m=l.match(/\s(-|–|:)\s*(\d{1,3})\s*$/))return [+m[2],l.slice(0,m.index)];
+  if(m=l.match(/[\s,(]+(qty|quantity)\s*:?\s*(\d{1,3})\s*\)?\s*$/i))return [+m[2],l.slice(0,m.index)];
+  if(m=l.match(/^\s*(qty|quantity)\s*:?\s*(\d{1,3})\s+/i))return [+m[2],l.slice(m[0].length)];
+  if(m=l.match(/^\s*(\d{1,3})\s+(?!(inch|inches|in|ft|feet|foot|mm|cm|m|k|w|kva|wh|d|b|c|x)\b)(?=[a-z])/i))return [+m[1],l.slice(m[0].length)];
+  if(m=l.match(/^\s*(a\s+)?(one|two|three|four|five|six|seven|eight|nine|ten|twelve|pair)(\s+of)?\s+/i))return [WORDN[m[2].toLowerCase()],l.slice(m[0].length)];
+  return [1,l]}
+/* common names on tech riders -> our names */
+const ALIAS=[[/\bbaby\s+century(\s+stand)?\b/gi,'baby c-stand'],[/\bcentury(\s+stand)?\b/gi,'c-stand'],[/\bgator\b/gi,'alligator'],[/\bmat+h?el+i?ni\b/gi,'matthellini'],
+  [/\bsticks\b/gi,'tripod'],[/\bbaby\s+legs\b/gi,'baby tripod'],[/\bhi[\s-]?hat\b/gi,'hi-hat'],[/\bsand\s?bags?\b/gi,'sandbag'],[/\bapple\s?box(es)?\b/gi,'apple box set'],
+  [/\bv[\s-]?lock\b/gi,'v-mount'],[/\bwalkie(\s|-)?talkies?\b/gi,'radio'],[/\bslate\b/gi,'clapper'],[/\bcuc[ao]loris\b|\bcookies?\b/gi,'survival kit'],[/\bgen(set|erator)\b/gi,'generator'],
+  [/\bmatte?\s?box(es)?\b/gi,'mattebox'],[/\b(black\s?)?pro[\s-]?mist\b|\bpromist\b/gi,'black mist'],[/\bpolari[sz]ers?\b|\bcpl\b/gi,'vnd cpl'],
+  [/\bchimera\b/gi,'softbox'],[/\b(china|chinese)\s?ball\b/gi,'lantern softbox'],[/\bmombo(\s?combo)?\b/gi,'combo stand'],[/\b(gator|alligator)\s+clips?\b/gi,'alligator clamp'],
+  [/\bclapper\s?board\b/gi,'clapper'],[/\bsand\s?bag\b/gi,'sandbag'],[/\bbaby\s?c[\s-]?stands?\b/gi,'baby c-stand'],[/\bhi[\s-]?hat\b/gi,'hi-hat'],[/\bfd\b/gi,'fd'],
+  [/\bdji\s+(rs\s?[34])\b/gi,'ronin $1 pro'],[/\bsmall\s?hd\b/gi,'smallhd'],[/\bwalkie\b/gi,'radio'],[/\bbooms?\s?pole\b/gi,'boom pole'],[/\bfloppies\b/gi,'floppy'],[/\bcutters?\b/gi,'floppy'],
+  [/\bv[\s-]?mounts?\b/gi,'v-mount'],[/\bgold\s?mounts?\b/gi,'v-mount'],[/\bpavo\s?(slim|tube|bulb)\b/gi,'pavo$1'],[/\bnanlite\s?pavo\s/gi,'nanlite pavo'],[/\bdiffusion\s?frames?\b|\bbook\s?light\b/gi,'silk'],[/\bneg(ative)?\s?fill\b/gi,'blackbacking'],
+  [/\b(pearl(escent|aura)?|glimmer|shimmer)\b/gi,'glimmer'],[/\b(anamorphic\s?)?(flare|streaks?)\b/gi,'v-streak'],[/\boctabox(es)?\b|\boctas?\b/gi,'parabolic softbox'],
+  [/\b(rode|videomic|lavalier|lav|wireless mic|boom mic)\b/gi,'microphone'],[/\b(mask(ing)?|paper|mat(te)?)\s?tape\b/gi,'masking tape'],
+  [/\b(genny|gen)\b/gi,'generator'],[/(\d+)\s?kva\b/gi,'$1kva'],[/\bfluid\s?head\b/gi,'sachtler'],[/\b(fluid|juice)\b/gi,'liquid'],[/\b(with|w\/)\s+(an?\s+)?(operators?|crew|technicians?|techs?|drivers?|assistants?)\b/gi,'']];
+const norm=s=>ALIAS.reduce((a,[re,to])=>a.replace(re,to),String(s));
+/* when we do not carry what the rider asks for: closest things we have, and why */
+const ALT=[
+ [/boom\s?arm|menace|kupo|junior boom|mini boom/i,['Junior Boom Arm','Mini Boom Arm','Kupo Menace Arm Rig'],'Boom arms we carry'],
+ [/smoke|fog/i,['1000W Smoke Machine','Jojen 1200W Water Haze Machine','Jojen 600W Oil Haze Machine'],'Atmosphere we carry'],
+ [/recorder|zoom\s?f\d|sound\s?devices|mixer|mix\s?pre|field recorder/i,['TASCAM Portacapture X8 Recorder'],'Field recorder we carry'],
+ [/gaff(er)?\s?tape|black\s?tape|spike\s?tape/i,['Duct Tape','Masking Tape'],'Tape we carry'],
+ [/tentacle|timecode|time\s?code|lockit|sync\s?box/i,['Deity TC-1 Timecode'],'Timecode sync we carry'],
+ [/neg(ative)?\s?fill|black\s?(flag|wrap|backing)|duvetyne|solid/i,['12x12 Blackbacking','4x4 Floppy','20x20 Blackbacking'],'Black negative fill we carry'],
+ [/chroma|green\s?screen|blue\s?screen|cyc/i,['6x5 Chroma Backdrop','12x12 Chroma Green','20x20 Chroma Green'],'Chroma backdrops we carry'],
+ [/shoulder|handheld rig|cage/i,['Tilta Lightweight Shoulder Rig','SmallRig VCT Shoulder Rig','SmallRig Basic Shoulder Rig'],'Shoulder rigs we carry'],
+ [/camera bag|dslr bag|backpack|case\b/i,['Cine Saddle Bag'],'Camera bag we carry'],
+ [/\b(fx3|fx30|a7s|a7\s?iv|a7r|fx9|fx5|venice|burano)\b/i,['Sony FX6 Full Kit','Blackmagic PYXIS 6K Full Kit'],'Same Sony look and handling, full-frame with built-in ND'],
+ [/\b(alexa|arri|amira|red|komodo|raptor|monstro|ursa|bmpcc|pocket\s?[46]k|c70|c300|c500|r5\s?c|s1h|gh[567]|z\s?cam|kinefinity|cinema camera|camera body)\b/i,['Blackmagic PYXIS 6K Full Kit','Sony FX6 Full Kit'],'Our cinema camera kits, full-frame with RAW or 4K 120'],
+ [/anamorphic|\b(atlas|orion|cooke\s?anamorphic|hawk|kowa|blazar|sirui)\b/i,['DZOFilm Arcana Anamorphic Set'],'Our anamorphic set'],
+ [/\b(cooke|zeiss|supreme|ultra\s?prime|master\s?prime|signature|leitz|summilux|summicron|xeen|cp\.?[23]|sigma\s?cine|primes?|lens\s?set|vintage)\b/i,['DZOFilm Arles Prime Set','NISI Athena Prime Set','Canon FD SSC Legacy Prime Set'],'Cinema prime sets we carry'],
+ [/\b(angenieux|optimo|fujinon|cabrio|premista|zoom\s?lens|zooms?)\b/i,['DZOFilm Arles Zoom Set','Sigma Art Zoom Set'],'Zoom sets we carry'],
+ [/mat+e+\s?box/i,['Tilta Mirage Mattebox Full Kit','Neewer Basic Mattebox'],'Takes 4x5.65 filters'],
+ [/\b(4x5\.?6|4x5\.65|nd|irnd|pola|polari[sz]er|filters?)\b/i,['Neewer 4x5.65 ND Filter Kit','Vaxis IRND Set','Black Mist Diffusion Set'],'Filter sets we carry'],
+ [/follow\s?focus|\bff\b|wcu|preston|wireless focus|lens control|\bfiz\b/i,['Tilta Nucleus M II','Tilta Nucleus Nano II'],'Wireless follow focus'],
+ [/overhead monitor|client monitor|director'?s? monitor|\b(smallhd|atomos|flanders|tvlogic|ikan)\b|monitors?\b/i,['Seetec ATEM 28in Case Monitor','SWIT K21-C Production Monitor','Seetec ATEM 16in Floor Monitor'],'Monitors we carry'],
+ [/teradek|bolt|hollyland|cine\s?eye|wireless video|video (tx|transmitter)|\btx\b/i,['Accsoon CineView SDI Transmitter','Accsoon CineView HDMI Transmitter'],'Wireless video we carry'],
+ [/qtake|video village|vtr|playback/i,['Playback package','VTR Rack System'],'Video village we carry'],
+ [/steadicam|easy\s?rig|flowcine|serene/i,['Digitalfoto Easyrig','Digitalfoto Thanos SE'],'Support vests and arms we carry'],
+ [/\b(movi|gimbal|ronin|stabili[sz]er)\b/i,['DJI Ronin RS4 Pro Full Kit','DJI Ronin 2 Full Kit'],'Gimbals we carry'],
+ [/techno\s?crane|crane|jib/i,['Jimmy Jib 8ft','MotoCrane Radical Camera Car Package'],'Jib and crane options'],
+ [/\bdolly|track|slider\b/i,['Doorway Dolly','Movmax "Dana" Dolly'],'Dollies we carry'],
+ [/hostess|hood mount|suction|car (rig|mount)|process trailer/i,['Car Mount Hard Rig System','Tilta Hydra Alien Car Mount','Movmax Mamba Master Car Mount'],'Car rigs we carry'],
+ [/\b(skypanel|s60|s30|s360|litemat|kino|vortex|orbiter|creamsource|gemini)\b|panel light|softlight/i,['Godox Knowled F600Bi','Nanlite MixPanel 150','Aputure Amaran F22C'],'Soft panel and big soft sources we carry'],
+ [/\b(hmi|m18|m40|m90|joker|arrimax|1200d|ls\s?1200|600d|ls\s?600|storm|cinepar|\d+k\s?(hmi|fresnel)?|tungsten|blonde|redhead|par\b)/i,['Nanlux 1200B','Nanlite 1200C','Nanlite 720B'],'Our biggest LED punches'],
+ [/\b(astera|titan|helios|quasar|tube|tubes|infinibar)\b/i,['Nanlite PavoTube II 30X','Nanlite PavoTube II 30C','Nanlite PavoTube II 15C'],'LED tubes we carry'],
+ [/\b(300d|300x|ls\s?300|amaran\s?200|forza|nova|cob|led)\b/i,['Nanlite 300B','Nanlite 300C','Nanlite 500B'],'Mid-size LEDs we carry'],
+ [/\b(mc|lume|mini light|pocket light|led cube|pixel)\b/i,['Aputure MC Kit','Weeylite K60'],'Small LEDs we carry'],
+ [/\bfresnel\b/i,['Nanlux Fresnel','Nanlite Fresnel'],'Fresnel attachments for our LEDs'],
+ [/\b(spotlight|leko|source four|projector|gobo)\b/i,['Nanlite 25-45mm Spotlight Projector','Nanlite 19° Spotlight Projector'],'Projection attachments'],
+ [/foam|bead\s?board|bounce board|poly\s?board|\b4x8\b|reflector|bounce/i,['5-in-1 Reflector, 150x200','U-shape Reflector','2x3 Blank Panel'],'Bounce options we carry'],
+ [/\b(6x6|8x8|12x12|20x20)\b|butterfly|overhead frame|silk|ultra\s?bounce|grid\s?cloth|solid|neg fill/i,['8x8 Butterfly','12x12 Butterfly','12x12 Ultrabounce'],'Frames and rags we carry'],
+ [/flag|floppy|cutter|scrim/i,['4x4 Floppy','2x3 Survival Kit'],'Flags we carry'],
+ [/\bv-?mount|battery|batteries|gold\s?mount|block\b/i,['188Wh V-mount Battery','155Wh V-mount Battery'],'Batteries we carry'],
+ [/distro|cable|extension|stinger|power (box|distribution)/i,['Straight Cable Extension','15m Extension Reel','25m Extension Cable','30m Generator Cable'],'Power cabling we carry'],
+ [/\b(mic|microphone|lav|lavalier|shotgun|recorder|sound devices|zoom f\d|mixer)\b/i,['Sennheiser MKH 416','Audio-Technica AT875R','TASCAM Portacapture X8 Recorder'],'Sound kit we carry'],
+ [/\b(radio|comms?|intercom|headset)\b/i,['WLN Handheld Radio Set','Saramonic WiTalk Intercom (5-way)'],'Comms we carry'],
+ [/\b(haze|hazer|fog|smoke)\b/i,['Jojen 1200W Water Haze Machine','Jojen 600W Oil Haze Machine','1000W Smoke Machine'],'Atmosphere we carry'],
+ [/\b(tent|canopy|umbrella|shade)\b/i,['Outdoor Umbrella, 80in','Outdoor Umbrella, 60in'],'Shade we carry'],
+ [/\bcart\b|carts/i,['Production Cart, Large (2x4ft)','Production Cart, Medium (1.5x3ft)'],'Carts we carry'],
+ [/\b(stand|stands)\b/i,['C-stand','Combo Stand','Hi-roller Stand'],'Stands we carry'],
+ [/\bclamps?\b|grip head|cardellini/i,['Matthellini Clamp','Super Clamp','Alligator Clamp'],'Clamps we carry']];
+function altsFor(line,have){const out=[];const seen=new Set(have);
+  for(const [re,names,why] of ALT){if(!re.test(line))continue;for(const n of names)if(ITEMS[n]&&!seen.has(n)){seen.add(n);out.push({n,s:0,alt:true,why})}if(out.length>=3)break}
+  return out.slice(0,3)}
+/* ---------- smarter alternatives: match by what the rider actually needs ---------- */
+const LIGHTS=[['Nanlux 1200B',1200,'b'],['Nanlite 1200C',1200,'c'],['Nanlite 720C',720,'c'],['Nanlite 720B',720,'b'],['Nanlite 500C',500,'c'],['Nanlite 500B',500,'b'],['Nanlite 300C',300,'c'],['Nanlite 300B',300,'b'],['Nanlite 120C',120,'c'],['Nanlite 120B',120,'b'],['Nanlite 60B',60,'b']];
+const PANELS=[['Godox Knowled F600Bi',600,'b'],['Aputure Amaran F22C',200,'c'],['Godox FL200R',200,'c'],['Nanlite MixPanel 150',150,'c'],['Nanlite PavoSlim 120B',120,'b'],['Nanlite PavoSlim 60B',60,'b']];
+const TUBES=[['Nanlite PavoTube II 30X',4,'x'],['Nanlite PavoTube II 30C',4,'c'],['Nanlite PavoTube II 15X',2,'x'],['Nanlite PavoTube II 15C',2,'c'],['Nanlite PavoTube II 6C Kit',1,'c']];
+const MONS=[['Portkeys PT5II Monitor',5],['Viltrox DC X3 SDI Monitor',7],['Seetec ATEM 16in Case Monitor',16],['Seetec ATEM 16in Floor Monitor',16],['SWIT K21-C Production Monitor',21],['SWIT FM215 HDR Quad Monitor',21.5],['Seetec FV 22in Floor Monitor',22],['Seetec ATEM 28in Case Monitor',28]];
+let WANTQ=1;
+function near(list,v,want){
+  return list.filter(x=>ITEMS[x[0]]).map(([n,w,c])=>({n,d:Math.abs(Math.log((v||1)/w))+(want&&c&&c!==want&&!(want==='c'&&c==='x')?0.6:0)+(ITEMS[n].max&&WANTQ>ITEMS[n].max?0.5:0)+(want&&c&&c!==want?0.01:0)}))
+    .sort((a,b)=>a.d-b.d).slice(0,3).map(x=>x.n)}
+const wantColour=l=>/\b(rgb\w*|colou?r|full\s?colou?r)\b|\b\d{2,4}c\b|-c\b|pixel/i.test(l)?'c':(/bi-?colou?r|\b\d{2,4}[bxd]\b|\bbi\b|daylight|tungsten|hmi|joker|m18|m40|\b\d(\.\d)?k\b/i.test(l)?'b':'');
+function watts(l){let m;
+  if(m=l.match(/(\d{2,4})\s?w(att)?s?\b/i))return +m[1];
+  if(m=l.match(/\b(\d{2,4})\s?(d|x|c|b|dii|xs|cs)\b/i))return +m[1];
+  if(/\bm(18|40|90)\b|arrimax/i.test(l))return 1200;
+  if(m=l.match(/\b(\d+(?:\.\d)?)\s?k\b/i)){const k=+m[1];return /hmi|par|joker|daylight/i.test(l)?Math.min(1200,k*700):Math.min(1200,Math.max(60,k*250))}
+  if(/joker/i.test(l))return 720;
+  if(/\b(godox|aputure|amaran|nanlite|nanlux|forza|ynlux|weeylite|yongnuo|neewer|viltrox|falcon|lupo|dedolight|ls|sl|fl|vl|sz)\b/i.test(l)&&(m=l.match(/(?:^|[^\d.])(?:[a-z]{1,3})?(\d{2,4})(?!\d)/i)))return +m[1];
+  return 0}
+const isModel=t=>/[a-z]/.test(t)&&/\d/.test(t)&&!/^\d+(\.\d+)?(ft|in|inch|mm|cm|m|w|wh|k|kva|pcs?|x)$/.test(t)&&!/^\d+(\.\d+)?x\d+(\.\d+)?$/.test(t);
+const COMP=/\b(arri|alexa|amira|red|komodo|raptor|venice|burano|fx3|fx30|fx9|a7s?\w*|canon|c70|c300|c500|panasonic|lumix|bmpcc|ursa|cooke|zeiss|leica|leitz|angenieux|fujinon|atlas|hawk|kowa|sirui|teradek|hollyland|preston|cforce|smallhd|atomos|flanders|tvlogic|skypanel|astera|quasar|creamsource|litepanels|kino|hmi|m18|m40|joker|arrimax|steadicam|movi|technocrane|qtake|aputure)\b/i;
+function smart(line,q){const l=line.toLowerCase();let m;WANTQ=q||1;
+  // cameras
+  if(/\b(fx3|fx30|a7\s?s\w*|a7\s?iv|a7\s?r\w*|fx9|venice|burano)\b/.test(l))return {n:['Sony FX6 Full Kit','Blackmagic PYXIS 6K Full Kit'],why:'Same Sony sensor family and colour, full-frame with built-in ND'};
+  if(/\b(bmpcc|pocket\s?[46]k|ursa|bmcc)\b/.test(l))return {n:['Blackmagic PYXIS 6K Full Kit','Sony FX6 Full Kit'],why:'Same Blackmagic colour science and BRAW'};
+  if(/\b(alexa|arri|amira|red|komodo|raptor|monstro|dragon|helium)\b/.test(l)&&!/\b(skypanel|orbiter|m18|m40|wcu|cforce)\b/.test(l))return {n:['Blackmagic PYXIS 6K Full Kit','Sony FX6 Full Kit'],why:'Closest cinema image we carry: full-frame RAW'};
+  if(/\b(c70|c80|c300|c400|c500|r5\s?c|eos|s1h|s5\w*|gh[567]|lumix|z\s?cam|kinefinity|cinema camera|camera body)\b/.test(l))return {n:['Sony FX6 Full Kit','Blackmagic PYXIS 6K Full Kit'],why:'Full-frame cinema bodies we carry'};
+  // tubes
+  if(/\b(astera|titan|helios|hyperion|quasar|tube|tubes|infinibar|pavotube)\b/.test(l)&&!/helios\s?(lens|44|58)/.test(l)){
+    const ft=/titan|hyperion|4\s?ft|120\s?cm/.test(l)?4:/helios|2\s?ft|60\s?cm|infinibar/.test(l)?2:4;
+    const px=/titan|helios|hyperion|pixel|\bx\b/.test(l)?'x':'c';
+    return {n:near(TUBES,ft,px),why:'LED tubes we carry, closest length first'}}
+  // lenses
+  if(/anamorphic|\b(atlas|orion|hawk|kowa|blazar|sirui|lomo)\b/.test(l))return {n:['DZOFilm Arcana Anamorphic Set'],why:'Our anamorphic set, PL mount'};
+  if(/sigma\s?(cine|art|ff|high\s?speed|\d)|\bsigma\b/.test(l))return {n:/zoom|\d{2,3}\s?-\s?\d{2,3}\b/.test(l)?['Sigma Art Zoom Set','Sigma Art Prime Set']:['Sigma Art Prime Set','Sigma Art Zoom Set'],why:'The same Sigma Art glass, EF mount'};
+  if(/\b(panchro|baltar|k35|cooke\s?s[23]|vintage|canon\s?fd|fd\s?(lens|prime|set)|ssc|helios|petzval)\b/.test(l))return {n:['Canon FD SSC Legacy Prime Set','Canon New FD Prime Set','Helios Lens'],why:'Vintage-character glass we carry'};
+  if(/\b(leica|leitz|summilux|summicron|elsie|thalia)\b/.test(l))return {n:['Canon FD SSC Legacy Prime Set','DZOFilm Arles Prime Set'],why:'Character primes we carry'};
+  if(/\b(angenieux|optimo|fujinon|premista|cabrio|cn-?e|zoom|zooms)\b/.test(l)&&/lens|zoom|\d+-\d+|angenieux|optimo|fujinon|premista|cabrio/.test(l))return {n:['DZOFilm Arles Zoom Set','Sigma Art Zoom Set','Canon New FD Zoom Set'],why:'Zoom sets we carry'};
+  if(/\b(cooke|zeiss|supreme|ultra\s?prime|master\s?prime|signature|cp\.?[23]|xeen|tribe7|primes?|lens\s?(set|kit|package)|lenses)\b/.test(l))return {n:['DZOFilm Arles Prime Set','NISI Athena Prime Set','DZOFilm Vespid Prime Set'],why:'Full-frame cinema primes we carry, PL first'};
+  // monitors
+  if(/monitor|smallhd|atomos|shinobi|ninja|flanders|tvlogic|cine\s?\d{1,2}|\b70[0-9]\b/.test(l)){let s;
+    if(m=l.match(/(\d{1,2}(?:\.\d)?)\s?("|”|''|in\b|inch)/))s=+m[1];
+    else if(m=l.match(/cine\s?(\d{1,2})\b/))s=+m[1];
+    else if(/smallhd|shinobi|ninja|on-?camera|top monitor|camera monitor|onboard|ac monitor/.test(l))s=6;
+    else if(/flanders|tvlogic|director|overhead|client|village|agency|big|playback/.test(l))s=24;
+    else s=17;
+    const pr=/floor/.test(l)?/Floor/:/case|rack/.test(l)?/Case/:null;let ns=near(MONS,s);if(pr)ns=ns.sort((a,b)=>(pr.test(a)?0:1)-(pr.test(b)?0:1));
+    return {n:ns,why:s<10?'On-camera monitors we carry, closest size first':'Director and client monitors we carry, closest size first'}}
+  // soft panels
+  if(/\b(skypanel|s30|s60|s120|s360|litemat|kino|gemini|panel|softlight|nova\s?p\d*)\b/.test(l)&&!/\bpanel\s+with\b|4x4|2x3/.test(l)){
+    const w=/s360/.test(l)?1600:/s120/.test(l)?800:/s60/.test(l)?450:/s30/.test(l)?200:(watts(l)||300);
+    return {n:near(PANELS,w,wantColour(l)||(/skypanel|gemini/.test(l)?'c':'')),why:'Soft panels we carry, closest output first'}}
+  if(/\bfresnel\b/.test(l))return {n:['Nanlux Fresnel','Nanlite Fresnel','Nanlite Mini Fresnel'],why:'Fresnel attachments for our LEDs'};
+  // point-source lights by output
+  if(/\b(kva|generator|battery|batteries|cable|cables|tape|stand|stands|clamp|clamps|tripod|dolly|fan|haze|smoke|liquid|marker|apple|sandbag|boom|teradek|bolt|tx|rx|transmitter|receiver|wireless|hollyland|cinelink|monitor|steadicam|zephyr)\b/.test(l))return null;
+  if(/\b(hmi|m18|m40|m90|joker|arrimax|tungsten|blonde|redhead|par|cob|aputure|amaran|godox|nanlite|ynlux|weeylite|yongnuo|ls\s?\d+|sl\s?\d+|forza|storm|creamsource|vortex|orbiter|light|lights|led|lamp)\b|\b\d{2,4}\s?(d|x|c|b)\b|\b\d(\.\d)?k\b/.test(l)){
+    const w=watts(l);if(w)return {n:near(LIGHTS,w,wantColour(l)),why:`Closest output we carry to about ${w>=1000?(w/1000).toFixed(1).replace('.0','')+'k':w}W`}}
+  // wireless video and focus
+  if(/teradek|bolt|hollyland|mars\s?\d|cine\s?eye|wireless video|video (tx|transmitter|link)/.test(l))
+    return {n:/hdmi|mars|cine\s?eye/.test(l)?['Accsoon CineView HDMI Transmitter','Accsoon CineView SDI Transmitter']:['Accsoon CineView SDI Transmitter','Accsoon CineView HDMI Transmitter'],why:'Wireless video we carry'};
+  if(/follow\s?focus|\bff\b|wcu|preston|cforce|lens control|\bfiz\b|nucleus/.test(l))
+    return {n:/nano|mini|small|gimbal|light/.test(l)?['Tilta Nucleus Nano II','Tilta Nucleus M II']:['Tilta Nucleus M II','Tilta Nucleus M','Tilta Nucleus Nano II'],why:'Wireless follow focus we carry'};
+  return null}
+function expandLine(rest){const m=rest.match(/^(.*?)\(([^)]*)\)(.*)$/);if(!m)return null;
+  const parts=m[2].split(/\s*(?:,|&|\/|\band\b|\bor\b)\s*/i).map(s=>s.trim()).filter(Boolean);
+  if(parts.length<2||parts.length>6||parts.some(p=>p.split(/\s+/).length>3))return null;
+  const base=(m[1]+' '+m[3]).replace(/\b(set\s?ups?|setup|sets?|assorted|mixed|mix|w\/)\b/gi,' ').replace(/\s+/g,' ').trim();
+  if(!base)return null;
+  const tops=parts.map(p=>{const c=score(norm(p+' '+base));return c.length&&c[0].dir?c[0].n:null});
+  if(new Set(tops.filter(Boolean)).size<2)return null;
+  return parts.map(p=>p+' '+base)}
+const SZ=/\b(\d{1,2})\s?x\s?(\d{1,2})\b/i;
+function sizeAlt(rest){const m=rest.match(SZ);if(!m)return null;const A=+m[1]*+m[2];
+  const rt=toks(rest.replace(SZ,' ')).filter(t=>!STOP.has(t)&&!/^\d+x\d+$/.test(t));if(!rt.length)return null;
+  const hit=IDX.filter(e=>/^\d+x\d+/.test(e.n)&&rt.every(t=>tmatch(t,e)>=0.75)).map(e=>{const z=e.n.match(SZ);return {n:e.n,d:Math.abs(Math.log(A/(+z[1]*+z[2])))}}).sort((a,b)=>a.d-b.d);
+  if(!hit.length)return null;
+  return {n:hit.slice(0,3).map(x=>x.n),why:"We carry this in "+hit.slice(0,3).map(x=>x.n.match(SZ)[0]).join(', ')+" , closest size first"}}
+const CREWRE=/\b(dit|data\s?wrangler|wrangler|operator|technician|loader|best\s?boy|cableman|rigger|caretaker|gaffer|key\s?grip|dolly\s?grip|focus\s?puller|1st\s?ac|2nd\s?ac|\bac\b|camera\s?assistant|utility)\b/i;
+function rowFor(raw,q,rest){
+  const c=score(norm(rest));
+  const dirs=c.filter(x=>x.dir);
+  if(dirs.length){
+    const amb=dirs.length>1&&dirs[0].s-dirs[1].s<0.3&&dirs[0].q<0.999;
+    const tie=dirs.length>1&&dirs[0].s-dirs[1].s<0.05;
+    if(!(amb||tie))return {raw,q,c,pick:0};
+    return {raw,q,c,pick:-1,amb:true}}
+  const nr=norm(rest),wk0=c.filter(x=>x.q>=0.6&&x.s>=3&&x.m<=1.3&&x.i>=0.3),have=wk0.map(x=>x.n),sm=smart(nr,q)||sizeAlt(nr);
+  const specific=COMP.test(rest)||toks(rest).some(isModel);
+  let alts=sm?sm.n.filter(n=>ITEMS[n]).map(n=>({n,s:0,alt:true,why:sm.why})):[];
+  if(!alts.length&&!sm)alts=altsFor(nr,have);
+  if(!alts.length&&!c.length&&CREWRE.test(rest))return {raw,q,c:[],pick:-1,crew:true};
+  let pick=-1;
+  if(alts.length){const all=sm?alts.concat(wk0.filter(x=>!alts.some(a=>a.n===x.n))):wk0.concat(alts);if(!specific){all.forEach(a=>{if(a.alt)a.fit=true});pick=0}return {raw,q,c:all,pick}}
+  return {raw,q,c,pick}}
+const JUNK=[/^(hi|hello|hey|dear|good\s(morning|afternoon|evening)|thanks?|thank you|regards|cheers|salamat|po\b)/i,/\b(need the following|following (gear|items)|see (below|attached)|as per|kindly|please (confirm|send|advise|quote)|pls (confirm|send)|availab|quotation|how much|total)\b/i,
+  /https?:|www\.|@[a-z0-9-]+\./i,/\+?\d[\d\s()-]{8,}\d/,/\b(shoot|call)\s?(date|time|day)\b|\blocation\b|\bvenue\b|\bwrap\b|\b(date|time|client|project|production|director|dp|budget)\s*:/i,
+  /\b(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?\s+\d{1,2}\b|\b(0?[1-9]|1[0-2])\/(0?[1-9]|[12]\d|3[01])\/\d{2,4}\b|\b\d{1,2}\s?(am|pm)\b/i,/\b(gear|equipment)\s+(list|needed|requirements?)\b|\btech(nical)?\s+(rider|specs?|requirements?)\b/i];
+const isJunk=l=>/^[\d\s.,:\/-]+$/.test(l)||JUNK.some(re=>re.test(l)&&(re.source[0]!=='\\'||re.source.indexOf('\\d[\\d')!==0||l.replace(/\D/g,'').length>=9));
+const ACC=/\s*[,(\[-]?\s*(?:\bw\/o?(?=\s|$)|\bc\/w\b|\b(?:complete|with|incl\.?|including|plus|together\s+with)\b).*$/i;
+const cleanLine=l=>{const c=l.replace(ACC,'').replace(/[()\[\]]+/g,' ').trim();return c.length>=3?c:l};
+let PSKIP=0,PSKIPL=[];
+function parseRows(txt){
+  if(!IDX)buildIdx();const rows=[];PSKIP=0;PSKIPL=[];
+  for(const raw of splitLines(txt).slice(0,120)){let [q,rest]=qtyOf(raw);rest=cleanLine(rest);const tr=q===1&&rest.match(/^(.*[a-z)])\s+(\d{1,2})$/i);
+    if(tr){const t=score(norm(tr[1]));if(t.length&&t[0].dir&&!/\d/.test(t[0].n)){q=+tr[2];rest=tr[1]}}
+    if(isJunk(rest)){const t=score(norm(rest));if(!(t.length&&t[0].dir)){if(!/^[\d\s.,:\/-]+$/.test(rest)){PSKIP++;PSKIPL.push(raw)}continue}}
+    const ex=expandLine(rest);
+    if(ex)for(const p of ex){const r=rowFor(raw,q,p);r.sub=p;rows.push(r)}
+    else rows.push(rowFor(raw,q,rest))}
+  return rows}
+
+function computeCrew(cart,mode,away){
+  const its=cart.map(x=>({it:ITEMS[x.n],q:x.q,n:x.n})).filter(o=>o.it&&o.it.kind!=='crew'&&o.it.kind!=='exp');
+  if(!its.length)return [];
+  const has=re=>its.filter(o=>re.test(o.n)).reduce((a,o)=>a+o.q,0);
+  const R=[];const put=(n,q,why)=>{if(!ITEMS[n]||q<1)return;const f=R.find(r=>r.n===n);if(f)f.q+=q;else R.push({n,q,why})};
+  const moto=has(/MotoCrane/i);
+  /* gear that always goes out with its operator */
+  if(has(/Ronin 2 Full Kit/i))put('Ronin R2 Technician',1,'The Ronin 2 goes out with its technician');
+  if(has(/Hard Rig|Hydra|Mamba/i)){put('Car Rigger',1,'Car mounts are rigged by our car rigger');put('Car Rig Grip (Utility)',has(/Hard Rig|Hydra/i)?2:1,'Helps rig and de-rig the car mount')}
+  const pb=has(/Playback$/i),vtr=has(/VTR Rack System/i);
+  if(pb||vtr){put('Video Assist Operator (with system)',1,'The playback system goes out with its operator');put('Video Assist Assistant',2,'Two assistants run cables and monitors for the playback system')}
+  const maxi=has(/Maxi Stand/i);if(maxi)put('Maxi Operator',maxi,'The Maxi stand goes out with its operator');
+  const dd=has(/Doorway Dolly/i);if(dd)put('Doorway Dolly Operator',1,'The doorway dolly goes out with its operator');
+  const jib=has(/Jimmy Jib/i);if(jib)put('Jib Operator',1,'The jib goes out with its operator');
+  const g12=has(/12KVA/i),g4=has(/4KVA/i);
+  if(g12||g4)put('Generator Operator / Power Lead',1,'Generators run with a power lead');
+  if(g12)put('Generator Operator Assistant',1,'Cable runs for the 12KVA generator');
+  const rest=its.filter(o=>!/MotoCrane/i.test(o.n));
+  if(mode==='crew'){
+    const cams=has(/PYXIS|FX6/i),rs=has(/RS4 Pro|RS3 Pro/i);
+    if(cams){if(rs){put('Camera and RS3/4 Ronin Technician',1,'Runs the camera and the RS gimbal');if(cams>1)put('Camera Technician',cams-1,'One per camera')}else put('Camera Technician',cams,cams>1?'One per camera':'Looks after the camera package')}
+    else if(rs)put('Camera and RS3/4 Ronin Technician',1,'Builds and balances the RS gimbal');
+    else if(its.some(o=>o.it.sec==='LENSES'))put('Caretaker',1,'Looks after the lenses');
+    if(!pb&&!vtr&&has(/Monitor|Transmitter/i))put('Video Assist Operator (patch only)',1,'Patches the monitors and transmitters');
+    const big=has(/1200|720|F600Bi/i),bigF=has(/(12x12|20x20) (Butterfly|Tubular Frame)/i);
+    const mid=has(/Nanlite (500|300)|F22C|FL200R|MixPanel/i);
+    const small=its.filter(o=>o.it.sec==='LIGHTING').reduce((a,o)=>a+o.q,0)-big-mid;
+    const st=has(/C-stand|Hi-roller|Wind-up|Combo Stand|8x8 Butterfly|10x10 Butterfly/i);
+    let g=0,why='';
+    if(big||bigF){g=big+bigF>=6?6:big+bigF>=4?5:4;why='Big lighting and grip load (1200-class lights or 12x12/20x20 frames)'}
+    else if(mid>=2||st>=4){g=3;why='Medium lighting and grip kit'}
+    else if(mid||small>=3||st){g=2;why='Small lighting kit and stands'}
+    else if(small){g=1;why='A few small lights'}
+    put('Grip / Lighting Technician',g,why);
+    if(dd)put('Dolly Grip (Utility)',1,'Pushes and lays track for the dolly');
+    if(jib)put('Jib Grip (Utility)',1,'Counterweights and assists the jib');
+    {const t=R.reduce((a,r)=>a+r.q,0);if(rest.length&&t>=2){const n=t+1;R.unshift(n>=10?{n:'Head Crew (Team of 10+)',q:1,why:'Leads a crew of 10 or more'}:{n:'Head Crew',q:1,why:'Leads the crew and checks the gear out and back'})}}
+  }else if(rest.length){
+    const val=rest.reduce((a,o)=>a+((o.it.opts[0]||{}).p||0)*o.q,0),cnt=rest.reduce((a,o)=>a+o.q,0);
+    const two=val>=60000||cnt>=25||!!away;
+    put('Caretaker',two?2:1,two?(!!away?'Out of town: two caretakers look after the gear':'Large package: two caretakers look after the gear'):'Releases the gear and looks after it on set');
+  }
+  const ORD=['Head Crew','Camera','Ronin','Video','Grip','Dolly','Jib','Maxi','Car R','Generator','Caretaker'];const oi=n=>{const i=ORD.findIndex(k=>n.startsWith(k));return i<0?99:i};
+  return R.filter(r=>ITEMS[r.n]).sort((x,y)=>oi(x.n)-oi(y.n));
+}
+  return { items: ITEMS, parseRows, computeCrew, skipped: () => PSKIP, skippedLines: () => PSKIPL.slice(), score: l => { if (!IDX) buildIdx(); return score(norm(l)); } };
+}
+
+const normPhrase = s => String(s || '').toLowerCase().replace(/^[\s\-*•·>]*(\(?\s*(x\s*no|no|\d+)\s*\)?\s*(x|pcs?|pc|units?|sets?)?\s+)?/i, '').replace(/[^a-z0-9]+/g, ' ').trim();
+
+// one row from the website matcher -> what the app shows
+function shape(r, ITEMS) {
+  const top = r.pick >= 0 ? r.c[r.pick] : null;
+  const opts = []; for (const c of r.c) if (ITEMS[c.n] && !opts.includes(c.n)) opts.push(c.n);
+  if (top) {
+    const mark = top.alt || top.fit ? 'swap' : r.amb ? 'unsure' : 'exact';
+    return { mark, name: top.n, why: top.why || (mark === 'swap' ? 'Closest item we carry' : ''), options: opts.slice(0, 4) };
+  }
+  if (r.crew) return { mark: 'crew', name: null, why: 'Looks like a crew request', options: [] };
+  return { mark: 'unsure', name: opts[0] || null, why: opts.length ? 'Not sure: pick the right one' : 'Not on our list', options: opts.slice(0, 4) };
+}
+
+// app-side additions to the website matcher, scored with tools/match-score.mjs
+const SKIP_LINE = /^\s*[-*•·]?\s*\(?\s*(x\s*no|no|none|wala)\s*\)\s*/i;
+const PROD_MARK = '\u27e8prod\u27e9 ';   // cellsToLines marks rows the client provides
+function prep(text, skipped = [], parts = null) {
+  return String(text || '').split(/\r?\n/).filter(l => {
+    if (l.startsWith(PROD_MARK)) { skipped.push({ raw: l.slice(PROD_MARK.length).trim(), why: 'Marked production / c/o prod' }); return false; }
+    if (SKIP_LINE.test(l)) { skipped.push({ raw: l.trim(), why: 'Marked “no” by the client' }); return false; }
+    return true; })
+    .map(l => { const seg = l.split(/\s\+\s/); if (seg.length > 1 && parts) seg.slice(1).forEach(s => parts.set(s.trim().toLowerCase(), l.trim())); return l; })
+    .map(l => l.replace(/\bhi[\s-]*(high[\s-]*)?roller|\bhigh[\s-]*roller/gi, 'Hi-roller').replace(/\blow[\s-]boy\b|\bturtle\s+stand\b/gi, 'Lowboy').replace(/\bgrid\s?cloth\b/gi, 'Grid Cloth').replace(/\b(wide\s+base\s+)?high\s+high\s+stands?\b/gi, 'Hi-roller Stand').replace(/\b0?04\s+(light\s+)?stands?\b|\bblack\s+stands?\s+0?04\b/gi, '004 Light Stand')).join('\n');
+}
+// things clients ask for that we answer with something else (Swap)
+const EQUIV = [
+  [/\b(g\s?master|gm)\b.*\bzoom|\bzoom\b.*\b(g\s?master|gm)\b/i, 'Sigma Art Zoom Set', 'Sony G Master zooms: our Sigma Art zooms'],
+  [/\b(b7c|bulb)\b/i, 'Nanlite PavoBulb 10C Kit', 'Our RGB bulbs'],
+  [/\binfini\s?bar/i, 'Nanlite PavoTube II 30C', 'Closest tube light we carry'],
+  [/\b(pro\s?mist|black\s?mist)\b/i, 'Black Mist Diffusion Set', ''],
+  [/\bglimmer\s*glass\b|\b1\/[48]\s*glimmer\b/i, 'Vaxis Pearlaura "Glimmer" Set', 'Our Glimmer filter set'],
+  [/\bcanon\s+(new\s+)?fd\b.*\b\d{2,3}\s?mm\b/i, 'Canon New FD Prime Set', 'Single FD lenses come from our Canon New FD Prime Set'],
+  [/^(?!.*mirage).*\b(variable\s?nd|vnd)\b/i, 'Vaxis VND-CPL Red', 'Our variable ND (VND-CPL)'],
+  [/\bplayback\b(?!.*\b(seetec|swit|ipad)\b)/i, 'Seetec Playback', 'Playback package: pick Seetec, SWIT or iPad'],
+  [/\bfl[uo]+rescent\b|\btube\s?lights?\b/i, 'Nanlite PavoTube II 15C', 'Our LED tubes'],
+  [/\bdiopters?\b(?!.*split)/i, 'Diopter Set', ''],
+  [/\bmega\s?boom\b/i, 'Junior Boom Arm', 'Our boom arm'],
+  [/\bgobo\b/i, '4x4 Floppy', 'Flags we carry'],
+  [/\bmirage\b.*\b(vnd|variable\s?nd)\b/i, 'Tilta Mirage Mattebox Full Kit', 'The Mirage Full Kit has the variable ND'],
+  [/\b(circular\s+)?polari[sz]er\b|\bcpl\b/i, 'Vaxis VND-CPL Red', 'Our polarizer is the VND-CPL'],
+];
+// things we never supply (consumables, client's own): shown as Not sure, left out
+const NOT_CARRIED = /\b(light\s+control|dmx|sidus|drone|scaffold\w*|gi\s+pipe|pipe\s+clamp|bungy|bungee|ratchet|furniture\s+clamp|wheels\s+and\s+jack|nauticam)\b/i;
+const NOT_OURS = /\b(styro|cartolina|gels?|tape|black\s?wrap|rope|alambre|wire|candy|masking|cinefoil|clips|paper)\b/i;
+// sizes written the client's way: "120cm softbox" is our Parabolic Softbox 120
+const SIZED = [[/\b(\d{2,3})\s?cm\s+(?:parabolic\s+|para\s+)?softbox|\bsoftbox\s+(\d{2,3})\s?cm\b|\bparabolic\s+(?:softbox\s+)?(\d{2,3})\b/i, m => 'Parabolic Softbox ' + (m[1] || m[2] || m[3])],
+  [/\bronin\s*2\b/i, () => 'DJI Ronin 2 Full Kit'],
+  [/\b\d{1,2}\s?(ft|feet)\s+ladder|\bladder\b/i, () => 'Ladders'],
+  [/\bmatte\s?box\b/i, () => 'Tilta Mirage Mattebox Full Kit'],
+  [/\b(\d{1,2}x\d{1,2})\s+(silk|frame|butterfly)\b/i, (m, it) => it[m[1] + ' ' + (m[2].toLowerCase() === 'silk' ? 'Silk' : 'Butterfly')] ? m[1] + ' ' + (m[2].toLowerCase() === 'silk' ? 'Silk' : 'Butterfly') : m[1] + ' Butterfly'],
+  [/\b4x4\s+(frame|panel)\b(?!.*floppy)/i, () => '4x4 Panel with 216 Diffusion']];
+const GENERIC = new Set(['set', 'kit', 'full', 'with', 'and', 'the', 'for', 'pro', 'ii', 'stand', 'light', 'lights', 'lens', 'lenses', 'camera', 'cameras', 'package', 'system', 'base', 'type', 'large', 'small', 'medium', 'mount', 'one', 'pcs', 'pc', 'unit', 'units']);
+const words = s => String(s || '').toLowerCase().replace(/(\d+)\s?cm\b/g, '$1').replace(/[^a-z0-9]+/g, ' ').trim().split(' ').filter(Boolean).map(w => w.length > 3 && /[a-z]s$/.test(w) && !/ss$/.test(w) ? w.slice(0, -1) : w);
+function tokenIndex(M) {
+  if (M._tix) return M._tix;
+  const items = Object.values(M.items).filter(it => it.kind !== 'crew'), freq = {};
+  const ix = items.map(it => { const t = new Set(words(it.name).filter(w => !GENERIC.has(w))); t.forEach(w => freq[w] = (freq[w] || 0) + 1); return { n: it.name, t }; });
+  return M._tix = { ix, freq };
+}
+// an item name word that only one or two items have (vespid, lantern, seetec + playback) settles the match
+function byWords(M, line) {
+  const { ix, freq } = tokenIndex(M);
+  const lw = [...new Set(words(String(line).replace(/\b(for|para|sa)\b.*$/i, '').replace(/\(.*?\)/g, ' ')).filter(w => freq[w] && !GENERIC.has(w)))];
+  if (!lw.length || !lw.some(w => freq[w] <= 3)) return null;
+  let best = [], bn = 0;
+  const wt = w => /^\d+$/.test(w) ? 0.5 : /[a-z]/.test(w) && /\d/.test(w) && !/^\d+x\d+$/.test(w) ? 2 : 1;   // a bare number counts less than a word, a model number (fl200r) more
+  for (const e of ix) { const n = lw.filter(w => e.t.has(w)).reduce((a, w) => a + wt(w), 0); if (n > bn) { bn = n; best = [e] } else if (n && n === bn) best.push(e); }
+  if (best.length !== 1) return null;
+  const e = best[0], rare = lw.filter(w => freq[w] <= 3 && wt(w) >= 1);
+  if (!rare.some(w => e.t.has(w))) return null;
+  if (bn < 1.5 && !lw.filter(w => wt(w) >= 1).every(w => e.t.has(w))) return null;
+  return e.n;
+}
+
+function readLine(M, line, learned = {}) {
+  const parts = new Map(), rows = M.parseRows(prep(line, [], parts));
+  if (!rows.length) return null;
+  return rowOut(M, rows[/\s\+\s/.test(line) ? rows.length - 1 : 0], learned, parts);   // "A + B": score the B part
+}
+function rowOut(M, r, learned, parts) {
+  const text = String(r.sub || r.raw || '').trim();
+  if (text.replace(/[^a-z]/gi, '').length < 2) return null;   // "+2" split off "Diopter +1, +2"
+  const key = normPhrase(r.sub || r.raw);
+  const out = { raw: String(r.raw).trim(), q: r.q || 1, key };
+  { const m = out.raw.match(/^\s*[-*•·]?\s*([1-9]\d?)\s+(?=[a-z(]|\d+x\d)/i); if (m && out.q === 1) out.q = +m[1]; }   // "2 C stands", "10 C-stands"
+
+  if (learned[key] && M.items[learned[key]]) return Object.assign(out, { mark: 'exact', name: learned[key], why: 'You matched this before', options: [learned[key]], learned: true });
+  if (NOT_CARRIED.test(text)) return Object.assign(out, { mark: 'unsure', name: null, why: 'Not on our list', options: [] });
+  if (NOT_OURS.test(text.replace(/\(.*?\)/g, ' ').replace(/\b(w\/|with|for|and)\b.*$/i, ''))) return Object.assign(out, { mark: 'cons', name: null, why: 'Consumable: usually from production. Pick an item if you supply it', options: [] });
+  const base = shape(r, M.items);
+  const head = text.replace(/\s(w\/|with|\+|&)\s.*$/i, '');   // "Nanlux 500C with Parabolic 90": the light, not the softbox
+  for (const [re, f] of SIZED) { const m = head.match(re); if (m && M.items[f(m, M.items)]) { const n = f(m, M.items); return Object.assign(out, { mark: 'exact', name: n, why: '', options: [n].concat(base.options.filter(o => o !== n)).slice(0, 4) }); } }
+  if (/\btripod\b/i.test(head) && !/\b(baby|hi-?hat|sachtler|benro|ace|20p|18sb)\b/i.test(head.replace(/\(.*?\)/g, ''))) { const opts = ['Sachtler Video 20P Tripod', 'Sachtler Ace XL II Tripod', 'Sachtler Video 18SB Tripod', 'Sachtler Ace M Tripod'].filter(n => M.items[n]); if (opts.length) return Object.assign(out, { mark: 'unsure', name: opts[0], why: 'Which tripod? Pick one', options: opts }); }
+  for (const [re, n, why] of EQUIV) if (re.test(text) && M.items[n] && !(base.mark === 'exact' && base.name === n)) return Object.assign(out, { mark: 'swap', name: n, why: why || 'Closest item we carry', options: [n].concat(base.options.filter(o => o !== n)).slice(0, 4) });
+  const ctx = parts && parts.get(String(r.raw).trim().toLowerCase());
+  if ((r.sub && r.sub !== r.raw) || ctx) out.part = true;   // split off a longer line ("…, PROJECTION MOUNT", "Canon New FD Prime Set + Zoom lens")
+  if (out.part && base.mark !== 'exact') {
+    const rw = new Set(words(ctx || r.raw)); const fit = n => words(n).filter(w => rw.has(w) && !GENERIC.has(w)).length;
+    const opts = base.options.slice().sort((a, b) => fit(b) - fit(a));
+    return Object.assign(out, { mark: 'unsure', name: opts[0] || null, why: 'Part of a longer line: pick the right item', options: opts });
+  }
+  if (base.mark === 'swap' && byWords(M, text) === base.name) base.mark = 'exact';   // "mathelini clamps" is our Matthellini Clamp, not a swap
+  if (base.mark !== 'exact') { const n = byWords(M, text); if (n) return Object.assign(out, { mark: 'exact', name: n, why: '', options: [n].concat(base.options.filter(o => o !== n)).slice(0, 4) }); }
+  return Object.assign(out, base);
+}
+
+const MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
+const iso = (y, m, d) => y + '-' + String(m + 1).padStart(2, '0') + '-' + String(d).padStart(2, '0');
+// shoot dates: "January 6 or 7", "Jan 6-7", "Dec 13", "12/20", "bukas" (tomorrow). today = 'YYYY-MM-DD' (Manila)
+function readDates(text, today) {
+  const t = String(text || ''); const [ty, tm, td] = today.split('-').map(Number);
+  const yearFor = (m, d) => { const y = ty; return iso(y, m, d) < today ? y + 1 : y; };
+  let m = t.match(/\b(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?\s+(\d{1,2})(?:\s*(?:-|–|to|and|&|or|\/)\s*(?:(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?\s+)?(\d{1,2}))?(?:,?\s*(20\d\d))?/i);
+  if (m) {
+    const mo = MONTHS.indexOf(m[1].toLowerCase().slice(0, 3)), d1 = +m[2], mo2 = m[3] ? MONTHS.indexOf(m[3].toLowerCase().slice(0, 3)) : mo, d2 = m[4] ? +m[4] : d1;
+    const y = m[5] ? +m[5] : yearFor(mo, d1), y2 = mo2 < mo ? y + 1 : y;
+    const or = /\bor\b|\//.test(m[0].slice(m[1].length + m[2].length + 1, m[0].length - (m[4] || '').length));
+    if (or) return { start: iso(y, mo, d1), end: iso(y, mo, d1), days: 1, flag: 'The client gave a choice of dates (' + m[0].trim() + '). Using the first one: check it.' };
+    const s = iso(y, mo, d1), e = iso(y2, mo2, d2);
+    if (e < s) return { start: s, end: s, days: 1, flag: 'Check the dates: ' + m[0].trim() };
+    const days = Math.round((Date.parse(e) - Date.parse(s)) / 864e5) + 1;
+    return { start: s, end: e, days, flag: days > 1 ? days + ' shoot days read from "' + m[0].trim() + '": check the days.' : '' };
+  }
+  if (m = t.match(/\b(0?[1-9]|1[0-2])\/(0?[1-9]|[12]\d|3[01])(?:\/(\d{2,4}))?\b/)) {
+    const mo = +m[1] - 1, d = +m[2], y = m[3] ? (m[3].length === 2 ? 2000 + +m[3] : +m[3]) : yearFor(mo, d);
+    return { start: iso(y, mo, d), end: iso(y, mo, d), days: 1, flag: 'Read ' + m[0] + ' as month/day: check it.' };
+  }
+  if (/\bbukas\b|\btomorrow\b/i.test(t)) { const d = new Date(Date.parse(today) + 864e5).toISOString().slice(0, 10); return { start: d, end: d, days: 1, flag: 'Read "tomorrow" as ' + d + '.' }; }
+  return null;
+}
+
+function readMessage(M, text, { learned = {}, today, clients = [] } = {}) {
+  const t = String(text || '').slice(0, 20000);
+  const skippedLines = [], parts = new Map();
+  const rows = M.parseRows(prep(t, skippedLines, parts)).map(r => rowOut(M, r, learned, parts)).filter(Boolean);
+  M.skippedLines().forEach(raw => skippedLines.push({ raw: String(raw).trim(), why: 'Looks like a note, date or greeting' }));
+  const lines = rows.filter(r => r.mark !== 'crew');
+  const project = ((t.match(/^\s*(?:project(?:\s*(?:title|name))?|title)\s*[:\-]\s*(.+)$/im) || [])[1] || '').trim().slice(0, 120);
+  const prod = ((t.match(/^\s*(?:production|client|company|agency)\s*[:\-]\s*(.+)$/im) || [])[1] || '').trim();
+  let client = null;
+  const low = (prod + '\n' + t.slice(0, 600)).toLowerCase();
+  for (const c of clients) { const ns = [c.name].concat(c.aliases || []).filter(n => n && n.length >= 3); if (ns.some(n => new RegExp('\\b' + n.toLowerCase().replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\b').test(low))) { client = c.name; break; } }
+  return { lines, crewAsked: rows.filter(r => r.mark === 'crew').map(r => r.raw), skipped: skippedLines.length, skippedLines: skippedLines.slice(0, 100), project, client: client || prod || '', clientKnown: !!client, dates: today ? readDates(t, today) : null };
+}
+
+// ---------- spreadsheets: a row can hold one item ("2 | FX6 | Arrowhead") or several side by side ("FX6 | | 1 pc | tripod | | 1 pc") ----------
+const QTY_CELL = /^\s*(\d{1,3})\s*(pcs?|pc\.?|x|units?|sets?|rolls?|each)?\s*$/i;
+const UNIT_CELL = /^(pcs?|pc|set|sets|unit|units|roll|each|qty\.?|unit)$/i;
+const NOTE_CELL = /^(arrowhead|source|notes?|for\b|based on|c\/o\b|#$)/i;
+const THEIRS = /^(production|prod|c\/o\b|client|from (production|prod|client)|provided by)/i;   // the client brings it
+function cellsToLines(cells) {
+  const c = cells.map(x => String(x == null ? '' : x).replace(/\s+/g, ' ').trim());
+  const out = []; let i = 0;
+  while (i < c.length) {
+    if (!c[i] || QTY_CELL.test(c[i]) || UNIT_CELL.test(c[i]) || NOTE_CELL.test(c[i]) || THEIRS.test(c[i]) || /^[₱$]?\s?[\d,.]+$/.test(c[i])) { i++; continue; }
+    const name = c[i]; let q = 0, k = i - 1;
+    while (k >= 0 && !c[k]) k--;
+    if (k >= 0 && QTY_CELL.test(c[k]) && !(out.length && out[out.length - 1].qi === k)) q = parseInt(c[k], 10);
+    let j = i + 1, theirs = false, qi = -1;
+    for (; j < c.length && j <= i + 4; j++) {
+      if (!c[j]) continue;
+      if (QTY_CELL.test(c[j])) { if (!q) { q = parseInt(c[j], 10); qi = j; } continue; }
+      if (UNIT_CELL.test(c[j])) continue;
+      if (THEIRS.test(c[j])) { theirs = true; continue; }
+      if (NOTE_CELL.test(c[j])) continue;
+      break;
+    }
+    const header = !q && /^[A-Z0-9][A-Z0-9 &\/,.-]{2,}$/.test(name) && name.split(' ').length <= 5;   // CAMERA, GRIP, LENSES AND FILTERS
+    if (!header) out.push({ line: (theirs ? PROD_MARK : '') + (q ? q + ' x ' : '') + name, qi });
+    i = Math.max(i + 1, qi + 1);
+  }
+  return out.map(o => o.line);
+}
+function csvToLines(csv) {
+  const rows = []; let row = [], cur = '', q = false;
+  for (let i = 0; i < csv.length && rows.length < 400; i++) {
+    const ch = csv[i];
+    if (q) { if (ch === '"' && csv[i + 1] === '"') { cur += '"'; i++; } else if (ch === '"') q = false; else cur += ch === '\n' ? ' ' : ch; }
+    else if (ch === '"') q = true; else if (ch === ',') { row.push(cur); cur = ''; } else if (ch === '\n' || ch === '\r') { if (ch === '\r' && csv[i + 1] === '\n') i++; row.push(cur); rows.push(row); row = []; cur = ''; } else cur += ch;
+  }
+  if (cur || row.length) { row.push(cur); rows.push(row); }
+  return rowsToLines(rows);
+}
+function rowsToLines(rows) {
+  const lines = rows.filter(r => !r.every(x => /^(item|items|equipment|gear|description|qty\.?|quantity|unit|notes?|source|no\.?|)$/i.test(String(x).trim()))).flatMap(cellsToLines);
+  const counted = l => /^\d+ x /.test(l.replace(PROD_MARK, ''));
+  const withQ = lines.filter(counted).length;
+  return (withQ >= lines.length * 0.6 ? lines.filter(counted) : lines).join('\n');   // mostly counted rows: the rest are titles and section names
+}

@@ -2,6 +2,7 @@
    web/index.html (home), web/gear/<slug>.html (one page per item), web/sitemap.xml, web/robots.txt
    Run after gen_web.py."""
 import json, re, html, runpy, os, sys
+from PIL import Image
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from gen_og import card as og_card
 from datetime import date
@@ -80,10 +81,25 @@ COMMON_CSS = '''<style>
 .cat2 .ci{grid-row:1/3;width:44px;height:44px;background:#fff;border-radius:6px;display:flex;align-items:center;justify-content:center;overflow:hidden}.cat2 .ci img{width:92%;height:92%;object-fit:contain}
 .cat2 b{font-size:13px;line-height:1.2;align-self:end}.cat2 small{color:var(--mute);font-size:11.5px;align-self:start}
 @media(max-width:520px){.catg{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.cat2 b{font-size:12.5px}}
-.foot2{margin-top:56px;padding:26px max(4vw,14px) 110px;border-top:1px solid var(--line);color:var(--mute);font-size:13px;display:flex;flex-wrap:wrap;gap:8px 22px}.foot2 a{color:var(--mute)}.dev2{flex-basis:100%;font-size:11.5px;opacity:.75}
+.foot2{margin-top:56px;padding:26px max(4vw,14px) 110px;border-top:1px solid var(--line);color:var(--mute);font-size:13px;display:flex;flex-wrap:wrap;gap:8px 22px}.foot2 a{color:var(--mute);padding:6px 0}.dev2{flex-basis:100%;font-size:11.5px;color:var(--mute)}
 </style>'''
 
 # ---------- home page ----------
+ROOT_DIR = os.path.dirname(D.rstrip('/'))
+def thumb(src, w):
+    """Smaller copy of a local photo for places that show it small (made once, kept in photos/t<w>/). Falls back to the original."""
+    base, _, q = src.partition('?')
+    if not base.startswith('photos/') or not base.lower().endswith(('.jpg', '.jpeg')): return src
+    out = os.path.join(ROOT_DIR, 'photos', 't%d' % w, os.path.basename(base)); orig = os.path.join(ROOT_DIR, base)
+    try:
+        if not os.path.exists(orig): return src
+        if not os.path.exists(out) or os.path.getmtime(out) < os.path.getmtime(orig):
+            os.makedirs(os.path.dirname(out), exist_ok=True)
+            im = Image.open(orig).convert('RGB'); im.thumbnail((w, w * 3)); im.save(out, 'JPEG', quality=78, optimize=True, progressive=True)
+    except Exception: return src
+    return 'photos/t%d/%s' % (w, os.path.basename(base)) + ('?' + q if q else '')
+
+
 cats = []
 PREF = {'CAMERAS': 'Sony FX6 Full Kit', 'LENSES': 'DZOFilm Arles Prime Set', 'LIGHTING': 'Nanlite 1200C', 'GIMBALS AND STABILIZERS': 'DJI Ronin 2 Full Kit',
         'VEHICLE RIGS': 'MotoCrane Radical Camera Car Package', 'VIDEO VILLAGE': 'SWIT FM215 HDR Quad Monitor', 'STANDS AND GRIP': 'C-stand',
@@ -93,7 +109,8 @@ for s in SECS:
     n = PREF.get(s['title'])
     if not n or n not in PH: n = next((i['name'] for i in s['items'] if i['name'] in PH), None)
     img = 'photos/crew-icon.jpg?v=6' if s['title'] == 'CREW' else (PH[n]['t'] if n else '')
-    cats.append(f'<a class="cat2" href="gear.html#c={slug(nice(s["title"]))}"><span class="ci">{f"<img src={chr(34)}{esc(img)}{chr(34)} alt={chr(34)}{chr(34)} loading=lazy>" if img else ""}</span><b>{esc(nice(s["title"]))}</b><small>{len(s["items"])} {"item" if len(s["items"]) == 1 else "items"}</small></a>')
+    cats.append(f'<a class="cat2" href="gear.html#c={slug(nice(s["title"]))}"><span class="ci">{f"<img src={chr(34)}{esc(thumb(img, 128))}{chr(34)} alt={chr(34)}{chr(34)} width=40 height=40 loading=lazy decoding=async>" if img else ""}</span><b>{esc(nice(s["title"]))}</b><small>{len(s["items"])} {"item" if len(s["items"]) == 1 else "items"}</small></a>')
+
 
 FEAT = ['Sony FX6 Full Kit', 'Blackmagic PYXIS 6K Full Kit', 'DZOFilm Arles Prime Set', 'DZOFilm Arcana Anamorphic Set', 'Nanlux 1200B', 'Nanlite 1200C',
         'DJI Ronin 2 Full Kit', 'MotoCrane Radical Camera Car Package']
@@ -108,7 +125,7 @@ for n in FEAT:
     it = byname.get(n)
     if not it: continue
     img = PH.get(n, {}).get('t', '')
-    feat.append(f'<a class="card" href="gear/{slug(n)}.html"><span class="ph">{f"<img src={chr(34)}{esc(img)}{chr(34)} alt={chr(34)}{esc(n)}{chr(34)} loading=lazy>" if img else ""}</span><b>{esc(n)}</b><small>{esc(tr90(it["spec"] or it["inc"]))}</small><span class="pr">{esc(rate_text(it).split(" · ")[0])}</span></a>')
+    feat.append(f'<a class="card" href="gear/{slug(n)}.html"><span class="ph">{f"<img src={chr(34)}{esc(thumb(img, 560))}{chr(34)} alt={chr(34)}{esc(n)}{chr(34)} loading=lazy decoding=async>" if img else ""}</span><b>{esc(n)}</b><small>{esc(tr90(it["spec"] or it["inc"]))}</small><span class="pr">{esc(rate_text(it).split(" · ")[0])}</span></a>')
 
 
 # ---------- recent work (from the Instagram DP spotlight posts) ----------
@@ -176,20 +193,24 @@ HOME = head('Arrowhead Cinepoint · Camera, lighting and grip rental in Metro Ma
 :root{interpolate-size:allow-keywords}
 }
 #reel::-webkit-media-controls,#reel::-webkit-media-controls-start-playback-button,#reel::-webkit-media-controls-overlay-play-button{display:none!important;-webkit-appearance:none}#reel{pointer-events:none}</style></head><body>
-<header class="hero"><div class="herovid"><video id="reel" autoplay muted loop playsinline preload="metadata" poster="photos/bumper-poster.jpg" aria-hidden="true"><source src="video/arrowhead-bumper-720.mp4" media="(max-width:700px)" type="video/mp4"><source src="video/arrowhead-bumper.mp4" type="video/mp4"></video><div class="wrap">
+<section class="hero" aria-label="Arrowhead Cinepoint"><div class="herovid"><video id="reel" muted loop playsinline preload="none" poster="photos/bumper-poster.jpg" aria-hidden="true" tabindex="-1" data-m="video/arrowhead-bumper-480.mp4" data-d="video/arrowhead-bumper.mp4"></video><div class="wrap">
 <p class="tag">Where every shot hits the mark</p>
 <h1>Camera, lighting and grip rental. Crew included.</h1>
 <p class="lead">For films, commercials and music videos across Metro Manila. Based in Caloocan City, Philippines.</p>
 <div class="cta"><a class="btn" href="gear.html#paste">Got a tech req? Get a quote</a><a class="btn ghost" href="gear.html">See gear and day rates</a><a class="btn ghost" href="%%MSG%%">Message us</a></div>
 <p class="trusted">Trusted by %%TRUSTED%%</p>
 </div></div>
-<script>try{if(matchMedia('(prefers-reduced-motion: reduce)').matches){const v=document.getElementById('reel');v.removeAttribute('autoplay');v.pause()}}catch(e){}</script>
+<script>(function(){try{var v=document.getElementById('reel');if(!v)return;var c=navigator.connection||{};
+if(matchMedia('(prefers-reduced-motion: reduce)').matches||c.saveData||/(^|-)2g$/.test(c.effectiveType||''))return;
+function go(){var s=document.createElement('source');s.src=matchMedia('(max-width:700px)').matches?v.getAttribute('data-m'):v.getAttribute('data-d');s.type='video/mp4';v.appendChild(s);v.load();var p=v.play();if(p&&p.catch)p.catch(function(){})}
+function later(){if(window.requestIdleCallback)requestIdleCallback(go,{timeout:3000});else setTimeout(go,1500)}
+if(document.readyState==='complete')later();else addEventListener('load',later)}catch(e){}})()</script>
 <div class="facts"><div><b>132+</b><span>full-unit production bookings in 2026</span></div><div><b>100+</b><span>crew deployed every month</span></div><div><b>20</b><span>shoots a month on average</span></div><div><b>''' + str(n_items) + '''</b><span>items you can rent</span></div></div>
-</header>
+</section>
 <main class="wrap">
 <section class="sec2 band hide" id="again"><div><h2>Kumusta</h2><p id="againt"></p></div><div class="qb"><a class="btn" href="gear.html#reorder">Reorder your last list</a></div></section>
 <section class="sec2"><h2>What we rent</h2><div class="catg">''' + ''.join(cats) + '''</div></section>
-<section class="sec2 band qband"><div><h2>Got a tech req?</h2><p>Paste it and we match it to our rate card. A plain gear list works too.</p></div><div class="qb"><a class="btn" href="gear.html#paste">Paste your tech req</a> <a class="btn ghost" href="%%MSG%%">Message us</a></div></section>
+<section class="sec2 band qband"><div><h2>Got a tech req?</h2><p>Paste it, or paste a Google Sheets link from your cinematographer, and we match it to our rate card. A plain gear list works too.</p></div><div class="qb"><a class="btn" href="gear.html#paste">Paste your tech req</a> <a class="btn ghost" href="%%MSG%%">Message us</a></div></section>
 <section class="sec2 hide" id="rvh"><h2>Pick up where you left off</h2><div class="grid pk" id="rvhg"></div></section>
 <section class="sec2"><h2>Popular kits</h2><div class="grid pk">''' + ''.join(feat) + '''</div><p class="more"><a class="btn ghost" href="gear.html">Browse all gear</a></p></section>
 <section class="sec2"><h2>How booking works</h2><ol class="steps">
@@ -210,7 +231,7 @@ HOME = head('Arrowhead Cinepoint · Camera, lighting and grip rental in Metro Ma
 <ul><li>Rental agreement and billing statement per job</li><li>Payment by BPI bank transfer</li><li>Multi-day and package rates</li><li><a href="%%MSG%%">Request our company documents</a></li></ul></section>
 <section class="sec2 band"><div><h2>Students</h2><p>50% off equipment with a valid school ID.</p></div><div><a class="btn" href="terms.html#students">Student rates</a></div></section>
 </main>
-<style>.foot3{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:13px;margin-top:34px}.foot3 a{color:var(--mute);padding:4px 0}.foot3+.foot2{margin-top:22px}</style><div class="foot3 wrap"><a href="camera-rental-manila.html">Camera rental</a><a href="cinema-lens-rental-philippines.html">Lens rental</a><a href="lighting-equipment-rental-manila.html">Lighting rental</a><a href="grip-equipment-rental-philippines.html">Grip rental</a><a href="gimbal-rental-manila.html">Gimbal rental</a><a href="video-village-rental-manila.html">Video village</a><a href="camera-crew-rental-philippines.html">Crew</a></div>
+<style>.foot3{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:13px;margin-top:34px}.foot3 a{color:var(--mute);padding:9px 0}.foot3+.foot2{margin-top:22px}</style><nav class="foot3 wrap" aria-label="Rental guides"><a href="camera-rental-manila.html">Camera rental</a><a href="cinema-lens-rental-philippines.html">Lens rental</a><a href="lighting-equipment-rental-manila.html">Lighting rental</a><a href="grip-equipment-rental-philippines.html">Grip rental</a><a href="gimbal-rental-manila.html">Gimbal rental</a><a href="video-village-rental-manila.html">Video village</a><a href="camera-crew-rental-philippines.html">Crew</a></nav>
 <footer class="wrap foot2"><span>Arrowhead Cinepoint Audio Visual Rental · Caloocan City, Metro Manila</span><a href="gear.html">Gear &amp; rates</a><a href="terms.html">Rental terms</a><a href="terms.html#privacy">Privacy</a><a href="faq.html">FAQ</a><a href="%%MSG%%">Messenger</a><a href="''' + esc(CONTACT['facebook']) + '''">Facebook</a><a href="https://www.instagram.com/arrowhead.cinepoint/">Instagram</a><small class="dev2">Website developed by Adam Dumaguin in New Zealand, 2026</small></footer>
 <script>try{if(matchMedia('(max-width:700px)').matches)document.querySelectorAll('details.fold').forEach(d=>d.open=false)}catch(e){}</script>
 <script>try{if(location.hash==='#productions'){const d=document.querySelector('#productions details');if(d)d.open=true}}catch(e){}</script>
@@ -306,7 +327,7 @@ for it in ITEMS:
 <p class="fine">Day rate per 14-hour shoot day in Philippine Peso. Package and multi-day discounts apply. Students get 50% off equipment. Product photo for reference.</p></div></div>
 ''' + (('<section class="sec2"><h2>Rented together</h2><div class="grid">' + ''.join(card_h(byname[m]) for m in together(n)) + '</div></section>') if together(n) else '') + (f'<section class="sec2"><h2>More in {esc(secname)}</h2><div class="grid">{sibh}</div></section>' if sibh else '') + rv_html(n, s, it) + '''
 </main>
-<style>.foot3{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:13px;margin-top:34px}.foot3 a{color:var(--mute);padding:4px 0}.foot3+.foot2{margin-top:22px}</style><div class="foot3 wrap"><a href="../camera-rental-manila.html">Camera rental</a><a href="../cinema-lens-rental-philippines.html">Lens rental</a><a href="../lighting-equipment-rental-manila.html">Lighting rental</a><a href="../grip-equipment-rental-philippines.html">Grip rental</a><a href="../gimbal-rental-manila.html">Gimbal rental</a><a href="../video-village-rental-manila.html">Video village</a><a href="../camera-crew-rental-philippines.html">Crew</a></div>
+<style>.foot3{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:13px;margin-top:34px}.foot3 a{color:var(--mute);padding:9px 0}.foot3+.foot2{margin-top:22px}</style><nav class="foot3 wrap" aria-label="Rental guides"><a href="../camera-rental-manila.html">Camera rental</a><a href="../cinema-lens-rental-philippines.html">Lens rental</a><a href="../lighting-equipment-rental-manila.html">Lighting rental</a><a href="../grip-equipment-rental-philippines.html">Grip rental</a><a href="../gimbal-rental-manila.html">Gimbal rental</a><a href="../video-village-rental-manila.html">Video village</a><a href="../camera-crew-rental-philippines.html">Crew</a></nav>
 <footer class="wrap foot2"><span>Arrowhead Cinepoint Audio Visual Rental · Caloocan City, Metro Manila</span><a href="../gear.html">Gear &amp; rates</a><a href="../terms.html">Rental terms</a><a href="../terms.html#privacy">Privacy</a><a href="../faq.html">FAQ</a><small class="dev2">Website developed by Adam Dumaguin in New Zealand, 2026</small></footer>
 </body></html>'''
     _h = fill(page, f'{n} rental · Arrowhead Cinepoint', desc, f'gear/{s}.html')
@@ -458,7 +479,7 @@ for L in LAND:
 <section class="sec2 faq2"><h2>Questions</h2>''' + faq + '''<p style="margin-top:14px">Day rates are per 14-hour shoot day in Philippine Peso. Students get 50% off equipment. See the <a href="terms.html">rental terms</a>.</p></section>
 ''' + (f'<section class="sec2"><h2>Also on the rate card</h2><div class="chips3">{also}</div></section>' if also else '') + '''
 </main>
-<style>.foot3{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:13px;margin-top:34px}.foot3 a{color:var(--mute);padding:4px 0}.foot3+.foot2{margin-top:22px}</style><div class="foot3 wrap"><a href="camera-rental-manila.html">Camera rental</a><a href="cinema-lens-rental-philippines.html">Lens rental</a><a href="lighting-equipment-rental-manila.html">Lighting rental</a><a href="grip-equipment-rental-philippines.html">Grip rental</a><a href="gimbal-rental-manila.html">Gimbal rental</a><a href="video-village-rental-manila.html">Video village</a><a href="camera-crew-rental-philippines.html">Crew</a></div>
+<style>.foot3{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:13px;margin-top:34px}.foot3 a{color:var(--mute);padding:9px 0}.foot3+.foot2{margin-top:22px}</style><nav class="foot3 wrap" aria-label="Rental guides"><a href="camera-rental-manila.html">Camera rental</a><a href="cinema-lens-rental-philippines.html">Lens rental</a><a href="lighting-equipment-rental-manila.html">Lighting rental</a><a href="grip-equipment-rental-philippines.html">Grip rental</a><a href="gimbal-rental-manila.html">Gimbal rental</a><a href="video-village-rental-manila.html">Video village</a><a href="camera-crew-rental-philippines.html">Crew</a></nav>
 <footer class="wrap foot2"><span>Arrowhead Cinepoint Audio Visual Rental · Caloocan City, Metro Manila</span><a href="gear.html">Gear &amp; rates</a><a href="terms.html">Rental terms</a><a href="terms.html#privacy">Privacy</a><a href="faq.html">FAQ</a><small class="dev2">Website developed by Adam Dumaguin in New Zealand, 2026</small></footer>
 </body></html>'''
     open(D + 'web/' + L['slug'] + '.html', 'w').write(fill(page, L['mt'], L['desc'], L['slug'] + '.html'))
