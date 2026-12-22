@@ -162,7 +162,7 @@ window.addEventListener('resize',closeAll)})()</script></header>
 <section class="wrap" id="tools">
 <div class="chips2"><span>Rates updated 22 December 2026</span><span>₱ Philippine Peso, per 14-hour shoot day</span><span>Students 50% off</span></div>
 <details class="guide" aria-label="How to read this list"><summary><span id="ghead">How this works</span></summary><ul id="guide"></ul></details>
-<section class="fast" aria-label="Quick start"><div><b>Got a tech req?</b> Paste it from your DP, gaffer or producer and we match it to our gear. It also works with a plain gear list.</div><button type="button" class="btn" id="pasteb2">Paste your tech req</button></section>
+<section class="fast" aria-label="Quick start"><div><b>Got a tech req?</b> Paste it from your DP, gaffer or producer or a Google Sheets link, and we match it to our gear. It also works with a plain gear list.</div><button type="button" class="btn" id="pasteb2">Paste your tech req</button></section>
 <section class="fast hide" id="hist" aria-label="Your recent lists"><div><b>Renting again?</b> Start from a list you sent before.</div><div id="histl" class="histl"></div></section>
 <div class="cgrid" id="cgrid" hidden></div>
 </section>
@@ -300,6 +300,17 @@ dialog{border:0;padding:0;border-radius:12px;background:var(--bg);color:var(--in
 .prm input{width:64px;font:inherit;font-size:16px;padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}.prm select{flex:1;min-width:0;font:inherit;font-size:15px;padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}
 .pr.miss select{border-color:#c0392b;color:#c0392b}.psum{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:baseline;background:var(--sand);border-radius:10px;padding:10px 12px;margin:4px 0 8px;font-size:13px}.psum b{font-size:16px}.psum .pt{margin-left:auto;font-weight:600;font-size:16px;text-align:right}.psum .pt small{display:block;font-weight:500;font-size:11px;color:var(--mute)}#puseall{margin:2px 0 8px;font-size:13.5px}.pwarn{font-size:12.5px;color:#8a5a14;background:#fdf3e1;border-radius:6px;padding:6px 8px}.pr.isfit select{border-color:#2f7d4f;color:#1f5e3a}.pab small{display:block;font-weight:500;font-size:11px;opacity:.7}.praw b{color:var(--ink);font-weight:600}
 .pr.isalt select{border-color:#b7791f;color:#8a5a14}.palt{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:12.5px;color:var(--mute)}.palt span{width:100%}.pab{font:inherit;font-size:13px;font-weight:600;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:99px;padding:5px 11px;cursor:pointer}.pab.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.phint{font-size:12.5px;color:var(--mute);margin:6px 0 0}.pst{margin-top:10px;font-size:14px}.pst:empty{display:none}.pst.perr{color:light-dark(#a4332b,#f0a39c);border:1px solid currentColor;border-radius:8px;padding:10px 12px}
+.pr2{display:grid;gap:6px;padding:12px 0;border-bottom:1px solid var(--line)}.ptop{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px}.pname{font-size:15px;font-weight:600}.ppr{margin-left:auto;font-size:13px;color:var(--mute)}
+.bdg{font-size:11.5px;font-weight:600;border:1px solid var(--line);border-radius:99px;padding:2px 9px;white-space:nowrap;color:var(--ink)}.b-exact{background:var(--ink);color:var(--bg);border-color:var(--ink)}.b-close{background:var(--sand)}.b-ask{color:light-dark(#a4332b,#f0a39c);border-color:currentColor}
+.pwhy{font-size:12.5px;color:var(--mute)}.pr2 .pwarn{font-size:12.5px;color:light-dark(#8a5a14,#e0b66a)}
+.pact{display:flex;flex-wrap:wrap;align-items:center;gap:8px}.pq{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--mute)}.pq input{width:64px;min-height:44px;font:inherit;font-size:16px;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+.pbt{font:inherit;font-size:13.5px;font-weight:600;min-height:44px;padding:8px 14px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);cursor:pointer}.pbt:focus-visible,.pab:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.ppanel{display:grid;gap:8px;padding:10px;background:var(--sand);border-radius:10px}.psl{display:grid;gap:4px;font-size:12.5px;color:var(--mute)}.psl input{font:inherit;font-size:16px;min-height:44px;padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+.psr{display:flex;flex-wrap:wrap;gap:6px}.pnone{font-size:12.5px;color:var(--mute)}.pr2 .pab,.ppanel .pab{min-height:40px}.pab small{margin-left:6px;font-weight:500;color:var(--mute)}
+.pgrp{margin-top:12px;border:1px solid var(--line);border-radius:10px;padding:0 12px}.pgrp summary{min-height:44px;display:flex;align-items:center;font-weight:600;font-size:14px;cursor:pointer}.psk{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line);font-size:14px}.psk small{display:block;color:var(--mute);font-size:12px}
+.pread{margin:8px 0;font-size:13px}.pread summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:600}.pread pre{white-space:pre-wrap;word-break:break-word;max-height:180px;overflow:auto;background:var(--sand);padding:10px;border-radius:8px;font:12.5px/1.4 ui-monospace,monospace}
 .chkb{border-color:var(--ink);background:var(--sand)}.chkb .sr{flex-wrap:wrap}.chkb .sr span{flex:1 1 220px}.ab.ghost2{border-color:var(--line);font-weight:500}
 .vw{display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden}.vw button{font:inherit;font-size:13px;font-weight:500;min-height:44px;padding:8px 12px;border:0;background:var(--bg);color:var(--ink);cursor:pointer;white-space:nowrap}.vw button+button{border-left:1px solid var(--line)}.vw button[aria-pressed=true]{background:var(--ink);color:var(--bg)}.vw button:focus-visible{outline:2px solid var(--ink);outline-offset:-2px}
 body.tiles .t.std{display:block}body.tiles .t.std thead{display:none}
@@ -383,11 +394,13 @@ body.compact .th,body.compact .sp,body.compact .more,body.compact .cats,body.com
 </div>
 </div></dialog>
 <dialog id="paste" aria-label="Send us your tech req"><button class="x" data-close aria-label="Close">×</button><div class="cb">
-<h3>Send us your tech req</h3><p class="lead">Paste the tech req from your DP or gaffer, straight from Messenger, Viber, email or a doc. We match each line to our gear and rates, and suggest alternatives for gear we don't carry. Headings, dates and "2x" or "x2" quantities are handled.</p>
-<textarea id="pastet" rows="8" placeholder="TECH REQ&#10;CAMERA DEPT&#10;2x Sony FX6&#10;DZOFilm Arles primes&#10;G&amp;E&#10;2x Nanlite 500C&#10;4 C-stands&#10;Haze machine"></textarea>
+<h3>Send us your tech req</h3><p class="lead">Paste your tech req from Messenger, Viber, email or a doc. You can also copy cells from Excel or Google Sheets, or paste a Google Sheets link. We match each line to our gear and rates and suggest the closest we have.</p>
+<label class="sr-only" for="pastet">Your tech req, or a Google Sheets link</label><textarea id="pastet" rows="8" placeholder="TECH REQ&#10;CAMERA DEPT&#10;2x Sony FX6&#10;DZOFilm Arles primes&#10;G&amp;E&#10;2x Nanlite 500C&#10;4 C-stands&#10;Haze machine"></textarea>
+<p class="phint">Using a Google Sheet? Set it to Anyone with the link can view, open the tab with your gear list, then paste its link.</p>
 <div class="sendrow"><button type="button" class="btn" id="pmatch">Match my list</button></div>
+<div id="pst" class="pst" role="status" aria-live="polite"></div>
 <div id="pres"></div>
-<div class="sendrow"><button type="button" class="btn hide" id="padd">Add all to my list</button></div>
+<div class="sendrow"><button type="button" class="btn hide" id="padd">Add to my list</button></div>
 </div></dialog>
 <div id="toast" class="hide" role="status"></div>
 <nav class="qbar" id="qbar" aria-label="Quick links"><button type="button" data-f="cameras">Cameras</button><button type="button" data-f="lenses">Lenses</button><button type="button" data-f="lighting">Lighting</button><button type="button" data-f="stands-and-grip">Grip</button><button type="button" data-f="crew">Crew</button><a href="faq.html">FAQ</a><a href="https://m.me/61586393670468" class="msg">Chat</a></nav>
@@ -596,7 +609,7 @@ function logReq(via){
   saveHist();if(!REQ)return;const t=listText();let h=0;for(const ch of t)h=(h*31+ch.charCodeAt(0))|0;
   if(store.get('ah_last',0)===h)return;store.set('ah_last',h);
   const {g,cr,ex}=parts();
-  const d={hp:$('#f_hp').value,name:v('#f_name'),tel:v('#f_tel'),email:v('#f_email'),student:v('#f_student'),school:v('#f_school'),prod:v('#f_prod'),code:v('#f_code'),bill:$('#f_inv').checked?v('#f_bill'):'',baddr:$('#f_inv').checked?v('#f_baddr'):'',tin:$('#f_inv').checked?v('#f_tin'):'',date:v('#f_date'),days:days(),loc:v('#f_loc'),mode:'',addr:'',pay:v('#f_pay'),gear:g.join('\n'),crew:cr.join('\n'),exp:ex.join('\n'),total:$('#ctot').textContent,note:v('#f_note'),terms:$('#f_terms').checked,items:cart.map(x=>{const it=ITEMS[x.n],o=it.opts[x.o]||it.opts[0];return {n:x.n+(it.kind==='matrix'?' ('+o.l+')':''),q:x.q,k:it.kind,m:it.max||0,t:(x.t||'').trim()}}).concat((CREW||[]).map(c=>({n:c.n,q:c.q,k:'crew'}))),crewmode:CREWMODE,ranges:(Array.isArray(form.f_ranges)?form.f_ranges:[]).filter(r=>r[0]||r[1]),via,text:t};
+  const d={hp:$('#f_hp').value,name:v('#f_name'),tel:v('#f_tel'),email:v('#f_email'),student:v('#f_student'),school:v('#f_school'),prod:v('#f_prod'),code:v('#f_code'),bill:$('#f_inv').checked?v('#f_bill'):'',baddr:$('#f_inv').checked?v('#f_baddr'):'',tin:$('#f_inv').checked?v('#f_tin'):'',date:v('#f_date'),days:days(),loc:v('#f_loc'),mode:'',addr:'',pay:v('#f_pay'),gear:g.join('\n'),crew:cr.join('\n'),exp:ex.join('\n'),total:$('#ctot').textContent,note:v('#f_note'),terms:$('#f_terms').checked,items:cart.map(x=>{const it=ITEMS[x.n],o=it.opts[x.o]||it.opts[0];return {n:x.n+(it.kind==='matrix'?' ('+o.l+')':''),q:x.q,k:it.kind,m:it.max||0,t:(x.t||'').trim()}}).concat((CREW||[]).map(c=>({n:c.n,q:c.q,k:'crew'}))),crewmode:CREWMODE,ranges:(Array.isArray(form.f_ranges)?form.f_ranges:[]).filter(r=>r[0]||r[1]),via,text:t+(typeof techReqLog==='function'?techReqLog():'')};
   try{fetch('https://ops.arrowheadcinepoint.com/api/request',{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(d),keepalive:true}).catch(()=>{})}catch(e){}
 }
 function ready(){if(!cart.length){toast('Add some gear first');return false}if(!$('#f_terms').checked){toast('Please agree to the rental terms first');$('.agree').classList.add('need');$('#f_terms').focus();return false}$('.agree').classList.remove('need');if(!$('#f_name').value.trim()||!$('#f_tel').value.trim()){toast('Please add your name and contact number');($('#f_name').value.trim()?$('#f_tel'):$('#f_name')).focus();return false}if(($('#f_tel').value.match(/\d/g)||[]).length<7){toast('Please check your contact number');$('#f_tel').focus();return false}if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test($('#f_email').value.trim())){toast('Please add a valid email. Your agreement is sent there');$('#f_email').focus();return false}if(!$('#f_date').value){toast('Please pick your shoot date');const di=document.querySelector('#drs input');if(di)di.focus();return false}if($('#f_inv').checked){if(!$('#f_bill').value.trim()){toast('Please add your company name for the invoice');$('#f_bill').focus();return false}if(!$('#f_baddr').value.trim()){toast('Please add your company address for the invoice');$('#f_baddr').focus();return false}if(($('#f_tin').value.match(/\d/g)||[]).length<9){toast('Please check your TIN. It has at least 9 digits');$('#f_tin').focus();return false}}return true}
@@ -687,6 +700,11 @@ document.addEventListener('click',e=>{
   if(e.target.tagName==='DIALOG'){e.target.close();return}
   const tr=e.target.closest('tr.has');if(tr&&(e.target.closest('.th')||e.target.closest('.nm b')||e.target.closest('.more')))openP(tr.dataset.k)});
 
+/* ---------- tech req matcher ----------
+   Generated from the Arrowhead Dispatch matcher (matcher.js + matcher-app.js). Do not hand-edit here: change it in Dispatch, then regenerate.
+   Pure functions, no network, no stored data. makeMatcher(ITEMS) -> M;  readMessage(M, text) -> rows. */
+// Pure functions, no network. makeMatcher(ITEMS) where ITEMS = { name: {name,kind,sec,max,opts:[{p}],inc,spec} }.
+function makeMatcher(ITEMS) {
 /* ---------- paste a tech req (gear list) ---------- */
 const STOP=new Set(['x','pcs','pc','pcs.','units','unit','and','with','w','the','a','of','for','pls','please','need','kit','full','set','sets','qty','nos','no','piece','pieces','day','days']);
 const toks=s=>String(s).toLowerCase().replace(/[’']/g,'').split(/[^a-z0-9#.]+/).map(t=>t.replace(/^[#.]+|[.]+$/g,'')).filter(Boolean).map(t=>t.length>3&&/ies$/.test(t)?t.slice(0,-3)+'y':(t.length>3&&/[^s]s$/.test(t)?t.slice(0,-1):t));
@@ -906,98 +924,448 @@ const JUNK=[/^(hi|hello|hey|dear|good\s(morning|afternoon|evening)|thanks?|thank
 const isJunk=l=>/^[\d\s.,:\/-]+$/.test(l)||JUNK.some(re=>re.test(l)&&(re.source[0]!=='\\'||re.source.indexOf('\\d[\\d')!==0||l.replace(/\D/g,'').length>=9));
 const ACC=/\s*[,(\[-]?\s*(?:\bw\/o?(?=\s|$)|\bc\/w\b|\b(?:complete|with|incl\.?|including|plus|together\s+with)\b).*$/i;
 const cleanLine=l=>{const c=l.replace(ACC,'').replace(/[()\[\]]+/g,' ').trim();return c.length>=3?c:l};
-let PSKIP=0;
+let PSKIP=0,PSKIPL=[];
 function parseRows(txt){
-  if(!IDX)buildIdx();const rows=[];PSKIP=0;
+  if(!IDX)buildIdx();const rows=[];PSKIP=0;PSKIPL=[];
   for(const raw of splitLines(txt).slice(0,120)){let [q,rest]=qtyOf(raw);rest=cleanLine(rest);const tr=q===1&&rest.match(/^(.*[a-z)])\s+(\d{1,2})$/i);
     if(tr){const t=score(norm(tr[1]));if(t.length&&t[0].dir&&!/\d/.test(t[0].n)){q=+tr[2];rest=tr[1]}}
-    if(isJunk(rest)){const t=score(norm(rest));if(!(t.length&&t[0].dir)){if(!/^[\d\s.,:\/-]+$/.test(rest))PSKIP++;continue}}
+    if(isJunk(rest)){const t=score(norm(rest));if(!(t.length&&t[0].dir)){if(!/^[\d\s.,:\/-]+$/.test(rest)){PSKIP++;PSKIPL.push(raw)}continue}}
     const ex=expandLine(rest);
     if(ex)for(const p of ex){const r=rowFor(raw,q,p);r.sub=p;rows.push(r)}
     else rows.push(rowFor(raw,q,rest))}
   return rows}
-let PROWS=[];
-const AIURL='https://match.arrowheadcinepoint.com/';/* set to the arrowhead-match Worker address to turn on the optional AI helper */
-let AIBUSY=false;
-async function askAI(){
-  if(!AIURL||AIBUSY)return;
-  const isDir=r=>{const c=r.pick>=0?r.c[r.pick]:null;return !!c&&!c.alt&&!c.fit};
-  const idx=[];PROWS.forEach((r,i)=>{if(!r.crew&&!isDir(r))idx.push(i)});if(!idx.length)return;
-  AIBUSY=true;const stamp=PROWS;
-  const note=$('#pai');if(note)note.textContent='Checking '+idx.length+(idx.length===1?' line':' lines')+' with our AI helper…';
-  const names=Object.values(ITEMS).filter(it=>it.kind!=='crew').map(it=>({n:it.name,d:[it.spec,it.inc,it.row&&it.row[2]].filter(Boolean).join('; ').slice(0,110)}));
-  const lineOf=i=>{const r=PROWS[i];const hint=r.c.slice(0,3).map(c=>c.n).join(' | ');return (r.sub||cleanLine(qtyOf(r.raw)[1]))+(hint?'   [our own guesses: '+hint+']':'')};
-  const apply=(take,d)=>{
-    for(const x of d.results||[]){const row=PROWS[take[x.i]];if(!row||!x.matches.length)continue;
-      const ms=x.matches.filter(m=>ITEMS[m.name]);if(!ms.length)continue;
-      const have=row.c.map(c=>c.n);
-      const add=ms.filter(m=>!have.includes(m.name)).map(m=>({n:m.name,s:0,alt:!m.exact,ai:true,why:m.why||'Matched by our AI helper'}));
-      row.c=add.concat(row.c);
-      const top=row.c.findIndex(c=>c.n===ms[0].name);row.pick=top<0?0:top;row.amb=false;
-      const c=row.c[row.pick];if(ms[0].exact){c.alt=false;c.fit=false}else{c.alt=true}
-      c.ai=true;c.why=ms[0].why||c.why}};
-  const jobs=[];for(let k=0;k<idx.length;k+=20){const take=idx.slice(k,k+20);
-    jobs.push((async()=>{try{const ctl=new AbortController();const to=setTimeout(()=>ctl.abort(),45000);
-      const r=await fetch(AIURL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({lines:take.map(lineOf),names}),signal:ctl.signal});clearTimeout(to);
-      const d=await r.json();if(stamp!==PROWS)return;apply(take,d);drawPaste()}catch(e){}})())}
-  await Promise.all(jobs);
-  AIBUSY=false;if(stamp===PROWS)drawPaste()}
-function matchPaste(){PROWS=parseRows($('#pastet').value);AIBUSY=!!AIURL&&PROWS.some(r=>!r.crew&&!(r.pick>=0&&!r.c[r.pick].alt&&!r.c[r.pick].fit));drawPaste();AIBUSY=false;askAI()}
+
+function computeCrew(cart,mode,away){
+  const its=cart.map(x=>({it:ITEMS[x.n],q:x.q,n:x.n})).filter(o=>o.it&&o.it.kind!=='crew'&&o.it.kind!=='exp');
+  if(!its.length)return [];
+  const has=re=>its.filter(o=>re.test(o.n)).reduce((a,o)=>a+o.q,0);
+  const R=[];const put=(n,q,why)=>{if(!ITEMS[n]||q<1)return;const f=R.find(r=>r.n===n);if(f)f.q+=q;else R.push({n,q,why})};
+  const moto=has(/MotoCrane/i);
+  /* gear that always goes out with its operator */
+  if(has(/Ronin 2 Full Kit/i))put('Ronin R2 Technician',1,'The Ronin 2 goes out with its technician');
+  if(has(/Hard Rig|Hydra|Mamba/i)){put('Car Rigger',1,'Car mounts are rigged by our car rigger');put('Car Rig Grip (Utility)',has(/Hard Rig|Hydra/i)?2:1,'Helps rig and de-rig the car mount')}
+  const pb=has(/Playback$/i),vtr=has(/VTR Rack System/i);
+  if(pb||vtr){put('Video Assist Operator (with system)',1,'The playback system goes out with its operator');put('Video Assist Assistant',2,'Two assistants run cables and monitors for the playback system')}
+  const maxi=has(/Maxi Stand/i);if(maxi)put('Maxi Operator',maxi,'The Maxi stand goes out with its operator');
+  const dd=has(/Doorway Dolly/i);if(dd)put('Doorway Dolly Operator',1,'The doorway dolly goes out with its operator');
+  const jib=has(/Jimmy Jib/i);if(jib)put('Jib Operator',1,'The jib goes out with its operator');
+  const g12=has(/12KVA/i),g4=has(/4KVA/i);
+  if(g12||g4)put('Generator Operator / Power Lead',1,'Generators run with a power lead');
+  if(g12)put('Generator Operator Assistant',1,'Cable runs for the 12KVA generator');
+  const rest=its.filter(o=>!/MotoCrane/i.test(o.n));
+  if(mode==='crew'){
+    const cams=has(/PYXIS|FX6/i),rs=has(/RS4 Pro|RS3 Pro/i);
+    if(cams){if(rs){put('Camera and RS3/4 Ronin Technician',1,'Runs the camera and the RS gimbal');if(cams>1)put('Camera Technician',cams-1,'One per camera')}else put('Camera Technician',cams,cams>1?'One per camera':'Looks after the camera package')}
+    else if(rs)put('Camera and RS3/4 Ronin Technician',1,'Builds and balances the RS gimbal');
+    else if(its.some(o=>o.it.sec==='LENSES'))put('Caretaker',1,'Looks after the lenses');
+    if(!pb&&!vtr&&has(/Monitor|Transmitter/i))put('Video Assist Operator (patch only)',1,'Patches the monitors and transmitters');
+    const big=has(/1200|720|F600Bi/i),bigF=has(/(12x12|20x20) (Butterfly|Tubular Frame)/i);
+    const mid=has(/Nanlite (500|300)|F22C|FL200R|MixPanel/i);
+    const small=its.filter(o=>o.it.sec==='LIGHTING').reduce((a,o)=>a+o.q,0)-big-mid;
+    const st=has(/C-stand|Hi-roller|Wind-up|Combo Stand|8x8 Butterfly|10x10 Butterfly/i);
+    let g=0,why='';
+    if(big||bigF){g=big+bigF>=6?6:big+bigF>=4?5:4;why='Big lighting and grip load (1200-class lights or 12x12/20x20 frames)'}
+    else if(mid>=2||st>=4){g=3;why='Medium lighting and grip kit'}
+    else if(mid||small>=3||st){g=2;why='Small lighting kit and stands'}
+    else if(small){g=1;why='A few small lights'}
+    put('Grip / Lighting Technician',g,why);
+    if(dd)put('Dolly Grip (Utility)',1,'Pushes and lays track for the dolly');
+    if(jib)put('Jib Grip (Utility)',1,'Counterweights and assists the jib');
+    {const t=R.reduce((a,r)=>a+r.q,0);if(rest.length&&t>=2){const n=t+1;R.unshift(n>=10?{n:'Head Crew (Team of 10+)',q:1,why:'Leads a crew of 10 or more'}:{n:'Head Crew',q:1,why:'Leads the crew and checks the gear out and back'})}}
+  }else if(rest.length){
+    const val=rest.reduce((a,o)=>a+((o.it.opts[0]||{}).p||0)*o.q,0),cnt=rest.reduce((a,o)=>a+o.q,0);
+    const two=val>=60000||cnt>=25||!!away;
+    put('Caretaker',two?2:1,two?(!!away?'Out of town: two caretakers look after the gear':'Large package: two caretakers look after the gear'):'Releases the gear and looks after it on set');
+  }
+  const ORD=['Head Crew','Camera','Ronin','Video','Grip','Dolly','Jib','Maxi','Car R','Generator','Caretaker'];const oi=n=>{const i=ORD.findIndex(k=>n.startsWith(k));return i<0?99:i};
+  return R.filter(r=>ITEMS[r.n]).sort((x,y)=>oi(x.n)-oi(y.n));
+}
+  return { items: ITEMS, parseRows, computeCrew, skipped: () => PSKIP, skippedLines: () => PSKIPL.slice(), score: l => { if (!IDX) buildIdx(); return score(norm(l)); } };
+}
+
+const normPhrase = s => String(s || '').toLowerCase().replace(/^[\s\-*•·>]*(\(?\s*(x\s*no|no|\d+)\s*\)?\s*(x|pcs?|pc|units?|sets?)?\s+)?/i, '').replace(/[^a-z0-9]+/g, ' ').trim();
+
+// one row from the website matcher -> what the app shows
+function shape(r, ITEMS) {
+  const top = r.pick >= 0 ? r.c[r.pick] : null;
+  const opts = []; for (const c of r.c) if (ITEMS[c.n] && !opts.includes(c.n)) opts.push(c.n);
+  if (top) {
+    const mark = top.alt || top.fit ? 'swap' : r.amb ? 'unsure' : 'exact';
+    return { mark, name: top.n, why: top.why || (mark === 'swap' ? 'Closest item we carry' : ''), options: opts.slice(0, 4) };
+  }
+  if (r.crew) return { mark: 'crew', name: null, why: 'Looks like a crew request', options: [] };
+  return { mark: 'unsure', name: opts[0] || null, why: opts.length ? 'Not sure: pick the right one' : 'Not on our list', options: opts.slice(0, 4) };
+}
+
+// app-side additions to the website matcher, scored with tools/match-score.mjs
+const SKIP_LINE = /^\s*[-*•·]?\s*\(?\s*(x\s*no|no|none|wala)\s*\)\s*/i;
+const PROD_MARK = '\u27e8prod\u27e9 ';   // cellsToLines marks rows the client provides
+function prep(text, skipped = [], parts = null) {
+  return String(text || '').split(/\r?\n/).filter(l => {
+    if (l.startsWith(PROD_MARK)) { skipped.push({ raw: l.slice(PROD_MARK.length).trim(), why: 'Marked production / c/o prod' }); return false; }
+    if (SKIP_LINE.test(l)) { skipped.push({ raw: l.trim(), why: 'Marked “no” by the client' }); return false; }
+    return true; })
+    .map(l => { const seg = l.split(/\s\+\s/); if (seg.length > 1 && parts) seg.slice(1).forEach(s => parts.set(s.trim().toLowerCase(), l.trim())); return l; })
+    .map(l => l.replace(/\bhi[\s-]*(high[\s-]*)?roller|\bhigh[\s-]*roller/gi, 'Hi-roller').replace(/\blow[\s-]boy\b|\bturtle\s+stand\b/gi, 'Lowboy').replace(/\bgrid\s?cloth\b/gi, 'Grid Cloth').replace(/\b(wide\s+base\s+)?high\s+high\s+stands?\b/gi, 'Hi-roller Stand').replace(/\b0?04\s+(light\s+)?stands?\b|\bblack\s+stands?\s+0?04\b/gi, '004 Light Stand')).join('\n');
+}
+// things clients ask for that we answer with something else (Swap)
+const EQUIV = [
+  [/\b(g\s?master|gm)\b.*\bzoom|\bzoom\b.*\b(g\s?master|gm)\b/i, 'Sigma Art Zoom Set', 'Sony G Master zooms: our Sigma Art zooms'],
+  [/\b(b7c|bulb)\b/i, 'Nanlite PavoBulb 10C Kit', 'Our RGB bulbs'],
+  [/\binfini\s?bar/i, 'Nanlite PavoTube II 30C', 'Closest tube light we carry'],
+  [/\b(pro\s?mist|black\s?mist)\b/i, 'Black Mist Diffusion Set', ''],
+  [/\bglimmer\s*glass\b|\b1\/[48]\s*glimmer\b/i, 'Vaxis Pearlaura "Glimmer" Set', 'Our Glimmer filter set'],
+  [/\bcanon\s+(new\s+)?fd\b.*\b\d{2,3}\s?mm\b/i, 'Canon New FD Prime Set', 'Single FD lenses come from our Canon New FD Prime Set'],
+  [/^(?!.*mirage).*\b(variable\s?nd|vnd)\b/i, 'Vaxis VND-CPL Red', 'Our variable ND (VND-CPL)'],
+  [/\bplayback\b(?!.*\b(seetec|swit|ipad)\b)/i, 'Seetec Playback', 'Playback package: pick Seetec, SWIT or iPad'],
+  [/\bfl[uo]+rescent\b|\btube\s?lights?\b/i, 'Nanlite PavoTube II 15C', 'Our LED tubes'],
+  [/\bdiopters?\b(?!.*split)/i, 'Diopter Set', ''],
+  [/\bmega\s?boom\b/i, 'Junior Boom Arm', 'Our boom arm'],
+  [/\bgobo\b/i, '4x4 Floppy', 'Flags we carry'],
+  [/\bmirage\b.*\b(vnd|variable\s?nd)\b/i, 'Tilta Mirage Mattebox Full Kit', 'The Mirage Full Kit has the variable ND'],
+  [/\b(circular\s+)?polari[sz]er\b|\bcpl\b/i, 'Vaxis VND-CPL Red', 'Our polarizer is the VND-CPL'],
+];
+// things we never supply (consumables, client's own): shown as Not sure, left out
+const NOT_CARRIED = /\b(light\s+control|dmx|sidus|drone|scaffold\w*|gi\s+pipe|pipe\s+clamp|bungy|bungee|ratchet|furniture\s+clamp|wheels\s+and\s+jack|nauticam)\b/i;
+const NOT_OURS = /\b(styro|cartolina|gels?|tape|black\s?wrap|rope|alambre|wire|candy|masking|cinefoil|clips|paper)\b/i;
+// sizes written the client's way: "120cm softbox" is our Parabolic Softbox 120
+const SIZED = [[/\b(\d{2,3})\s?cm\s+(?:parabolic\s+|para\s+)?softbox|\bsoftbox\s+(\d{2,3})\s?cm\b|\bparabolic\s+(?:softbox\s+)?(\d{2,3})\b/i, m => 'Parabolic Softbox ' + (m[1] || m[2] || m[3])],
+  [/\bronin\s*2\b/i, () => 'DJI Ronin 2 Full Kit'],
+  [/\b\d{1,2}\s?(ft|feet)\s+ladder|\bladder\b/i, () => 'Ladders'],
+  [/\bmatte\s?box\b/i, () => 'Tilta Mirage Mattebox Full Kit'],
+  [/\b(\d{1,2}x\d{1,2})\s+(silk|frame|butterfly)\b/i, (m, it) => it[m[1] + ' ' + (m[2].toLowerCase() === 'silk' ? 'Silk' : 'Butterfly')] ? m[1] + ' ' + (m[2].toLowerCase() === 'silk' ? 'Silk' : 'Butterfly') : m[1] + ' Butterfly'],
+  [/\b4x4\s+(frame|panel)\b(?!.*floppy)/i, () => '4x4 Panel with 216 Diffusion']];
+const GENERIC = new Set(['set', 'kit', 'full', 'with', 'and', 'the', 'for', 'pro', 'ii', 'stand', 'light', 'lights', 'lens', 'lenses', 'camera', 'cameras', 'package', 'system', 'base', 'type', 'large', 'small', 'medium', 'mount', 'one', 'pcs', 'pc', 'unit', 'units']);
+const words = s => String(s || '').toLowerCase().replace(/(\d+)\s?cm\b/g, '$1').replace(/[^a-z0-9]+/g, ' ').trim().split(' ').filter(Boolean).map(w => w.length > 3 && /[a-z]s$/.test(w) && !/ss$/.test(w) ? w.slice(0, -1) : w);
+function tokenIndex(M) {
+  if (M._tix) return M._tix;
+  const items = Object.values(M.items).filter(it => it.kind !== 'crew'), freq = {};
+  const ix = items.map(it => { const t = new Set(words(it.name).filter(w => !GENERIC.has(w))); t.forEach(w => freq[w] = (freq[w] || 0) + 1); return { n: it.name, t }; });
+  return M._tix = { ix, freq };
+}
+// an item name word that only one or two items have (vespid, lantern, seetec + playback) settles the match
+function byWords(M, line) {
+  const { ix, freq } = tokenIndex(M);
+  const lw = [...new Set(words(String(line).replace(/\b(for|para|sa)\b.*$/i, '').replace(/\(.*?\)/g, ' ')).filter(w => freq[w] && !GENERIC.has(w)))];
+  if (!lw.length || !lw.some(w => freq[w] <= 3)) return null;
+  let best = [], bn = 0;
+  const wt = w => /^\d+$/.test(w) ? 0.5 : /[a-z]/.test(w) && /\d/.test(w) && !/^\d+x\d+$/.test(w) ? 2 : 1;   // a bare number counts less than a word, a model number (fl200r) more
+  for (const e of ix) { const n = lw.filter(w => e.t.has(w)).reduce((a, w) => a + wt(w), 0); if (n > bn) { bn = n; best = [e] } else if (n && n === bn) best.push(e); }
+  if (best.length !== 1) return null;
+  const e = best[0], rare = lw.filter(w => freq[w] <= 3 && wt(w) >= 1);
+  if (!rare.some(w => e.t.has(w))) return null;
+  if (bn < 1.5 && !lw.filter(w => wt(w) >= 1).every(w => e.t.has(w))) return null;
+  return e.n;
+}
+
+function readLine(M, line, learned = {}) {
+  const parts = new Map(), rows = M.parseRows(prep(line, [], parts));
+  if (!rows.length) return null;
+  return rowOut(M, rows[/\s\+\s/.test(line) ? rows.length - 1 : 0], learned, parts);   // "A + B": score the B part
+}
+function rowOut(M, r, learned, parts) {
+  const text = String(r.sub || r.raw || '').trim();
+  if (text.replace(/[^a-z]/gi, '').length < 2) return null;   // "+2" split off "Diopter +1, +2"
+  const key = normPhrase(r.sub || r.raw);
+  const out = { raw: String(r.raw).trim(), q: r.q || 1, key };
+  { const m = out.raw.match(/^\s*[-*•·]?\s*([1-9]\d?)\s+(?=[a-z(]|\d+x\d)/i); if (m && out.q === 1) out.q = +m[1]; }   // "2 C stands", "10 C-stands"
+
+  if (learned[key] && M.items[learned[key]]) return Object.assign(out, { mark: 'exact', name: learned[key], why: 'You matched this before', options: [learned[key]], learned: true });
+  if (NOT_CARRIED.test(text)) return Object.assign(out, { mark: 'unsure', name: null, why: 'Not on our list', options: [] });
+  if (NOT_OURS.test(text.replace(/\(.*?\)/g, ' ').replace(/\b(w\/|with|for|and)\b.*$/i, ''))) return Object.assign(out, { mark: 'cons', name: null, why: 'Consumable: usually from production. Pick an item if you supply it', options: [] });
+  const base = shape(r, M.items);
+  const head = text.replace(/\s(w\/|with|\+|&)\s.*$/i, '');   // "Nanlux 500C with Parabolic 90": the light, not the softbox
+  for (const [re, f] of SIZED) { const m = head.match(re); if (m && M.items[f(m, M.items)]) { const n = f(m, M.items); return Object.assign(out, { mark: 'exact', name: n, why: '', options: [n].concat(base.options.filter(o => o !== n)).slice(0, 4) }); } }
+  if (/\btripod\b/i.test(head) && !/\b(baby|hi-?hat|sachtler|benro|ace|20p|18sb)\b/i.test(head.replace(/\(.*?\)/g, ''))) { const opts = ['Sachtler Video 20P Tripod', 'Sachtler Ace XL II Tripod', 'Sachtler Video 18SB Tripod', 'Sachtler Ace M Tripod'].filter(n => M.items[n]); if (opts.length) return Object.assign(out, { mark: 'unsure', name: opts[0], why: 'Which tripod? Pick one', options: opts }); }
+  for (const [re, n, why] of EQUIV) if (re.test(text) && M.items[n] && !(base.mark === 'exact' && base.name === n)) return Object.assign(out, { mark: 'swap', name: n, why: why || 'Closest item we carry', options: [n].concat(base.options.filter(o => o !== n)).slice(0, 4) });
+  const ctx = parts && parts.get(String(r.raw).trim().toLowerCase());
+  if ((r.sub && r.sub !== r.raw) || ctx) out.part = true;   // split off a longer line ("…, PROJECTION MOUNT", "Canon New FD Prime Set + Zoom lens")
+  if (out.part && base.mark !== 'exact') {
+    const rw = new Set(words(ctx || r.raw)); const fit = n => words(n).filter(w => rw.has(w) && !GENERIC.has(w)).length;
+    const opts = base.options.slice().sort((a, b) => fit(b) - fit(a));
+    return Object.assign(out, { mark: 'unsure', name: opts[0] || null, why: 'Part of a longer line: pick the right item', options: opts });
+  }
+  if (base.mark === 'swap' && byWords(M, text) === base.name) base.mark = 'exact';   // "mathelini clamps" is our Matthellini Clamp, not a swap
+  if (base.mark !== 'exact') { const n = byWords(M, text); if (n) return Object.assign(out, { mark: 'exact', name: n, why: '', options: [n].concat(base.options.filter(o => o !== n)).slice(0, 4) }); }
+  return Object.assign(out, base);
+}
+
+const MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
+const iso = (y, m, d) => y + '-' + String(m + 1).padStart(2, '0') + '-' + String(d).padStart(2, '0');
+// shoot dates: "January 6 or 7", "Jan 6-7", "Dec 13", "12/20", "bukas" (tomorrow). today = 'YYYY-MM-DD' (Manila)
+function readDates(text, today) {
+  const t = String(text || ''); const [ty, tm, td] = today.split('-').map(Number);
+  const yearFor = (m, d) => { const y = ty; return iso(y, m, d) < today ? y + 1 : y; };
+  let m = t.match(/\b(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?\s+(\d{1,2})(?:\s*(?:-|–|to|and|&|or|\/)\s*(?:(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?\s+)?(\d{1,2}))?(?:,?\s*(20\d\d))?/i);
+  if (m) {
+    const mo = MONTHS.indexOf(m[1].toLowerCase().slice(0, 3)), d1 = +m[2], mo2 = m[3] ? MONTHS.indexOf(m[3].toLowerCase().slice(0, 3)) : mo, d2 = m[4] ? +m[4] : d1;
+    const y = m[5] ? +m[5] : yearFor(mo, d1), y2 = mo2 < mo ? y + 1 : y;
+    const or = /\bor\b|\//.test(m[0].slice(m[1].length + m[2].length + 1, m[0].length - (m[4] || '').length));
+    if (or) return { start: iso(y, mo, d1), end: iso(y, mo, d1), days: 1, flag: 'The client gave a choice of dates (' + m[0].trim() + '). Using the first one: check it.' };
+    const s = iso(y, mo, d1), e = iso(y2, mo2, d2);
+    if (e < s) return { start: s, end: s, days: 1, flag: 'Check the dates: ' + m[0].trim() };
+    const days = Math.round((Date.parse(e) - Date.parse(s)) / 864e5) + 1;
+    return { start: s, end: e, days, flag: days > 1 ? days + ' shoot days read from "' + m[0].trim() + '": check the days.' : '' };
+  }
+  if (m = t.match(/\b(0?[1-9]|1[0-2])\/(0?[1-9]|[12]\d|3[01])(?:\/(\d{2,4}))?\b/)) {
+    const mo = +m[1] - 1, d = +m[2], y = m[3] ? (m[3].length === 2 ? 2000 + +m[3] : +m[3]) : yearFor(mo, d);
+    return { start: iso(y, mo, d), end: iso(y, mo, d), days: 1, flag: 'Read ' + m[0] + ' as month/day: check it.' };
+  }
+  if (/\bbukas\b|\btomorrow\b/i.test(t)) { const d = new Date(Date.parse(today) + 864e5).toISOString().slice(0, 10); return { start: d, end: d, days: 1, flag: 'Read "tomorrow" as ' + d + '.' }; }
+  return null;
+}
+
+function readMessage(M, text, { learned = {}, today, clients = [] } = {}) {
+  const t = String(text || '').slice(0, 20000);
+  const skippedLines = [], parts = new Map();
+  const rows = M.parseRows(prep(t, skippedLines, parts)).map(r => rowOut(M, r, learned, parts)).filter(Boolean);
+  M.skippedLines().forEach(raw => skippedLines.push({ raw: String(raw).trim(), why: 'Looks like a note, date or greeting' }));
+  const lines = rows.filter(r => r.mark !== 'crew');
+  const project = ((t.match(/^\s*(?:project(?:\s*(?:title|name))?|title)\s*[:\-]\s*(.+)$/im) || [])[1] || '').trim().slice(0, 120);
+  const prod = ((t.match(/^\s*(?:production|client|company|agency)\s*[:\-]\s*(.+)$/im) || [])[1] || '').trim();
+  let client = null;
+  const low = (prod + '\n' + t.slice(0, 600)).toLowerCase();
+  for (const c of clients) { const ns = [c.name].concat(c.aliases || []).filter(n => n && n.length >= 3); if (ns.some(n => new RegExp('\\b' + n.toLowerCase().replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\b').test(low))) { client = c.name; break; } }
+  return { lines, crewAsked: rows.filter(r => r.mark === 'crew').map(r => r.raw), skipped: skippedLines.length, skippedLines: skippedLines.slice(0, 100), project, client: client || prod || '', clientKnown: !!client, dates: today ? readDates(t, today) : null };
+}
+
+// ---------- spreadsheets: a row can hold one item ("2 | FX6 | Arrowhead") or several side by side ("FX6 | | 1 pc | tripod | | 1 pc") ----------
+const QTY_CELL = /^\s*(\d{1,3})\s*(pcs?|pc\.?|x|units?|sets?|rolls?|each)?\s*$/i;
+const UNIT_CELL = /^(pcs?|pc|set|sets|unit|units|roll|each|qty\.?|unit)$/i;
+const NOTE_CELL = /^(arrowhead|source|notes?|for\b|based on|c\/o\b|#$)/i;
+const THEIRS = /^(production|prod|c\/o\b|client|from (production|prod|client)|provided by)/i;   // the client brings it
+function cellsToLines(cells) {
+  const c = cells.map(x => String(x == null ? '' : x).replace(/\s+/g, ' ').trim());
+  const out = []; let i = 0;
+  while (i < c.length) {
+    if (!c[i] || QTY_CELL.test(c[i]) || UNIT_CELL.test(c[i]) || NOTE_CELL.test(c[i]) || THEIRS.test(c[i]) || /^[₱$]?\s?[\d,.]+$/.test(c[i])) { i++; continue; }
+    const name = c[i]; let q = 0, k = i - 1;
+    while (k >= 0 && !c[k]) k--;
+    if (k >= 0 && QTY_CELL.test(c[k]) && !(out.length && out[out.length - 1].qi === k)) q = parseInt(c[k], 10);
+    let j = i + 1, theirs = false, qi = -1;
+    for (; j < c.length && j <= i + 4; j++) {
+      if (!c[j]) continue;
+      if (QTY_CELL.test(c[j])) { if (!q) { q = parseInt(c[j], 10); qi = j; } continue; }
+      if (UNIT_CELL.test(c[j])) continue;
+      if (THEIRS.test(c[j])) { theirs = true; continue; }
+      if (NOTE_CELL.test(c[j])) continue;
+      break;
+    }
+    const header = !q && /^[A-Z0-9][A-Z0-9 &\/,.-]{2,}$/.test(name) && name.split(' ').length <= 5;   // CAMERA, GRIP, LENSES AND FILTERS
+    if (!header) out.push({ line: (theirs ? PROD_MARK : '') + (q ? q + ' x ' : '') + name, qi });
+    i = Math.max(i + 1, qi + 1);
+  }
+  return out.map(o => o.line);
+}
+function csvToLines(csv) {
+  const rows = []; let row = [], cur = '', q = false;
+  for (let i = 0; i < csv.length && rows.length < 400; i++) {
+    const ch = csv[i];
+    if (q) { if (ch === '"' && csv[i + 1] === '"') { cur += '"'; i++; } else if (ch === '"') q = false; else cur += ch === '\n' ? ' ' : ch; }
+    else if (ch === '"') q = true; else if (ch === ',') { row.push(cur); cur = ''; } else if (ch === '\n' || ch === '\r') { if (ch === '\r' && csv[i + 1] === '\n') i++; row.push(cur); rows.push(row); row = []; cur = ''; } else cur += ch;
+  }
+  if (cur || row.length) { row.push(cur); rows.push(row); }
+  return rowsToLines(rows);
+}
+function rowsToLines(rows) {
+  const lines = rows.filter(r => !r.every(x => /^(item|items|equipment|gear|description|qty\.?|quantity|unit|notes?|source|no\.?|)$/i.test(String(x).trim()))).flatMap(cellsToLines);
+  const counted = l => /^\d+ x /.test(l.replace(PROD_MARK, ''));
+  const withQ = lines.filter(counted).length;
+  return (withQ >= lines.length * 0.6 ? lines.filter(counted) : lines).join('\n');   // mostly counted rows: the rest are titles and section names
+}
+
+/* ---------- paste a tech req, copy cells from Excel/Sheets, or paste a Google Sheets link ---------- */
+const AIURL='https://match.arrowheadcinepoint.com/';/* optional helper, used only for lines the matcher is unsure about. If it is down or out of its daily limit the page works without it */
+const PMSG={
+  reading:'Reading your sheet...',
+  private:"We can't open this sheet. Set it to Anyone with the link can view, or copy the cells and paste them here.",
+  wrong:'We can only read Google Sheets links. Copy the cells from your list and paste them here.',
+  notlist:"We couldn't find a gear list in that tab. Open the tab with your gear list, copy its link from the address bar and paste it here.",
+  big:'That sheet is too big to read here. Copy the cells with your gear list and paste them instead.',
+  slow:'Google took too long to answer. Try again, or copy the cells and paste them here.',
+  limit:"You've opened a few sheets already. Please wait a few minutes, or copy the cells and paste them here.",
+  none:"We couldn't find any gear lines in that. Paste your tech req or gear list, or a Google Sheets link."};
+const SHEET_MS=8000,SHEET_BYTES=1048576,SHEET_PER_10MIN=6,MAXPHYS=400;
+const CLEAN=/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F\u200B-\u200F\u202A-\u202E\u2066-\u2069\uFEFF]/g;
+const clean=s=>String(s==null?'':s).replace(CLEAN,'');
+let TQ=null,TQLOG=[],RUN=0;/* kept in memory only: the pasted text and the sheet are never saved in the browser */
+
+/* only https://docs.google.com/spreadsheets/d/<id> is ever opened */
+function parseSheetUrl(u){let x;try{x=new URL(u)}catch(e){return null}
+  if(x.protocol!=='https:'||x.hostname!=='docs.google.com'||x.username||x.password||x.port)return null;
+  const m=x.pathname.match(/^\/spreadsheets\/d\/([A-Za-z0-9_-]{20,100})(?:\/|$)/);if(!m)return null;
+  const g=(x.hash.match(/[#&]gid=(\d{1,12})(?!\d)/)||x.search.match(/[?&]gid=(\d{1,12})(?!\d)/)||[])[1]||'';
+  return {id:m[1],gid:g,url:'https://docs.google.com/spreadsheets/d/'+m[1]+'/edit'+(g?'#gid='+g:'')}}
+function sheetLinks(t){const ok=[],bad=[];
+  for(let u of (String(t).match(/https?:\/\/[^\s<>"'`]+/gi)||[])){u=u.replace(/[).,;:!?\]]+$/,'');const sp=parseSheetUrl(u);if(sp){sp.raw=u;ok.push(sp)}else bad.push(u)}
+  return {ok,bad}}
+function sheetBudget(){const now=Date.now();const a=store.get('ah_sheetn',[]).filter(x=>now-x<600000);if(a.length>=SHEET_PER_10MIN)return false;a.push(now);store.set('ah_sheetn',a);return true}
+async function readSheet(sp){
+  if(!sheetBudget())throw new Error('limit');
+  const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),SHEET_MS);
+  try{
+    let r;
+    try{r=await fetch('https://docs.google.com/spreadsheets/d/'+sp.id+'/gviz/tq?tqx=out:csv'+(sp.gid?'&gid='+sp.gid:''),{redirect:'manual',credentials:'omit',referrerPolicy:'no-referrer',cache:'no-store',signal:ctl.signal})}
+    catch(e){throw new Error(e&&e.name==='AbortError'?'slow':'private')}
+    if(r.type==='opaqueredirect'||r.status!==200||!/csv|text\/plain/.test(r.headers.get('content-type')||''))throw new Error('private');
+    if((+r.headers.get('content-length')||0)>SHEET_BYTES)throw new Error('big');
+    let txt='';
+    if(r.body&&r.body.getReader){const rd=r.body.getReader(),dec=new TextDecoder();let n=0;
+      try{for(;;){const {done,value}=await rd.read();if(done)break;n+=value.length;if(n>SHEET_BYTES){ctl.abort();throw new Error('big')}txt+=dec.decode(value,{stream:true})}}
+      catch(e){throw new Error(e&&e.message==='big'?'big':(e&&e.name==='AbortError'?'slow':'private'))}}
+    else{txt=await r.text();if(txt.length>SHEET_BYTES)throw new Error('big')}
+    return csvToLines(clean(txt))
+  }finally{clearTimeout(to)}}
+
+/* cells copied from Excel or Google Sheets arrive tab-separated */
+function tsvRows(t){const rows=[];let row=[],cur='',q=false;
+  for(let i=0;i<t.length&&rows.length<MAXPHYS;i++){const ch=t[i];
+    if(q){if(ch==='"'&&t[i+1]==='"'){cur+='"';i++}else if(ch==='"')q=false;else cur+=ch==='\n'?' ':ch}
+    else if(ch==='"'&&cur==='')q=true;
+    else if(ch==='\t'){row.push(cur);cur=''}
+    else if(ch==='\n'||ch==='\r'){if(ch==='\r'&&t[i+1]==='\n')i++;row.push(cur);rows.push(row);row=[];cur=''}
+    else cur+=ch}
+  if(cur||row.length){row.push(cur);rows.push(row)}return rows}
+function tableLines(t){if(!/\t/.test(t))return null;const rows=tsvRows(t);
+  if(!rows.some(r=>r.filter(c=>String(c).trim()).length>=2))return null;
+  return rowsToLines(rows)}
+
+/* read all the lines, a few at a time, so nothing falls off the end */
+function readAll(M,text){
+  const PRODRE=/\b(c\/o\s*(prod\w*|client)|from\s+(the\s+)?(production|prod|client)|(provided|supplied|brought)\s+by\s+(the\s+)?(production|prod|client)|(production|prod|client)\s+(will\s+)?(provide|provides|supply|supplies|bring|brings))\b|\(\s*(prod|production)\s*\)/i;
+  const phys=text.replace(/\r/g,'').split('\n').map(l=>{l=clean(l).slice(0,300);return !l.startsWith(PROD_MARK)&&PRODRE.test(l)?PROD_MARK+l:l});
+  const over=phys.slice(MAXPHYS).filter(l=>l.trim()),use=phys.slice(0,MAXPHYS);
+  const out={lines:[],crewAsked:[],skippedLines:[],over};
+  for(let i=0;i<use.length;i+=60){const res=readMessage(M,use.slice(i,i+60).join('\n'),{});
+    out.lines.push(...res.lines);out.crewAsked.push(...res.crewAsked);out.skippedLines.push(...res.skippedLines)}
+  return out}
+function mkRow(r){
+  const name=r.name&&ITEMS[r.name]?r.name:null,options=(r.options||[]).filter(n=>ITEMS[n]);
+  if(name&&!options.includes(name))options.unshift(name);
+  const sel=(r.mark==='exact'||r.mark==='swap')?name:null;
+  return {raw:clean(r.raw).trim(),q:Math.max(1,Math.min(99,r.q||1)),mark:r.mark,why:r.why||'',options:options.slice(0,4),sel,auto:{sel,mark:r.mark,name},open:!sel&&!!options.length}}
+const skipKind=w=>/production/i.test(w)?'prod':/marked .no/i.test(w)?'no':'note';
+const kindOf=r=>!r.sel?'ask':(r.sel===r.auto.sel&&r.mark==='exact'?'exact':(r.sel===r.auto.sel&&r.mark==='swap'?'close':'chose'));
+const KLAB={exact:'Exact match',close:'Closest we have',chose:'Your pick',ask:'Ask Arrowhead'};
 const rateOf=n=>{const it=ITEMS[n];return it&&it.opts&&it.opts[0]?it.opts[0].p:0};
+const setPst=(msg,err)=>{const e=$('#pst');e.textContent=msg||'';e.className='pst'+(err?' perr':'');e.setAttribute('role',err?'alert':'status')};
+
+async function matchPaste(){
+  const seq=++RUN,raw=clean($('#pastet').value).slice(0,60000);
+  $('#pres').innerHTML='';$('#padd').classList.add('hide');TQ=null;setPst('');
+  if(!raw.trim()){toast('Paste your tech req first');return}
+  let text=raw,sheet=null,sheetLines='';
+  const L=sheetLinks(raw),otherText=raw.replace(/https?:\/\/\S+/gi,' ').replace(/\s+/g,' ').trim().length>=3;
+  if(L.ok.length){
+    sheet=L.ok[0];setPst(PMSG.reading);$('#pmatch').disabled=true;
+    try{sheetLines=await readSheet(sheet)}catch(e){if(seq===RUN){setPst(PMSG[e.message]||PMSG.private,true);$('#pmatch').disabled=false}return}
+    if(seq!==RUN)return;$('#pmatch').disabled=false;
+    text=raw.replace(sheet.raw,'\n'+sheetLines+'\n')
+  }else if(L.bad.length&&!otherText){setPst(PMSG.wrong,true);return}
+  else{const t=tableLines(raw);if(t!=null)text=t}
+  const M=makeMatcher(ITEMS),res=readAll(M,text);
+  const rows=res.lines.map(mkRow);
+  const skipped=res.skippedLines.map(s=>({raw:clean(s.raw).trim(),why:s.why,kind:skipKind(s.why)}));
+  for(const l of res.over)skipped.push({raw:l.trim().slice(0,200),why:'Too many lines to match here: Arrowhead will read it',kind:'over'});
+  const ask=res.crewAsked.map(c=>clean(c).trim());
+  const useful=rows.some(r=>r.sel);
+  setPst('');
+  if(!rows.length||(sheet&&!useful)){setPst(sheet?PMSG.notlist:PMSG.none,true);return}
+  TQ={orig:raw,sheet:sheet?sheet.url:'',read:sheet?sheetLines:'',rows,skipped,crew:ask,ai:false};
+  drawPaste();askAI(TQ)}
+
+function rowHtml(r,i){
+  const k=kindOf(r),it=r.sel&&ITEMS[r.sel],p=r.sel?rateOf(r.sel):0;
+  const why=k==='chose'?'You changed this':(k==='ask'&&r.options.length&&/^not sure/i.test(r.why)?'We may not carry this exact item. Pick the closest we have, or leave it for Arrowhead to check.':(r.why||(k==='close'?'Closest item we carry':(k==='ask'?'Not on our list':''))));
+  const warn=it&&it.max&&r.q>it.max?`<div class="pwarn">You asked for ${r.q}. We list ${it.max} in our stock, so we will add ${it.max} and note the rest for Arrowhead to confirm.</div>`:'';
+  const chips=r.options.filter(n=>n!==r.sel).map(n=>`<button type="button" class="pab" data-act="pick" data-i="${i}" data-n="${esc(n)}">${esc(n)}<small>${rateOf(n)?peso(rateOf(n)):''}</small></button>`).join('');
+  const panel=r.open?`<div class="ppanel">${chips?`<div class="palt"><span>${k==='ask'?'Closest we have':'Other options'}:</span>${chips}</div>`:''}<label class="psl"><span>Search any item</span><input type="search" data-psrch="${i}" placeholder="Type an item name" autocomplete="off"></label><div class="psr" id="psr${i}"></div></div>`:'';
+  return `<div class="pr2 k-${k}"><div class="praw">${esc(r.raw)}</div><div class="ptop"><span class="bdg b-${k}">${KLAB[k]}</span><b class="pname">${r.sel?esc(r.sel):'Arrowhead will check this line'}</b>${p?`<span class="ppr">${peso(p)}</span>`:''}</div>${why?`<div class="pwhy">${esc(why)}</div>`:''}${warn}
+  <div class="pact"><label class="pq">Qty <input type="number" inputmode="numeric" min="1" max="99" value="${r.q}" data-pq="${i}" aria-label="Quantity for ${esc(r.raw)}"></label><button type="button" class="pbt" data-act="chg" data-i="${i}" aria-expanded="${!!r.open}">${r.open?'Close':(r.sel?'Change':'Choose')}</button><button type="button" class="pbt" data-act="rm" data-i="${i}">Remove</button></div>${panel}</div>`}
 function drawPaste(){
-  if(!PROWS.length){$('#pres').innerHTML='';$('#padd').classList.add('hide');return}
-  let ok=0,fit=0,ch=0,no=0,tot=0,took=0,crew=0;
-  for(const r of PROWS){const cur=r.pick>=0?r.c[r.pick]:null;
-    if(!cur){if(r.crew)crew++;else if(r.amb||r.c.some(c=>c.alt))ch++;else no++;continue}
-    if(cur.fit)fit++;else if(cur.alt)took++;else ok++;
-    const it=ITEMS[cur.n];if(it&&it.kind!=='exp'){const p=rateOf(cur.n);tot+=p*Math.min(r.q,it.max||r.q)}}
-  const open=PROWS.filter(r=>r.pick<0&&!r.crew&&r.c.length).length;
-  const head=`<div class="psum"><div><b>${ok}</b> matched</div>${fit?`<div><b>${fit}</b> best fit</div>`:''}${took?`<div><b>${took}</b> alternatives</div>`:''}${ch?`<div><b>${ch}</b> to choose</div>`:''}${no?`<div><b>${no}</b> ask us</div>`:''}${crew?`<div><b>${crew}</b> crew</div>`:''}<div class="pt">${peso(tot)}<small>list rate per day</small></div></div>`
-    +(PSKIP?`<p class="lead">Skipped ${PSKIP} ${PSKIP===1?'line':'lines'} that did not look like gear (dates, greetings, contact details).</p>`:'')
-    +`<p class="lead">Best fit means you asked for something general and we picked the closest we have. Where we don't carry the exact item, tap one of the suggestions.</p>`
-    +(AIURL&&AIBUSY?`<p class="lead" id="pai">Checking the lines we could not match with our AI helper…</p>`:'')
-    +(open?`<button type="button" class="btn ghost" id="puseall">Use the top suggestion for ${open} ${open===1?'line':'lines'}</button>`:'');
-  $('#pres').innerHTML=head+PROWS.map((r,i)=>{
-    if(r.crew)return `<div class="pr"><div class="praw">${esc(r.raw)}</div><div class="palt"><span>Crew is assigned by us. On the next step we suggest the crew your gear needs, and we note this request for Marvin.</span></div></div>`;
-    const lab=c=>`${c.fit?'Best fit: ':c.alt?'Alternative: ':''}${esc(c.n)}${rateOf(c.n)?' · '+peso(rateOf(c.n)):''}`;
-    const o=(c,j)=>`<option value="${j}"${j===r.pick?' selected':''}>${lab(c)}</option>`;
-    const dir=r.c.map((c,j)=>c.alt?'':o(c,j)).join(''),al=r.c.map((c,j)=>c.alt?o(c,j):'').join('');
-    const fitRow=r.c.some(c=>c.fit);
-    const opts=dir+(al?`<optgroup label="${fitRow?'Closest we have':"We don't carry this. Closest we have"}">${al}</optgroup>`:'')+`<option value="-1"${r.pick<0?' selected':''}>${r.amb?'Choose one…':'Not on the list, ask Arrowhead'}</option>`;
-    const cur=r.pick>=0?r.c[r.pick]:null,it=cur&&ITEMS[cur.n];
-    const sug=r.c.map((c,j)=>c.alt?`<button type="button" class="pab${j===r.pick?' on':''}" data-pa="${i}:${j}">${esc(c.n)}<small>${rateOf(c.n)?peso(rateOf(c.n)):''}</small></button>`:'').join('');
-    const why=(r.c.find(c=>c.alt)||{}).why;
-    const warn=it&&it.max&&r.q>it.max?`<div class="pwarn">You asked for ${r.q}. We have ${it.max}, so ${it.max} will be added. Tell us if you need more and we can source it.</div>`:'';
-    const label=r.sub?`${esc(r.raw)} <b>→ ${esc(r.sub)}</b>`:esc(r.raw);
-    return `<div class="pr${r.pick<0?' miss':''}${cur&&cur.alt&&!cur.fit?' isalt':''}${cur&&cur.fit?' isfit':''}"><div class="praw">${label}</div><div class="prm"><input type="number" min="1" max="99" value="${r.q}" data-pq="${i}" aria-label="Quantity"><select data-ps="${i}" aria-label="Match for ${esc(r.raw)}">${opts}</select></div>`
-      +(r.amb&&r.pick<0?`<div class="palt"><span>Several of our items fit this. Pick the one you need:</span>${r.c.filter(c=>!c.alt).slice(0,4).map(c=>{const j=r.c.indexOf(c);return `<button type="button" class="pab" data-pa="${i}:${j}">${esc(c.n)}<small>${rateOf(c.n)?peso(rateOf(c.n)):''}</small></button>`}).join('')}</div>`:'')
-      +(sug?`<div class="palt"><span>${fitRow?'Our pick for this. Other options':"We don't carry this. "+esc(why)}:</span>${sug}</div>`:'')+warn+`</div>`}).join('');
-  $('#padd').classList.remove('hide')}
-$('#pres').addEventListener('click',e=>{
-  if(e.target.closest('#puseall')){for(const r of PROWS)if(r.pick<0&&!r.crew&&r.c.length)r.pick=Math.max(0,r.c.findIndex(c=>c.alt||r.amb));drawPaste();return}
-  const b=e.target.closest('[data-pa]');if(!b)return;const [i,j]=b.dataset.pa.split(':').map(Number);PROWS[i].pick=PROWS[i].pick===j?-1:j;drawPaste()});
-$('#pres').addEventListener('change',e=>{const t=e.target;if(t.dataset.ps!=null){PROWS[t.dataset.ps].pick=+t.value;drawPaste()}if(t.dataset.pq!=null){PROWS[t.dataset.pq].q=Math.max(1,Math.min(99,+t.value||1));drawPaste()}});
-function openPaste(){$('#pres').innerHTML='';$('#padd').classList.add('hide');openDlg($('#paste'));setTimeout(()=>$('#pastet').focus(),50)}
+  if(!TQ){$('#pres').innerHTML='';$('#padd').classList.add('hide');return}
+  const R=TQ.rows,cnt={exact:0,close:0,chose:0,ask:0};let tot=0;
+  for(const r of R){cnt[kindOf(r)]++;if(r.sel){const it=ITEMS[r.sel];if(it&&it.kind!=='exp')tot+=rateOf(r.sel)*Math.min(r.q,it.max||r.q)}}
+  const sum=[['exact','exact'],['close','closest'],['chose','your picks'],['ask','for Arrowhead']].filter(a=>cnt[a[0]]).map(a=>`<div><b>${cnt[a[0]]}</b> ${a[1]}</div>`).join('');
+  let h=`<div class="psum">${sum}<div class="pt">${peso(tot)}<small>list rate per day</small></div></div><p class="lead">Check each line. Arrowhead will confirm availability and your final quote.</p>`;
+  if(TQ.sheet)h+=`<details class="pread"><summary>What we read from your sheet (${esc(String(TQ.read.split('\n').filter(Boolean).length))} lines)</summary><pre>${esc(TQ.read)}</pre><p><a href="${esc(TQ.sheet)}" target="_blank" rel="noopener noreferrer">Open your sheet</a></p></details>`;
+  if(TQ.ai)h+=`<p class="lead" id="pai">Checking the lines we could not match with our helper…</p>`;
+  h+=R.map(rowHtml).join('');
+  const grp=(kind,title,note)=>{const L=TQ.skipped.map((s,i)=>[s,i]).filter(a=>kind.includes(a[0].kind));if(!L.length)return '';
+    return `<details class="pgrp"${kind.length===1&&kind[0]==='prod'?' open':''}><summary>${title} (${L.length})</summary>${note?`<p class="lead">${note}</p>`:''}${L.map(([s,i])=>`<div class="psk"><span>${esc(s.raw)}<small>${esc(s.why)}</small></span><button type="button" class="pbt" data-act="back" data-i="${i}">${s.kind==='prod'?'Arrowhead supplies this':'Add back'}</button></div>`).join('')}</details>`};
+  h+=grp(['prod'],'From production (c/o production)','You said production brings these. We will not add them. Tap to have Arrowhead supply one instead.');
+  h+=grp(['note','no','gone','over'],'Skipped lines','We left these out of the match. Nothing is deleted: Arrowhead gets them with your request.');
+  if(TQ.crew.length)h+=`<details class="pgrp"><summary>Crew you asked for (${TQ.crew.length})</summary><p class="lead">Arrowhead assigns crew. On the next step we suggest the crew your gear needs, and we pass these on.</p>${TQ.crew.map(c=>`<div class="psk"><span>${esc(c)}</span></div>`).join('')}</details>`;
+  $('#pres').innerHTML=h;$('#padd').classList.remove('hide');
+  const f=TQ.focus;TQ.focus=null;if(f!=null){const el=document.querySelector(`[data-psrch="${f}"]`);if(el)el.focus()}}
+
+function searchItems(q){const t=q.toLowerCase().split(/[^a-z0-9]+/).filter(Boolean);if(!t.length)return [];
+  return Object.values(ITEMS).filter(it=>it.kind!=='crew'&&t.every(w=>it.name.toLowerCase().includes(w))).slice(0,6).map(it=>it.name)}
+function setPick(i,n){const r=TQ.rows[i];if(!r||!ITEMS[n])return;r.sel=n;r.open=false;r.touched=true;if(!r.options.includes(n))r.options.unshift(n);r.options=r.options.slice(0,4)}
+$('#pres').addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b||!TQ)return;const i=+b.dataset.i,a=b.dataset.act;
+  if(a==='chg'){const r=TQ.rows[i];r.open=!r.open;if(r.open)TQ.focus=i;drawPaste()}
+  else if(a==='pick'){setPick(i,b.dataset.n);drawPaste()}
+  else if(a==='rm'){const r=TQ.rows[i];TQ.rows.splice(i,1);TQ.skipped.push({raw:r.raw,why:'Removed by you',kind:'gone',row:r});drawPaste()}
+  else if(a==='back'){const s=TQ.skipped[i];if(!s)return;TQ.skipped.splice(i,1);
+    if(s.row){s.row.touched=true;TQ.rows.push(s.row)}
+    else{const M=makeMatcher(ITEMS),t=s.raw.replace(/^[\s\-*•·]*\(?\s*(x\s*no|no|none|wala)\s*\)\s*/i,'');let o=null;try{o=readLine(M,t,{})}catch(x){}
+      const row=o?mkRow(o):mkRow({raw:t,q:1,mark:'unsure',name:null,why:'Not on our list',options:[]});row.raw=clean(s.raw).trim();row.touched=true;TQ.rows.push(row)}
+    drawPaste()}});
+$('#pres').addEventListener('change',e=>{const t=e.target;if(TQ&&t.dataset.pq!=null){TQ.rows[+t.dataset.pq].q=Math.max(1,Math.min(99,+t.value||1));drawPaste()}});
+$('#pres').addEventListener('input',e=>{const t=e.target;if(!TQ||t.dataset.psrch==null)return;const i=+t.dataset.psrch,box=document.getElementById('psr'+i);
+  box.innerHTML=searchItems(t.value).map(n=>`<button type="button" class="pab" data-act="pick" data-i="${i}" data-n="${esc(n)}">${esc(n)}<small>${rateOf(n)?peso(rateOf(n)):''}</small></button>`).join('')||(t.value.trim()?'<span class="pnone">Nothing like that on our list. Arrowhead can still look for it.</span>':'')});
+
+/* optional helper: only for lines the matcher could not place. Never blocks the page */
+async function askAI(tq){
+  if(!AIURL)return;
+  const idx=[];tq.rows.forEach((r,i)=>{if(!r.sel&&r.mark!=='cons'&&!r.touched)idx.push(i)});const take0=idx.slice(0,40);if(!take0.length)return;
+  tq.ai=true;drawPaste();
+  const names=Object.values(ITEMS).filter(it=>it.kind!=='crew').map(it=>({n:it.name,d:[it.spec,it.inc,it.row&&it.row[2]].filter(Boolean).join('; ').slice(0,110)}));
+  const lineOf=i=>{const r=tq.rows[i];return r.raw+(r.options.length?'   [our own guesses: '+r.options.slice(0,3).join(' | ')+']':'')};
+  const jobs=[];
+  for(let k=0;k<take0.length;k+=20){const take=take0.slice(k,k+20),sent=take.map(i=>tq.rows[i]);
+    jobs.push((async()=>{const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),12000);
+      try{const r=await fetch(AIURL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({lines:take.map(lineOf),names}),signal:ctl.signal});
+        if(!r.ok)return;const d=await r.json();if(tq!==TQ)return;
+        for(const x of (d&&d.results)||[]){const row=sent[x.i];if(!row||row.touched||row.sel||!Array.isArray(x.matches))continue;
+          const ms=x.matches.filter(m=>m&&ITEMS[m.name]);if(!ms.length)continue;
+          row.options=[...new Set(ms.map(m=>m.name).concat(row.options))].slice(0,4);row.sel=ms[0].name;row.mark=ms[0].exact?'exact':'swap';
+          row.why=String(ms[0].why||'Suggested by our helper').slice(0,120);row.auto={sel:row.sel,mark:row.mark,name:row.sel};row.open=false;row.ai=true}
+      }catch(e){}finally{clearTimeout(to)}})())}
+  await Promise.all(jobs);tq.ai=false;if(tq===TQ)drawPaste()}
+
+function openPaste(){RUN++;TQ=null;setPst('');$('#pmatch').disabled=false;$('#pres').innerHTML='';$('#padd').classList.add('hide');openDlg($('#paste'));setTimeout(()=>$('#pastet').focus(),50)}
 for(const id of ['pasteb','pasteb2','pasteb3']){const b=document.getElementById(id);if(b)b.addEventListener('click',()=>{if($('#cart').open)$('#cart').close();openPaste()})}
-$('#pmatch').addEventListener('click',()=>{if(!$('#pastet').value.trim())return toast('Paste your tech req first');matchPaste()});
+$('#pmatch').addEventListener('click',()=>matchPaste());
+/* a Google Sheets link is detected as soon as it is pasted */
+$('#pastet').addEventListener('paste',()=>setTimeout(()=>{const t=$('#pastet').value;if(sheetLinks(t).ok.length&&!$('#pmatch').disabled)matchPaste()},60));
 function addNote(add){const cur=$('#f_note').value.trim();if(!cur.includes(add)){$('#f_note').value=(cur?cur+'\n':'')+add;form.f_note=$('#f_note').value;store.set('ah_form',form)}}
-$('#padd').addEventListener('click',()=>{let n=0;const miss=[],swap=[],fits=[],short=[],crewq=[],pick=[];
-  for(const r of PROWS){const lbl=r.sub?`${r.raw} (${r.sub})`:r.raw;
-    if(r.crew){if(!crewq.includes(r.raw))crewq.push(r.raw);continue}
-    if(r.pick<0){const t=r.amb?pick:miss;if(!t.includes(r.raw))t.push(r.raw);continue}
-    const c=r.c[r.pick],nm=c.n,it=ITEMS[nm];if(!it)continue;
-    if(c.fit)fits.push(`${lbl} → ${nm}`);else if(c.alt)swap.push(`${lbl} → ${nm}`);
-    if(it.max&&r.q>it.max)short.push(`${nm}: asked ${r.q}, we have ${it.max}`);
+const capList=(arr,n)=>{let s='',k=0;for(const x of arr){if((s+x).length>n&&k)break;s+=(s?'; ':'')+x;k++}return s+(k<arr.length?' (+'+(arr.length-k)+' more: see the tech req)':'')};
+function snapText(tq){
+  const L=['--- TECH REQ as the client sent it ---',tq.sheet?'Google Sheet: '+tq.sheet:'',tq.orig.slice(0,3500),'','--- What the client ended up with (line | our first match | final | qty) ---'].filter((x,i)=>x||i>1);
+  for(const r of tq.rows){const ch=r.sel!==r.auto.sel;L.push(`${r.raw} | ${r.auto.sel?r.auto.sel+' ('+(r.auto.mark==='exact'?'exact':'closest')+')':'no match'} | ${r.sel||'ASK ARROWHEAD'} | ${r.q}${ch?' | CHANGED BY CLIENT':''}`)}
+  for(const s of tq.skipped)L.push(`SKIPPED (${s.why}): ${s.raw}`);
+  for(const c of tq.crew)L.push('CREW ASKED: '+c);
+  return L.join('\n')}
+function techReqLog(){return TQLOG.length?('\n\n'+TQLOG.join('\n\n')).slice(0,7000):''}
+$('#padd').addEventListener('click',()=>{if(!TQ)return;let n=0;const close=[],ask=[],prod=[],short=[];
+  for(const r of TQ.rows){
+    if(!r.sel){ask.push(r.raw);continue}
+    const nm=r.sel,it=ITEMS[nm];if(!it)continue;
+    if(kindOf(r)==='close')close.push(`${r.raw} → ${nm}`);
+    if(it.max&&r.q>it.max)short.push(`${nm}: asked ${r.q}, we list ${it.max}`);
     const f=cart.find(x=>x.n===nm);if(f)f.q+=r.q;else cart.push({n:nm,o:0,q:r.q});n++}
+  for(const s of TQ.skipped)if(s.kind==='prod')prod.push(s.raw);
   clamp();
-  if(fits.length)addNote('Best-fit picks: '+fits.join('; '));
-  if(swap.length)addNote('Took alternatives for: '+swap.join('; '));
-  if(short.length)addNote('Needs more than we stock: '+short.join('; '));
-  if(crewq.length)addNote('Crew requested: '+crewq.join(', '));
-  if(pick.length)addNote('Please advise which one we should use: '+pick.join(', '));
-  if(miss.length)addNote('Not on the rate card, please advise: '+miss.join(', '));
-  save();$('#paste').close();$('#pastet').value='';drawCart();openDlg($('#cart'));
-  toast(`Added ${n} ${n===1?'item':'items'}`+(miss.length?`. ${miss.length} unmatched added to Notes`:''))});
+  if(TQ.sheet)addNote('Gear list sheet: '+TQ.sheet);
+  if(close.length)addNote('Closest-we-have picks: '+capList(close,500));
+  if(short.length)addNote('Needs more than we list: '+capList(short,300));
+  if(TQ.crew.length)addNote('Crew requested: '+capList(TQ.crew,200));
+  if(ask.length)addNote('Not matched, please advise: '+capList(ask,600));
+  if(prod.length)addNote('From production: '+capList(prod,300));
+  TQLOG.push(snapText(TQ));TQLOG=TQLOG.slice(-3);
+  save();$('#paste').close();$('#pastet').value='';TQ=null;RUN++;drawCart();openDlg($('#cart'));
+  toast(`Added ${n} ${n===1?'item':'items'}`+(ask.length?`. ${ask.length} for Arrowhead to check`:''))});
 
 /* ---------- did you forget? ---------- */
 const firstIn=(names)=>names.find(n=>ITEMS[n]);
@@ -1121,6 +1489,7 @@ $('#drs').addEventListener('click',e=>{const x=e.target.closest('.drx');if(x){x.
 $('#dradd').addEventListener('click',()=>{drRow().querySelector('.d1').focus()});
 (function(){const R=Array.isArray(form.f_ranges)?form.f_ranges.filter(x=>x[0]||x[1]):[];
   if(R.length){R.forEach(x=>drRow(x[0],x[1]));drSync()}else{drRow();if(!form.f_ranges){form.f_date='';$('#f_date').value=''}drSync()}})();
+
 
 /* ---------- data: built-in, then live from the rate sheet ---------- */
 let filterInit=filter;
