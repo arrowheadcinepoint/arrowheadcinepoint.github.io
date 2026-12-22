@@ -243,7 +243,7 @@ tr.has .th,tr.has .nm b{cursor:pointer}
 .contact .row{display:flex;flex-wrap:wrap;gap:10px}
 </style>
 <section class="contact" id="contact"><h2>Talk to us</h2><p>Viber / WhatsApp: 0916 687 6334<br>Based in North Caloocan, at the northern edge of Metro Manila. Pick up from us or ask about delivery.</p><div class="row"><a class="btn" href="%%MSG%%">Message us on Messenger</a>%%XBTNS%%<a class="btn ghost" href="terms.html">Rental terms &amp; student rates</a><a class="btn ghost" href="faq.html">FAQ</a></div></section>
-<footer id="foot">Arrowhead Cinepoint Audio Visual Rental · Caloocan City. Rates in Philippine Peso.<br><small class="dev">Website developed by Adam Dumaguin in New Zealand, 2026</small></footer>
+<footer id="foot">Arrowhead Cinepoint Audio Visual Rental · Caloocan City. Rates in Philippine Peso.<br><small class="dev">© 2026 Arrowhead Cinepoint Audio Visual Rental. All rights reserved. Website developed by Adam Dumaguin in New Zealand, 2026</small></footer>
 </main>
 
 <style>
@@ -847,7 +847,7 @@ TERMS = HEAD + '''<style>
 <p>Message us on <a href="%%MSG%%">Messenger</a>, Viber or WhatsApp at 0916 687 6334.</p>
 <a class="back" href="gear.html">← Back to gear &amp; rates</a>
 </main>
-<footer class="wrap">Arrowhead Cinepoint Audio Visual Rental · Caloocan City<br><small class="dev">Website developed by Adam Dumaguin in New Zealand, 2026</small></footer>
+<footer class="wrap">Arrowhead Cinepoint Audio Visual Rental · Caloocan City<br><small class="dev">© 2026 Arrowhead Cinepoint Audio Visual Rental. All rights reserved. Website developed by Adam Dumaguin in New Zealand, 2026</small></footer>
 </body></html>'''
 
 STUDENTS = HEAD + '''<style>
@@ -875,7 +875,7 @@ STUDENTS = HEAD + '''<style>
 <p>Message us on <a href="%%MSG%%">Messenger</a>, Viber or WhatsApp at 0916 687 6334. We are happy to help you plan your shoot.</p>
 <a class="back" href="gear.html">← Back to gear &amp; rates</a>
 </main>
-<footer class="wrap">Arrowhead Cinepoint Audio Visual Rental · Caloocan City<br><small class="dev">Website developed by Adam Dumaguin in New Zealand, 2026</small></footer>
+<footer class="wrap">Arrowhead Cinepoint Audio Visual Rental · Caloocan City<br><small class="dev">© 2026 Arrowhead Cinepoint Audio Visual Rental. All rights reserved. Website developed by Adam Dumaguin in New Zealand, 2026</small></footer>
 </body></html>'''
 
 FAQS = [
@@ -906,7 +906,7 @@ FAQ_HTML = HEAD + """<style>
 <div class="faq" style="margin-top:14px">""" + "".join(f"<details><summary>{q}</summary><p>{a}</p></details>" for q,a in FAQS) + """</div>
 <p style="margin-top:22px">Still have a question? <a href="%%MSG%%">Message us on Messenger</a>, or Viber / WhatsApp at 0916 687 6334.</p>
 <a class="back" href="gear.html">← Back to gear &amp; rates</a></main>
-<footer class="wrap">Arrowhead Cinepoint Audio Visual Rental · Caloocan City<br><small class="dev">Website developed by Adam Dumaguin in New Zealand, 2026</small></footer>
+<footer class="wrap">Arrowhead Cinepoint Audio Visual Rental · Caloocan City<br><small class="dev">© 2026 Arrowhead Cinepoint Audio Visual Rental. All rights reserved. Website developed by Adam Dumaguin in New Zealand, 2026</small></footer>
 </body></html>"""
 
 def xlinks(cls):

@@ -47,6 +47,28 @@ for f in ('og.png', 'favicon.png', 'apple-touch-icon.png'):
     if os.path.exists(os.path.join(ROOT, f)): shutil.copy(os.path.join(ROOT, f), web)
 subprocess.check_call([sys.executable, os.path.join(B, 'gen_home.py')], env=dict(os.environ, AH_DIR=B + '/'))
 
+# Minify inline scripts and styles (whitespace and comments only; nothing is renamed). Any page that fails keeps its readable version.
+sys.path.insert(0, B)
+try:
+    import re, rjsmin, rcssmin
+    def _js(m):
+        if re.search(r'type\s*=\s*["\'](?!text/javascript|module)', m.group(1)) or ' src=' in m.group(1): return m.group(0)
+        return '<script%s>%s</script>' % (m.group(1), rjsmin.jsmin(m.group(2)))
+    for dp, dn, fn in os.walk(web):
+        if os.path.islink(dp): continue
+        for f in fn:
+            if not f.endswith('.html'): continue
+            p = os.path.join(dp, f)
+            try:
+                t = open(p, encoding='utf-8').read()
+                t = re.sub(r'<script([^>]*)>(.*?)</script>', _js, t, flags=re.S)
+                t = re.sub(r'<style([^>]*)>(.*?)</style>', lambda m: '<style%s>%s</style>' % (m.group(1), rcssmin.cssmin(m.group(2))), t, flags=re.S)
+                open(p, 'w', encoding='utf-8').write(t)
+            except Exception as e:
+                print('Not minified %s: %s' % (f, e))
+except ImportError as e:
+    print('Minifier missing, publishing readable pages:', e)
+
 n = 0
 for dp, dn, fn in os.walk(web):
     if os.path.islink(dp): continue
