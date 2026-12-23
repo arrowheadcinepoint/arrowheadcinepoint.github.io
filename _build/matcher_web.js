@@ -936,6 +936,10 @@ function csvToLines(csv) {
     else if (ch === '"') q = true; else if (ch === ',') { row.push(cur); cur = ''; } else if (ch === '\n' || ch === '\r') { if (ch === '\r' && csv[i + 1] === '\n') i++; row.push(cur); rows.push(row); row = []; cur = ''; } else cur += ch;
   }
   if (cur || row.length) { row.push(cur); rows.push(row); }
+  return rowsToLines(rows);
+}
+// also used by the website for cells copied from Excel or Sheets (paste_web.js)
+function rowsToLines(rows) {
   const lines = rows.filter(r => !r.every(x => /^(item|items|equipment|gear|description|qty\.?|quantity|unit|notes?|source|no\.?|)$/i.test(String(x).trim()))).flatMap(cellsToLines);
   const counted = l => /^\d+\x20x\x20/.test(l.replace(PROD_MARK, ''));
   const withQ = lines.filter(counted).length;
