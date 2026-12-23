@@ -405,6 +405,7 @@ const PLAN_NUM = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7,
 const HEADING = /^\W*(camera|cameras|lighting|lights?|grip|g\s*&\s*e|lenses?|filters?|monitoring|accessories|audio|sound|power|electrics?|others?|extras?|support|equipment|gear|and|&|,|\s)+\W*$/i;
 const HEADING2 = /^\W*(clamps?|stands?|flags?|flashes|dif|diffusion|consumables?|expendables?|rigs?|misc|miscellaneous|lights?|grip|power|gels?|wireless|systems?|special|specials|equipments?|eqipments?|equipement|generators?|and|&|,|\s)+\W*$/i;   // section titles that are also words for gear: skipped only without a quantity
 const BRAND_SKIP = new Set(['set', 'kit', 'full', 'package', 'zoom', 'prime', 'lens', 'lenses', 'light', 'lights', 'wireless', 'video', 'camera', 'the', 'new', 'pro', 'with']);
+const MAKERS = new Set('nanlite nanlux aputure amaran godox sony canon blackmagic dzofilm sigma tilta sachtler dji kupo seetec swit accsoon portkeys vaxis nisi smallrig movmax benro viltrox neewer jojen digitalfoto desview saramonic sennheiser rode arri red zeiss cooke angenieux fujinon leica panasonic atomos smallhd teradek hollyland litepanels kinoflo astera quasar matthews avenger manfrotto easyrig'.split(' '));
 const brandsOf = M => M._brands || (M._brands = new Set(Object.values(M.items).map(i => words(i.name)[0]).filter(w => w && /^[a-z]{3,}$/.test(w))));
 function mkOut(r, items, mark, why, options, extra) {
   const o = Object.assign({}, r, { items, mark, why: why == null ? r.why : why, options: options || r.options || [] }, extra || {});
@@ -440,6 +441,7 @@ function planOne(M, raw, ctx) {
   const qm = line.match(/^[-*•·]?\s*(\d{1,3})\s*(?:x|pcs?|sets?)?\s+(?!kva\b)(?=\S)/i);   // "125 KVA Genet": 125 is the size, not how many
   const q0 = qm ? +qm[1] : 1, body = qm ? line.slice(qm[0].length) : line;
   const base = { raw: line, q: q0, key: normPhrase(line), options: [] };
+  if (!prod && learned[base.key] && M.items[learned[base.key]]) { const n = learned[base.key]; return mkOut(base, [{ name: n, q: q0, role: 'main', charged: true }], 'exact', 'You matched this before', [n], { learned: true }); }   // Adam's own answer comes first
   if (prod) return mkOut(base, [], 'prod', 'Client brings this (c/o production)', []);
   if ((HEADING.test(body) && !/\d/.test(body)) || (!qm && HEADING2.test(body) && !/\d/.test(body))) return mkOut(base, [], 'skipped', 'Heading', []);
   if (/^\d{3}(\s*[,&/]\s*\d{3}|\s+and\s+\d{3})*$/.test(body.trim()) && on(['spec'])) return mkOut(base, [], 'cons', 'Gel number: a production item, the client usually brings it. Pick one of ours if you need it from us', []);
@@ -528,7 +530,7 @@ function planOne(M, raw, ctx) {
   }
   // ---- softboxes by another brand ("Aputure Light Dome 150") ----
   if (on(['spec']) && /\b(light\s*dome|lantern|chimera|dome|soft\s?box)\b/i.test(text) && !/parabolic|strip|rapid/i.test(text)) {
-    const sizeN = (text.match(/\b(\d{2,3})\b/) || [])[1], boxes = Object.keys(M.items).filter(n => /softbox|dome ball/i.test(n));
+    const sizeN = (text.match(/\b(\d{2,3})\b/) || [])[1], boxes = Object.keys(M.items).filter(n => /softbox|dome\x20ball/i.test(n));
     const near = sizeN && M.items['Parabolic Softbox ' + sizeN] ? 'Parabolic Softbox ' + sizeN : null;
     if (!(M.items[text.trim()] || /^(lantern softbox|soft dome ball)/i.test(text))) {
       const opts = (near ? [near] : []).concat(boxes.filter(n => n !== near));
@@ -557,7 +559,7 @@ function planOne(M, raw, ctx) {
         if (missing.length) { o.missing = missing; o.mark = 'swap'; o.why = 'Not matched: ' + missing.join(', ') + '. Tell us which one, or Arrowhead will confirm'; }
         return o;
       }
-      const want = parseInt(S), bf = Object.keys(M.items).filter(n => /^\d+x\d+ Butterfly$/.test(n)).sort((a, b) => parseInt(a) - parseInt(b)), up = bf.filter(n => parseInt(n) >= want), dn = bf.filter(n => parseInt(n) < want).reverse();
+      const want = parseInt(S), bf = Object.keys(M.items).filter(n => /^\d+x\d+\x20Butterfly$/.test(n)).sort((a, b) => parseInt(a) - parseInt(b)), up = bf.filter(n => parseInt(n) >= want), dn = bf.filter(n => parseInt(n) < want).reverse();
       const o = up.concat(dn).slice(0, 4);
       if (o.length) return mkOut(base, [{ name: o[0], q: q0, role: 'main', charged: false }], 'unsure', 'We do not have ' + S + ': pick the closest (' + o[0].split(' ')[0] + ' is the next size up)', o);
     }
@@ -591,10 +593,10 @@ function planOne(M, raw, ctx) {
   // sizes missing: "Nanlite Parabolic Softbox", "extension cables": ask which one
   if (on(['J3']) && /\bparabolic\b/i.test(text) && !/\b\d{2,3}\b/.test(text)) { const o = Object.keys(M.items).filter(n => /softbox/i.test(n)); return mkOut(base, [], 'unsure', 'Which size?', o.slice(0, 6)); }
   if (on(['J4']) && /\bextension\s+cables?\b/i.test(text) && !/\b\d+\s?m\b/i.test(text)) { const o = Object.keys(M.items).filter(n => /extension/i.test(n)); return mkOut(base, [], 'unsure', 'Which cable?', o.slice(0, 6)); }
-  if (on(['J2']) && /\bshoulder\s?rig\b/i.test(text) && out.mark === 'exact') { const o = Object.keys(M.items).filter(n => /shoulder rig/i.test(n)); if (o.length > 1 && !/smallrig|tilta|vct|basic|light/i.test(text)) { const r2 = mkOut(base, out.items, 'swap', 'Not matched: shoulder rig. Which shoulder rig? Pick one', o); r2.missing = ['shoulder rig']; return r2; } }
+  if (on(['J2']) && /\bshoulder\s?rig\b/i.test(text) && out.mark === 'exact') { const o = Object.keys(M.items).filter(n => /shoulder\x20rig/i.test(n)); if (o.length > 1 && !/smallrig|tilta|vct|basic|light/i.test(text)) { const r2 = mkOut(base, out.items, 'swap', 'Not matched: shoulder rig. Which shoulder rig? Pick one', o); r2.missing = ['shoulder rig']; return r2; } }
   if (on(['J1', 'J2']) && /\bwireless\s+(video\s+)?t{1,2}ransmitter|\bwireless\s+(video\s+)?rec|\bt{1,2}ransmitter\s+(and|&)\s+rec/i.test(text)) { const o = ['Accsoon CineView HDMI Transmitter', 'Accsoon CineView SDI Transmitter'].filter(n => M.items[n]); return mkOut(base, [], 'unsure', 'Which transmitter?', o); }
   if (on(['J1', 'J2']) && /\b(floor|director'?s?|client'?s?)\s+monitor\b/i.test(text)) { const o = ['Seetec ATEM 16in Floor Monitor', 'SWIT FM215 HDR Quad Monitor', 'Seetec FV 22in Floor Monitor', 'SWIT K21-C Production Monitor'].filter(n => M.items[n]); return mkOut(base, [], 'unsure', 'Which monitor?', o); }
-  if (on(['J3', 'J4']) && /\bhaze\b/i.test(text) && !/\b\d{3,4}\s?w\b|oil|water/i.test(text)) { const o = Object.keys(M.items).filter(n => /haze machine|smoke machine/i.test(n)); return mkOut(base, [], 'unsure', 'Which haze machine?', o); }
+  if (on(['J3', 'J4']) && /\bhaze\b/i.test(text) && !/\b\d{3,4}\s?w\b|oil|water/i.test(text)) { const o = Object.keys(M.items).filter(n => /haze\x20machine|smoke\x20machine/i.test(n)); return mkOut(base, [], 'unsure', 'Which haze machine?', o); }
   if (on(['J1']) && /\bdiopters?\b/i.test(text) && /\+\s?[3-8]\b/.test(text) && M.items['Close-up Diopter Set']) return mkOut(base, [{ name: 'Close-up Diopter Set', q: q0, role: 'main', charged: true }], 'swap', 'Closest we have: our Close-up set goes up to +8 (the Diopter Set stops at +2)', ['Close-up Diopter Set', 'Diopter Set', 'Split Diopter Set'].filter(n => M.items[n]));
     if (on(['spec']) && out.items.length === 1 && out.items[0].charged && M.items[out.items[0].name] && M.items[out.items[0].name].kind === 'item' && out.items[0].q > (M.items[out.items[0].name].max || 1)) {   // not enough of this one: a sibling of the same family covers the rest
     const n0 = out.items[0].name, mx = M.items[n0].max || 1, fw = words(n0).slice(0, 2).join(' ');
@@ -602,12 +604,14 @@ function planOne(M, raw, ctx) {
     const sib = Object.values(M.items).find(it => it.name !== n0 && it.sec === M.items[n0].sec && words(it.name).slice(0, 2).join(' ') === fw && (it.max || 1) >= out.items[0].q - mx && tube(it.name) === tube(n0));
     if (sib) { out.items = [{ name: n0, q: mx, role: 'main', charged: true }, { name: sib.name, q: out.items[0].q - mx, role: 'main', charged: true }]; out.mark = 'swap'; out.why = 'We have ' + mx + ' of the ' + n0 + ': the rest is the ' + sib.name; }
   }
-  if (on(['J3']) && sz && out.items.length === 1 && /black\s?backing|butterfly|silk/i.test(text)) { const have_ = (out.items[0].name.match(/^(\d+)x\d+/) || [])[1]; const want_ = +sz.split(/x/i)[0]; if (have_ && +have_ !== want_ && !M.items[sz.toLowerCase() + ' Blackbacking'] && !M.items[sz.toLowerCase() + ' Butterfly']) { const o = Object.keys(M.items).filter(n => /^\d+x\d+ (Blackbacking|Butterfly)$/.test(n)).sort((a, b) => Math.abs(parseInt(a) - want_) - Math.abs(parseInt(b) - want_)).slice(0, 4); return mkOut(base, [], 'unsure', 'We do not have that size: pick the closest', o); } }
+  if (on(['J3']) && sz && out.items.length === 1 && /black\s?backing|butterfly|silk/i.test(text)) { const have_ = (out.items[0].name.match(/^(\d+)x\d+/) || [])[1]; const want_ = +sz.split(/x/i)[0]; if (have_ && +have_ !== want_ && !M.items[sz.toLowerCase() + ' Blackbacking'] && !M.items[sz.toLowerCase() + ' Butterfly']) { const o = Object.keys(M.items).filter(n => /^\d+x\d+\x20(Blackbacking|Butterfly)$/.test(n)).sort((a, b) => Math.abs(parseInt(a) - want_) - Math.abs(parseInt(b) - want_)).slice(0, 4); return mkOut(base, [], 'unsure', 'We do not have that size: pick the closest', o); } }
   // "full kit": prefer the Full Kit over the bare body
   if (on(['spec']) && out.items.length && /\bfull\s+(kit|package|set)\b|\bcomplete\s+(kit|package)\b/i.test(text) && !/ Full Kit$/.test(out.items[0].name) && M.items[out.items[0].name + ' Full Kit']) { const n = out.items[0].name + ' Full Kit'; out.items[0].name = n; out.name = n; out.options = [n].concat(out.options.filter(o => o !== n)); }
   if (on(['spec']) && /\bgrip\s?heads?\b/i.test(text) && !/c[\s-]?stand/i.test(text)) { const g = mkOut(base, [], 'unsure', 'Grip heads come with our C-stands', ['C-stand'].filter(n => M.items[n])); return g; }
   // exact means same brand AND model: a model word the item does not have makes it a swap
   if (on(['spec']) && out.mark === 'exact' && out.items.length === 1) out = exactCheck(M, text, out);
+  if (out.mark === 'exact' && out.items.length) { const lb = words(text).filter(w => MAKERS.has(w)), mw = new Set(words(out.items[0].name));   // "Nanlux 500C" answered with our Nanlite is not the same item
+    if (lb.length && MAKERS.has(words(out.items[0].name)[0]) && !lb.some(b => mw.has(b))) out = Object.assign({}, out, { mark: 'swap', why: 'Closest we have (different brand: we carry ' + out.items[0].name + ')' }); }
   if (on(['spec']) && out.mark === 'unsure' && !out.options.length && !out.items.length && looksLikeName(M, body)) return mkOut(base, [], 'skipped', 'Name or job title (not gear)', []);
   if (on(['spec']) && (out.mark === 'exact' || out.mark === 'swap') && out.items.length) { const miss = missingParts(M, text, out); if (miss.length) { out.missing = miss; out.why = ('Not matched: ' + miss.join(', ') + (out.why ? '. ' + out.why : '')); if (out.mark === 'exact') out.mark = 'swap'; } }
   return out;
@@ -796,7 +800,26 @@ function csvToLines(csv) {
 }
 function rowsToLines(rows) {
   const lines = rows.filter(r => !r.every(x => /^(item|items|equipment|gear|description|qty\.?|quantity|unit|notes?|source|no\.?|)$/i.test(String(x).trim()))).flatMap(cellsToLines);
-  const counted = l => /^\d+ x /.test(l.replace(PROD_MARK, ''));
+  const counted = l => /^\d+\x20x\x20/.test(l.replace(PROD_MARK, ''));
   const withQ = lines.filter(counted).length;
   return (withQ >= lines.length * 0.6 ? lines.filter(counted) : lines).join('\n');   // mostly counted rows: the rest are titles and section names
+}
+
+// the paste box: the whole message read with the plan layer (add-ons, Included with, swaps), plus dates, client and skipped lines
+function readPlan(M, text, { learned = {}, today, clients = [] } = {}) {
+  const t = String(text || '').slice(0, 20000);
+  const base = readMessage(M, '', { today, clients });   // shape only
+  const skippedLines = [];
+  const src = prep(t, skippedLines).split(/\r?\n/).map(l => l.trim()).filter(l => l && !/^[\d\s.,:\/-]+$/.test(l));
+  const outs = planList(M, src, { learned });
+  const lines = [], crewAsked = [];
+  for (const o of outs) {
+    if (!o) continue;
+    if (o.mark === 'skipped') { skippedLines.push({ raw: o.raw, why: o.why || 'Looks like a note, date or greeting' }); continue; }
+    if (o.mark === 'prod') { skippedLines.push({ raw: o.raw, why: 'Marked production / c/o prod' }); continue; }
+    if (o.mark === 'crew') { crewAsked.push(o.raw); continue; }
+    lines.push(o);
+  }
+  const m = readMessage(M, t, { learned, today, clients });   // dates, project and client come from the whole message
+  return Object.assign(base, { lines, crewAsked, skipped: skippedLines.length, skippedLines: skippedLines.slice(0, 100), project: m.project, client: m.client, clientKnown: m.clientKnown, dates: m.dates });
 }
