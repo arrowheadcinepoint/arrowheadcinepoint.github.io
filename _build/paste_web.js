@@ -59,18 +59,28 @@ function readAll(M,text){
   const PRODRE=/\b(c\/o\s*(prod\w*|client)|from\s+(the\s+)?(production|prod|client)|(provided|supplied|brought)\s+by\s+(the\s+)?(production|prod|client)|(production|prod|client)\s+(will\s+)?(provide|provides|supply|supplies|bring|brings))\b|\(\s*(prod|production)\s*\)/i;
   const phys=text.replace(/\r/g,'').split('\n').map(l=>{l=clean(l).slice(0,300);return !l.startsWith(PROD_MARK)&&PRODRE.test(l)?PROD_MARK+l:l});
   const over=phys.slice(MAXPHYS).filter(l=>l.trim()),use=phys.slice(0,MAXPHYS);
-  const out={lines:[],crewAsked:[],skippedLines:[],over};
-  for(let i=0;i<use.length;i+=60){const res=readMessage(M,use.slice(i,i+60).join('\n'),{});
-    out.lines.push(...res.lines);out.crewAsked.push(...res.crewAsked);out.skippedLines.push(...res.skippedLines)}
+  const out={lines:[],crewAsked:[],skippedLines:[],over},use2=[];
+  for(const l of use){if(!l.trim())continue;if(SKIP_LINE.test(l))out.skippedLines.push({raw:l.trim(),why:'Marked \u201cno\u201d by the client'});else use2.push(l)}
+  for(const r of planList(M,use2,{})){   /* the whole list at once: parts that come with a kit are not charged twice */
+    if(r.mark==='crew')out.crewAsked.push(r.raw);
+    else if(r.mark==='prod')out.skippedLines.push({raw:r.raw,why:'Marked production / c/o prod'});
+    else if(r.mark==='cons')out.skippedLines.push({raw:r.raw,why:'Production item: usually brought by the client'});
+    else if(r.mark==='skipped')out.skippedLines.push({raw:r.raw,why:r.why==='Heading'?'Heading':'Looks like a note, date or greeting'});
+    else out.lines.push(r)}
   return out}
 function mkRow(r){
-  const name=r.name&&ITEMS[r.name]?r.name:null,options=(r.options||[]).filter(n=>ITEMS[n]);
-  if(name&&!options.includes(name))options.unshift(name);
-  const sel=(r.mark==='exact'||r.mark==='swap')?name:null;
-  return {raw:clean(r.raw).trim(),q:Math.max(1,Math.min(99,r.q||1)),mark:r.mark,why:r.why||'',options:options.slice(0,4),sel,auto:{sel,mark:r.mark,name},open:!sel&&!!options.length}}
+  const its=(r.items||[]).filter(x=>x.name&&ITEMS[x.name]),inc=r.mark==='included';
+  const main=!inc&&its[0]&&its[0].role!=='included'?its[0].name:(!inc&&r.name&&ITEMS[r.name]?r.name:null);
+  const options=(r.options||[]).filter(n=>ITEMS[n]);
+  if(main&&!options.includes(main))options.unshift(main);
+  const sel=(r.mark==='exact'||r.mark==='swap')?main:null,q=Math.max(1,Math.min(99,r.q||1));
+  const parts=sel?its.slice(1).filter(x=>x.role!=='included').map(x=>({name:x.name,q:x.q,role:x.role,on:true})):[];
+  return {raw:clean(r.raw).trim(),q,q0:q,mark:inc?'included':r.mark,why:r.why||'',options:options.slice(0,4),sel,auto:{sel,mark:inc?'included':r.mark,name:main},open:!inc&&!sel&&!!options.length,parts,
+    inc:inc?{w:r.includedWith||'',n:its[0]?its[0].name:null}:null}}
+const partQ=(r,p)=>Math.max(1,Math.min(99,Math.ceil(p.q*r.q/(r.q0||1))));
 const skipKind=w=>/production/i.test(w)?'prod':/marked .no/i.test(w)?'no':'note';
-const kindOf=r=>!r.sel?'ask':(r.sel===r.auto.sel&&r.mark==='exact'?'exact':(r.sel===r.auto.sel&&r.mark==='swap'?'close':'chose'));
-const KLAB={exact:'Exact match',close:'Closest we have',chose:'Your pick',ask:'Ask Arrowhead'};
+const kindOf=r=>r.inc?'incl':!r.sel?'ask':(r.sel===r.auto.sel&&r.mark==='exact'?'exact':(r.sel===r.auto.sel&&r.mark==='swap'?'close':'chose'));
+const KLAB={exact:'Exact match',close:'Closest we have',chose:'Your pick',ask:'Ask Arrowhead',incl:'Included'};
 const rateOf=n=>{const it=ITEMS[n];return it&&it.opts&&it.opts[0]?it.opts[0].p:0};
 const setPst=(msg,err)=>{const e=$('#pst');e.textContent=msg||'';e.className='pst'+(err?' perr':'');e.setAttribute('role',err?'alert':'status')};
 
@@ -99,22 +109,26 @@ async function matchPaste(){
   drawPaste();askAI(TQ)}
 
 function rowHtml(r,i){
+  if(r.inc)return `<div class="pr2 k-incl"><div class="praw">${esc(r.raw)}</div><div class="ptop"><span class="bdg b-incl">Included</span><b class="pname">Included with ${esc(r.inc.w)}</b><span class="ppr">no extra charge</span></div><div class="pwhy">This comes with the ${esc(r.inc.w)}, so we do not charge it twice.</div><div class="pact">${r.inc.n&&ITEMS[r.inc.n]?`<button type="button" class="pbt" data-act="incadd" data-i="${i}">I need extra</button>`:''}<button type="button" class="pbt" data-act="rm" data-i="${i}">Remove</button></div></div>`;
   const k=kindOf(r),it=r.sel&&ITEMS[r.sel],p=r.sel?rateOf(r.sel):0;
   const why=k==='chose'?'You changed this':(k==='ask'&&r.options.length&&/^not sure/i.test(r.why)?'We may not carry this exact item. Pick the closest we have, or leave it for Arrowhead to check.':(r.why||(k==='close'?'Closest item we carry':(k==='ask'?'Not on our list':''))));
   const warn=it&&it.max&&r.q>it.max?`<div class="pwarn">You asked for ${r.q}. We list ${it.max} in our stock, so we will add ${it.max} and note the rest for Arrowhead to confirm.</div>`:'';
+  const parts=r.sel&&r.parts.some(p=>p.on)?`<ul class="pparts">${r.parts.map((p,j)=>p.on&&ITEMS[p.name]?`<li><span class="pplus">${p.role==='addon'?'Add-on':'Also'}</span><span class="pptn">${partQ(r,p)} × ${esc(p.name)}</span><span class="ppr">${rateOf(p.name)?peso(rateOf(p.name)*partQ(r,p)):''}</span><button type="button" class="plink" data-act="rmpart" data-i="${i}" data-j="${j}" aria-label="Remove ${esc(p.name)}">Remove</button></li>`:'').join('')}</ul>`:'';
   const chips=r.options.filter(n=>n!==r.sel).map(n=>`<button type="button" class="pab" data-act="pick" data-i="${i}" data-n="${esc(n)}">${esc(n)}<small>${rateOf(n)?peso(rateOf(n)):''}</small></button>`).join('');
   const panel=r.open?`<div class="ppanel">${chips?`<div class="palt"><span>${k==='ask'?'Closest we have':'Other options'}:</span>${chips}</div>`:''}<label class="psl"><span>Search any item</span><input type="search" data-psrch="${i}" placeholder="Type an item name" autocomplete="off"></label><div class="psr" id="psr${i}"></div></div>`:'';
-  return `<div class="pr2 k-${k}"><div class="praw">${esc(r.raw)}</div><div class="ptop"><span class="bdg b-${k}">${KLAB[k]}</span><b class="pname">${r.sel?esc(r.sel):'Arrowhead will check this line'}</b>${p?`<span class="ppr">${peso(p)}</span>`:''}</div>${why?`<div class="pwhy">${esc(why)}</div>`:''}${warn}
+  return `<div class="pr2 k-${k}"><div class="praw">${esc(r.raw)}</div><div class="ptop"><span class="bdg b-${k}">${KLAB[k]}</span><b class="pname">${r.sel?esc(r.sel):'Arrowhead will check this line'}</b>${p?`<span class="ppr">${peso(p)}</span>`:''}</div>${why?`<div class="pwhy">${esc(why)}</div>`:''}${parts}${warn}
   <div class="pact"><label class="pq">Qty <input type="number" inputmode="numeric" min="1" max="99" value="${r.q}" data-pq="${i}" aria-label="Quantity for ${esc(r.raw)}"></label><button type="button" class="pbt" data-act="chg" data-i="${i}" aria-expanded="${!!r.open}">${r.open?'Close':(r.sel?'Change':'Choose')}</button><button type="button" class="pbt" data-act="rm" data-i="${i}">Remove</button></div>${panel}</div>`}
 function drawPaste(){
   if(!TQ){$('#pres').innerHTML='';$('#padd').classList.add('hide');return}
-  const R=TQ.rows,cnt={exact:0,close:0,chose:0,ask:0};let tot=0;
-  for(const r of R){cnt[kindOf(r)]++;if(r.sel){const it=ITEMS[r.sel];if(it&&it.kind!=='exp')tot+=rateOf(r.sel)*Math.min(r.q,it.max||r.q)}}
-  const sum=[['exact','exact'],['close','closest'],['chose','your picks'],['ask','for Arrowhead']].filter(a=>cnt[a[0]]).map(a=>`<div><b>${cnt[a[0]]}</b> ${a[1]}</div>`).join('');
+  const R=TQ.rows,cnt={exact:0,close:0,chose:0,ask:0,incl:0};let tot=0;
+  for(const r of R){cnt[kindOf(r)]++;if(r.sel){const it=ITEMS[r.sel];if(it&&it.kind!=='exp')tot+=rateOf(r.sel)*Math.min(r.q,it.max||r.q);for(const p of r.parts)if(p.on&&ITEMS[p.name])tot+=rateOf(p.name)*partQ(r,p)}}
+  const sum=[['ask','need your answer'],['exact','exact'],['close','closest'],['chose','your picks'],['incl','included']].filter(a=>cnt[a[0]]).map(a=>`<div><b>${cnt[a[0]]}</b> ${a[1]}</div>`).join('');
   let h=`<div class="psum">${sum}<div class="pt">${peso(tot)}<small>list rate per day</small></div></div><p class="lead">Check each line. Arrowhead will confirm availability and your final quote.</p>`;
   if(TQ.sheet)h+=`<details class="pread"><summary>What we read from your sheet (${esc(String(TQ.read.split('\n').filter(Boolean).length))} lines)</summary><pre>${esc(TQ.read)}</pre><p><a href="${esc(TQ.sheet)}" target="_blank" rel="noopener noreferrer">Open your sheet</a></p></details>`;
   if(TQ.ai)h+=`<p class="lead" id="pai">Checking the lines we could not match with our helper…</p>`;
-  h+=R.map(rowHtml).join('');
+  const rank=r=>kindOf(r)==='ask'?0:kindOf(r)==='incl'?2:1,ord=R.map((r,i)=>i).sort((a,b)=>rank(R[a])-rank(R[b])||a-b);
+  let lastRank=-1;
+  for(const i of ord){const rk=rank(R[i]);if(rk!==lastRank&&cnt.ask&&rk<2)h+=`<h3 class="psec">${rk===0?'Needs your answer ('+cnt.ask+')':'Ready'}</h3>`;if(rk===2&&lastRank!==2)h+=`<h3 class="psec">Included at no extra charge (${cnt.incl})</h3>`;lastRank=rk;h+=rowHtml(R[i],i)}
   const grp=(kind,title,note)=>{const L=TQ.skipped.map((s,i)=>[s,i]).filter(a=>kind.includes(a[0].kind));if(!L.length)return '';
     return `<details class="pgrp"${kind.length===1&&kind[0]==='prod'?' open':''}><summary>${title} (${L.length})</summary>${note?`<p class="lead">${note}</p>`:''}${L.map(([s,i])=>`<div class="psk"><span>${esc(s.raw)}<small>${esc(s.why)}</small></span><button type="button" class="pbt" data-act="back" data-i="${i}">${s.kind==='prod'?'Arrowhead supplies this':'Add back'}</button></div>`).join('')}</details>`};
   h+=grp(['prod'],'From production (c/o production)','You said production brings these. We will not add them. Tap to have Arrowhead supply one instead.');
@@ -129,6 +143,8 @@ function setPick(i,n){const r=TQ.rows[i];if(!r||!ITEMS[n])return;r.sel=n;r.open=
 $('#pres').addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b||!TQ)return;const i=+b.dataset.i,a=b.dataset.act;
   if(a==='chg'){const r=TQ.rows[i];r.open=!r.open;if(r.open)TQ.focus=i;drawPaste()}
   else if(a==='pick'){setPick(i,b.dataset.n);drawPaste()}
+  else if(a==='rmpart'){const p=TQ.rows[i]&&TQ.rows[i].parts[+b.dataset.j];if(p){p.on=false;drawPaste()}}
+  else if(a==='incadd'){const r=TQ.rows[i];if(r&&r.inc&&r.inc.n){r.sel=r.inc.n;r.mark='exact';r.auto={sel:r.sel,mark:'exact',name:r.sel};r.inc=null;r.options=[r.sel];r.touched=true;drawPaste()}}
   else if(a==='rm'){const r=TQ.rows[i];TQ.rows.splice(i,1);TQ.skipped.push({raw:r.raw,why:'Removed by you',kind:'gone',row:r});drawPaste()}
   else if(a==='back'){const s=TQ.skipped[i];if(!s)return;TQ.skipped.splice(i,1);
     if(s.row){s.row.touched=true;TQ.rows.push(s.row)}
@@ -142,7 +158,7 @@ $('#pres').addEventListener('input',e=>{const t=e.target;if(!TQ||t.dataset.psrch
 /* optional helper: only for lines the matcher could not place. Never blocks the page */
 async function askAI(tq){
   if(!AIURL)return;
-  const idx=[];tq.rows.forEach((r,i)=>{if(!r.sel&&r.mark!=='cons'&&!r.touched)idx.push(i)});const take0=idx.slice(0,40);if(!take0.length)return;
+  const idx=[];tq.rows.forEach((r,i)=>{if(!r.sel&&!r.inc&&r.mark!=='cons'&&!r.touched)idx.push(i)});const take0=idx.slice(0,40);if(!take0.length)return;
   tq.ai=true;drawPaste();
   const names=Object.values(ITEMS).filter(it=>it.kind!=='crew').map(it=>({n:it.name,d:[it.spec,it.inc,it.row&&it.row[2]].filter(Boolean).join('; ').slice(0,110)}));
   const lineOf=i=>{const r=tq.rows[i];return r.raw+(r.options.length?'   [our own guesses: '+r.options.slice(0,3).join(' | ')+']':'')};
@@ -167,18 +183,20 @@ function addNote(add){const cur=$('#f_note').value.trim();if(!cur.includes(add))
 const capList=(arr,n)=>{let s='',k=0;for(const x of arr){if((s+x).length>n&&k)break;s+=(s?'; ':'')+x;k++}return s+(k<arr.length?' (+'+(arr.length-k)+' more: see the tech req)':'')};
 function snapText(tq){
   const L=['--- TECH REQ as the client sent it ---',tq.sheet?'Google Sheet: '+tq.sheet:'',tq.orig.slice(0,3500),'','--- What the client ended up with (line | our first match | final | qty) ---'].filter((x,i)=>x||i>1);
-  for(const r of tq.rows){const ch=r.sel!==r.auto.sel;L.push(`${r.raw} | ${r.auto.sel?r.auto.sel+' ('+(r.auto.mark==='exact'?'exact':'closest')+')':'no match'} | ${r.sel||'ASK ARROWHEAD'} | ${r.q}${ch?' | CHANGED BY CLIENT':''}`)}
+  for(const r of tq.rows){if(r.inc){L.push(`${r.raw} | INCLUDED WITH ${r.inc.w} (no charge)`);continue}const ch=r.sel!==r.auto.sel;const pp=r.parts.filter(p=>p.on).map(p=>partQ(r,p)+' x '+p.name).join(' + ');L.push(`${r.raw} | ${r.auto.sel?r.auto.sel+' ('+(r.auto.mark==='exact'?'exact':'closest')+')':'no match'} | ${r.sel||'ASK ARROWHEAD'}${pp?' + '+pp:''} | ${r.q}${ch?' | CHANGED BY CLIENT':''}`)}
   for(const s of tq.skipped)L.push(`SKIPPED (${s.why}): ${s.raw}`);
   for(const c of tq.crew)L.push('CREW ASKED: '+c);
   return L.join('\n')}
 function techReqLog(){return TQLOG.length?('\n\n'+TQLOG.join('\n\n')).slice(0,7000):''}
-$('#padd').addEventListener('click',()=>{if(!TQ)return;let n=0;const close=[],ask=[],prod=[],short=[];
+$('#padd').addEventListener('click',()=>{if(!TQ)return;let n=0;const close=[],ask=[],prod=[],short=[],incl=[];
   for(const r of TQ.rows){
     if(!r.sel){ask.push(r.raw);continue}
     const nm=r.sel,it=ITEMS[nm];if(!it)continue;
     if(kindOf(r)==='close')close.push(`${r.raw} → ${nm}`);
     if(it.max&&r.q>it.max)short.push(`${nm}: asked ${r.q}, we list ${it.max}`);
-    const f=cart.find(x=>x.n===nm);if(f)f.q+=r.q;else cart.push({n:nm,o:0,q:r.q});n++}
+    const f=cart.find(x=>x.n===nm);if(f)f.q+=r.q;else cart.push({n:nm,o:0,q:r.q});n++;
+    for(const p of r.parts){if(!p.on||!ITEMS[p.name])continue;const pq=partQ(r,p),g=cart.find(x=>x.n===p.name);if(g)g.q+=pq;else cart.push({n:p.name,o:0,q:pq})}}
+  for(const r of TQ.rows)if(r.inc)incl.push(`${r.raw} (with ${r.inc.w})`);
   for(const s of TQ.skipped)if(s.kind==='prod')prod.push(s.raw);
   clamp();
   if(TQ.sheet)addNote('Gear list sheet: '+TQ.sheet);
@@ -187,6 +205,7 @@ $('#padd').addEventListener('click',()=>{if(!TQ)return;let n=0;const close=[],as
   if(TQ.crew.length)addNote('Crew requested: '+capList(TQ.crew,200));
   if(ask.length)addNote('Not matched, please advise: '+capList(ask,600));
   if(prod.length)addNote('From production: '+capList(prod,300));
+  if(incl.length)addNote('Included with a kit, not charged: '+capList(incl,400));
   TQLOG.push(snapText(TQ));TQLOG=TQLOG.slice(-3);
   save();$('#paste').close();$('#pastet').value='';TQ=null;RUN++;drawCart();openDlg($('#cart'));
   toast(`Added ${n} ${n===1?'item':'items'}`+(ask.length?`. ${ask.length} for Arrowhead to check`:''))});
