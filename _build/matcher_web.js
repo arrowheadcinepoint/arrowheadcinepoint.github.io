@@ -564,12 +564,12 @@ function includeCheck(M, outs) {
     const x = o.items[0].name, dw = words(x).filter(w => !GENERIC.has(w) && !brandsOf(M).has(w) && !BRAND_SKIP.has(w));
     if (!dw.length || dw.some(w => /^\d+$/.test(w))) continue;
     // a part is free only if the kit's list names it (all its distinctive words), the kit is the bigger rental, and one weak word (a size like "8ft") never decides it
-    const k = kits.find(n => n !== x && dw.every(w => words(M.items[n].inc).includes(w)) && (dw.length > 1 || words(x).length <= 2) && rateOf(M, n) >= rateOf(M, x));
+    const k = kits.find(n => n !== x && dw.every(w => words(M.items[n].inc).includes(w)) && (dw.length > 1 || words(x).length <= 2) && planRate(M, n) >= planRate(M, x));
     if (k) inc(o, k);
   }
   return outs;
 }
-const rateOf = (M, n) => (M.items[n] && M.items[n].opts && M.items[n].opts[0] && M.items[n].opts[0].p) || 0;
+const planRate = (M, n) => (M.items[n] && M.items[n].opts && M.items[n].opts[0] && M.items[n].opts[0].p) || 0;
 let opt0 = null;
 // planList(M, lines, {learned, hold}) -> one result per line: {raw,q,mark,name,why,options,items:[{name,q,role:'main'|'addon'|'included',charged}],ask?,check?}
 function planList(M, lines, { learned = {}, hold = null } = {}) {
