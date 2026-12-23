@@ -403,7 +403,7 @@ function rowOut(M, r, learned, parts) {
 // test each list with rules made from the other lists.
 const PLAN_NUM = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, twelve: 12 };
 const HEADING = /^\W*(camera|cameras|lighting|lights?|grip|g\s*&\s*e|lenses?|filters?|monitoring|accessories|audio|sound|power|electrics?|others?|extras?|support|equipment|gear|and|&|,|\s)+\W*$/i;
-const HEADING2 = /^\W*(clamps?|stands?|flags?|flashes|dif|diffusion|consumables?|expendables?|rigs?|misc|miscellaneous|lights?|grip|power|wireless|systems?|special|specials|equipments?|eqipments?|equipement|generators?|and|&|,|\s)+\W*$/i;   // section titles that are also words for gear: skipped only without a quantity
+const HEADING2 = /^\W*(clamps?|stands?|flags?|flashes|dif|diffusion|consumables?|expendables?|rigs?|misc|miscellaneous|lights?|grip|power|gels?|wireless|systems?|special|specials|equipments?|eqipments?|equipement|generators?|and|&|,|\s)+\W*$/i;   // section titles that are also words for gear: skipped only without a quantity
 const BRAND_SKIP = new Set(['set', 'kit', 'full', 'package', 'zoom', 'prime', 'lens', 'lenses', 'light', 'lights', 'wireless', 'video', 'camera', 'the', 'new', 'pro', 'with']);
 const brandsOf = M => M._brands || (M._brands = new Set(Object.values(M.items).map(i => words(i.name)[0]).filter(w => w && /^[a-z]{3,}$/.test(w))));
 function mkOut(r, items, mark, why, options, extra) {
@@ -457,7 +457,7 @@ function planOne(M, raw, ctx) {
   if (/^\s*nd\s?\d{1,2}\s*$/i.test(text)) return mkOut(base, [], 'unsure', 'Which ND? We carry ND sets: pick one', ['Neewer 4x5.65 ND Filter Kit', 'Vaxis IRND Set', 'Vaxis VND-CPL Red'].filter(n => M.items[n]));
   if (/\b24\s?x\s?36\b/i.test(text) && /\b(flags?|cutters?)\b/i.test(text) && M.items['2x3 Blank Panel']) return mkOut(base, [{ name: '2x3 Blank Panel', q: q0, role: 'main', charged: true }], 'swap', 'Closest we have: 24x36in is 2x3ft, our 2x3 Blank Panel', ['2x3 Blank Panel', '4x4 Floppy']);
   // ---- survival kit without a size: ask which one (the line may also hold other items: expandRows splits those off) ----
-  if (on(['spec']) && /\bsurvival\s?kits?\b/i.test(text) && !/\b2\s?x\s?(3|1\.5)\b/i.test(text)) { const o = ['2x3 Survival Kit', '2x1.5 Survival Kit'].filter(n => M.items[n]); if (o.length) return mkOut(base, [{ name: o[0], q: q0, role: 'main', charged: false }], 'unsure', 'Which survival kit size? Pick one' + (/cucoloris|cookie/i.test(text) ? ' (the 2x3 has the wood cucoloris)' : ''), o); }
+  if (on(['spec']) && /\bsurvival\s?kits?\b/i.test(text) && !/\b2\s?x\s?(3|1\.5)\b/i.test(text)) { const o = ['2x3 Survival Kit', '2x1.5 Survival Kit'].filter(n => M.items[n]); if (o.length) return mkOut(base, [{ name: o[0], q: q0, role: 'main', charged: true }], 'swap', 'Which survival kit size? Closest we have: the 2x3, or pick the 2x1.5' + (/cucoloris|cookie/i.test(text) ? ' (the 2x3 has the wood cucoloris)' : ''), o); }
   // ---- a lens SET we do not carry (Cooke, Zeiss, Arri...): never one single lens; offer our prime sets ----
   if (on(['spec']) && /\b(lens(es)?\s*(set|kit)|prime\s*set|set\s+of\s+(prime\s+)?lenses|lenses\s*set)\b/i.test(text) && !Object.keys(M.items).some(n => /Set$/.test(n) && /^LENSES$/.test(M.items[n].sec) && words(n).filter(w => !GENERIC.has(w) && !/^\d/.test(w) && w !== 'prime').some(w => words(text).includes(w)))) {
     const o = ['DZOFilm Arles Prime Set', 'NISI Athena Prime Set', 'DZOFilm Vespid Prime Set', 'Sigma Art Prime Set'].filter(n => M.items[n]);

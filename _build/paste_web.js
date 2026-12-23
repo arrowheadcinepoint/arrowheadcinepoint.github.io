@@ -156,10 +156,10 @@ $('#pres').addEventListener('change',e=>{const t=e.target;if(TQ&&t.dataset.pq!=n
 $('#pres').addEventListener('input',e=>{const t=e.target;if(!TQ||t.dataset.psrch==null)return;const i=+t.dataset.psrch,box=document.getElementById('psr'+i);
   box.innerHTML=searchItems(t.value).map(n=>`<button type="button" class="pab" data-act="pick" data-i="${i}" data-n="${esc(n)}">${esc(n)}<small>${rateOf(n)?peso(rateOf(n)):''}</small></button>`).join('')||(t.value.trim()?'<span class="pnone">Nothing like that on our list. Arrowhead can still look for it.</span>':'')});
 
-/* optional helper: only for lines the matcher could not place. Never blocks the page */
+/* optional helper: only for lines the matcher could not place AND gave no choices for (a line with choices keeps the shared matcher's answer, same as Dispatch). Never blocks the page */
 async function askAI(tq){
   if(!AIURL)return;
-  const idx=[];tq.rows.forEach((r,i)=>{if(!r.sel&&!r.inc&&r.mark!=='cons'&&!r.touched)idx.push(i)});const take0=idx.slice(0,40);if(!take0.length)return;
+  const idx=[];tq.rows.forEach((r,i)=>{if(!r.sel&&!r.inc&&r.mark!=='cons'&&!r.touched&&!r.options.length)idx.push(i)});const take0=idx.slice(0,40);if(!take0.length)return;
   tq.ai=true;drawPaste();
   const names=Object.values(ITEMS).filter(it=>it.kind!=='crew').map(it=>({n:it.name,d:[it.spec,it.inc,it.row&&it.row[2]].filter(Boolean).join('; ').slice(0,110)}));
   const lineOf=i=>{const r=tq.rows[i];return r.raw+(r.options.length?'   [our own guesses: '+r.options.slice(0,3).join(' | ')+']':'')};
