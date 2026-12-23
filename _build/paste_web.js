@@ -63,7 +63,7 @@ function readAll(M,text){
   for(const l of use){if(!l.trim())continue;if(SKIP_LINE.test(l))out.skippedLines.push({raw:l.trim(),why:'Marked \u201cno\u201d by the client'});else use2.push(l)}
   for(const r of planList(M,use2,{})){   /* the whole list at once: parts that come with a kit are not charged twice */
     if(r.mark==='crew')out.crewAsked.push(r.raw);
-    else if(r.mark==='prod')out.skippedLines.push({raw:r.raw,why:'Marked production / c/o prod'});
+    else if(r.mark==='prod')out.skippedLines.push({raw:r.raw,why:r.why||'Marked production / c/o prod'});
     else if(r.mark==='cons')out.skippedLines.push({raw:r.raw,why:'Production item: usually brought by the client'});
     else if(r.mark==='skipped')out.skippedLines.push({raw:r.raw,why:r.why==='Heading'?'Heading':(/not gear/i.test(r.why||'')?r.why:'Looks like a note, date or greeting')});
     else out.lines.push(r)}
