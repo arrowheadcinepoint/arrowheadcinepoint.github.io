@@ -403,7 +403,7 @@ function rowOut(M, r, learned, parts) {
 // test each list with rules made from the other lists.
 const PLAN_NUM = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, twelve: 12 };
 const HEADING = /^\W*(camera|cameras|lighting|lights?|grip|g\s*&\s*e|lenses?|filters?|monitoring|accessories|audio|sound|power|electrics?|others?|extras?|support|equipment|gear|and|&|,|\s)+\W*$/i;
-const HEADING2 = /^\W*(clamps?|stands?|flags?|flashes|dif|diffusion|consumables?|expendables?|rigs?|misc|miscellaneous|lights?|grip|power|and|&|,|\s)+\W*$/i;   // section titles that are also words for gear: skipped only without a quantity
+const HEADING2 = /^\W*(clamps?|stands?|flags?|flashes|dif|diffusion|consumables?|expendables?|rigs?|misc|miscellaneous|lights?|grip|power|wireless|systems?|special|specials|equipments?|eqipments?|equipement|generators?|and|&|,|\s)+\W*$/i;   // section titles that are also words for gear: skipped only without a quantity
 const BRAND_SKIP = new Set(['set', 'kit', 'full', 'package', 'zoom', 'prime', 'lens', 'lenses', 'light', 'lights', 'wireless', 'video', 'camera', 'the', 'new', 'pro', 'with']);
 const brandsOf = M => M._brands || (M._brands = new Set(Object.values(M.items).map(i => words(i.name)[0]).filter(w => w && /^[a-z]{3,}$/.test(w))));
 function mkOut(r, items, mark, why, options, extra) {
@@ -437,12 +437,13 @@ function planOne(M, raw, ctx) {
   const { opt, learned } = ctx, on = from => !(opt.hold && from.length && from.every(f => f === opt.hold));
   let line = String(raw).replace(/\s+/g, ' ').trim();
   const prod = line.startsWith(PROD_MARK); if (prod) line = line.slice(PROD_MARK.length).trim();
-  const qm = line.match(/^[-*•·]?\s*(\d{1,3})\s*(?:x|pcs?|sets?)?\s+(?=\S)/i);
+  const qm = line.match(/^[-*•·]?\s*(\d{1,3})\s*(?:x|pcs?|sets?)?\s+(?!kva\b)(?=\S)/i);   // "125 KVA Genet": 125 is the size, not how many
   const q0 = qm ? +qm[1] : 1, body = qm ? line.slice(qm[0].length) : line;
   const base = { raw: line, q: q0, key: normPhrase(line), options: [] };
   if (prod) return mkOut(base, [], 'prod', 'Client brings this (c/o production)', []);
   if ((HEADING.test(body) && !/\d/.test(body)) || (!qm && HEADING2.test(body) && !/\d/.test(body))) return mkOut(base, [], 'skipped', 'Heading', []);
   if (/^\d{3}(\s*[,&/]\s*\d{3}|\s+and\s+\d{3})*$/.test(body.trim()) && on(['spec'])) return mkOut(base, [], 'cons', 'Gel number: a production item, the client usually brings it. Pick one of ours if you need it from us', []);
+  if (/\brolls?\b/i.test(body) && /\b\d{3}\b/.test(body) && !/\b(gi|wire|tape|cable|ethernet|paper|rope|gaff)\b/i.test(body) && on(['spec'])) return mkOut(base, [], 'cons', 'Gel roll: a production item, the client usually brings it. Pick one of ours if you need it from us', []);
   const ng = nonGear(body, qm); if (ng) return mkOut(base, [], 'skipped', ng, []);
   const head = body.replace(/\(.*?\)/g, ' ').replace(/\b(w\/|with|for|and)\b.*$/i, '').trim();
   // production / consumables, read on the whole line so "Gels (216, 250, 228)" stays one line
@@ -455,6 +456,25 @@ function planOne(M, raw, ctx) {
   if (/\bc[\s-]?stand\s+30\s?("|”|in\b|inch(es)?)/i.test(text) && M.items['Baby C-stand']) return mkOut(base, [{ name: 'Baby C-stand', q: q0, role: 'main', charged: true }], 'swap', 'Closest we have: our Baby C-stand (short arm)', ['Baby C-stand', 'C-stand']);
   if (/^\s*nd\s?\d{1,2}\s*$/i.test(text)) return mkOut(base, [], 'unsure', 'Which ND? We carry ND sets: pick one', ['Neewer 4x5.65 ND Filter Kit', 'Vaxis IRND Set', 'Vaxis VND-CPL Red'].filter(n => M.items[n]));
   if (/\b24\s?x\s?36\b/i.test(text) && /\b(flags?|cutters?)\b/i.test(text) && M.items['2x3 Blank Panel']) return mkOut(base, [{ name: '2x3 Blank Panel', q: q0, role: 'main', charged: true }], 'swap', 'Closest we have: 24x36in is 2x3ft, our 2x3 Blank Panel', ['2x3 Blank Panel', '4x4 Floppy']);
+  // ---- survival kit without a size: ask which one (the line may also hold other items: expandRows splits those off) ----
+  if (on(['spec']) && /\bsurvival\s?kits?\b/i.test(text) && !/\b2\s?x\s?(3|1\.5)\b/i.test(text)) { const o = ['2x3 Survival Kit', '2x1.5 Survival Kit'].filter(n => M.items[n]); if (o.length) return mkOut(base, [{ name: o[0], q: q0, role: 'main', charged: false }], 'unsure', 'Which survival kit size? Pick one' + (/cucoloris|cookie/i.test(text) ? ' (the 2x3 has the wood cucoloris)' : ''), o); }
+  // ---- a lens SET we do not carry (Cooke, Zeiss, Arri...): never one single lens; offer our prime sets ----
+  if (on(['spec']) && /\b(lens(es)?\s*(set|kit)|prime\s*set|set\s+of\s+(prime\s+)?lenses|lenses\s*set)\b/i.test(text) && !Object.keys(M.items).some(n => /Set$/.test(n) && /^LENSES$/.test(M.items[n].sec) && words(n).filter(w => !GENERIC.has(w) && !/^\d/.test(w) && w !== 'prime').some(w => words(text).includes(w)))) {
+    const o = ['DZOFilm Arles Prime Set', 'NISI Athena Prime Set', 'DZOFilm Vespid Prime Set', 'Sigma Art Prime Set'].filter(n => M.items[n]);
+    if (o.length) return mkOut(base, [], 'unsure', 'We do not carry that lens set: pick one of our prime sets, or Arrowhead will confirm', o);
+  }
+  // ---- intercom (Solidcom...): our WiTalk, never black backing ----
+  if (on(['spec']) && /\b(solidcom|hollyland|intercom|talkback|comm\s?system)\b/i.test(text) && !/witalk/i.test(text) && M.items['Saramonic WiTalk Intercom (5-way)']) return mkOut(base, [], 'unsure', 'We do not carry that intercom. Closest we have: our Saramonic WiTalk (5-way). Arrowhead will confirm', ['Saramonic WiTalk Intercom (5-way)']);
+  // ---- wireless video (DJI, Hollyland, Teradek...): not a monitor; Arrowhead confirms ----
+  if (on(['spec']) && /\bwireless\b/i.test(text) && /\b(video|monitor|system|transmitters?|receivers?|hdmi|sdi|dji|teradek|accsoon)\b/i.test(text) && !/\b(mic|mics|lav|lavs|intercom|solidcom|witalk|talkback|radio|walkie|audio|sound)\b/i.test(text))
+    return mkOut(base, [], 'unsure', 'Wireless video: Arrowhead will confirm. Closest we have: our Accsoon CineView transmitters', ['Accsoon CineView HDMI Transmitter', 'Accsoon CineView SDI Transmitter'].filter(n => M.items[n]));
+  // ---- a light we do not carry (Godox MG1200Bi, Knowled AM1600R...): ask about the LIGHT first, offer our closest lights, then the accessories ----
+  { const headL = text.replace(/\s(?:w\/|with|c\/w|\+|&)\s.*$/i, ' ').replace(/\b\d{1,2}\s?x\s?\d{1,2}\b/gi, ' '), mdl = (headL.match(/\b[a-z]{0,3}\d{3,5}[a-z]{0,3}\b|\b[a-z]{1,3}\d{1,2}k\b/i) || [])[0];
+    if (on(['spec']) && mdl && /\b(godox|knowled|aputure|amaran|arri|astera|litepanels?|kino\s?flo|dedolight|sumray|creamsource|rotolight|quasar|tolifo|colbor|yongnuo|jinbei)\b/i.test(headL) && !Object.keys(M.items).some(n => /^LIGHTING$/.test(M.items[n].sec) && words(n).includes(mdl.toLowerCase()))) {
+      const tgt = /k$/i.test(mdl) && /^\D{0,3}\d{1,2}k$/i.test(mdl) ? 1000 * parseInt(mdl.replace(/\D/g, '')) : parseInt(mdl.replace(/\D/g, '')), watt = n => { const m = n.match(/\b(\d{2,4})[bc]?\b/i); return m ? +m[1] : 0; };
+      const o = Object.keys(M.items).filter(n => M.items[n].sec === 'LIGHTING' && /^(Nanlux|Nanlite)/.test(n) && !/pavo|mixpanel|bulb|tube/i.test(n)).sort((a, b) => Math.abs(watt(a) - tgt) - Math.abs(watt(b) - tgt) || planRate(M, b) - planRate(M, a)).slice(0, 4);
+      if (o.length) return mkOut(base, [], 'unsure', 'We do not carry that light: pick our closest, then tell us which accessories (Arrowhead will confirm)', o);
+    } }
   // ---- several items in one line: tripod set ----
   if (/\btripods?\b/i.test(text) && /\b(baby|hi[\s-]?hat|high\s?hat)\b/i.test(text) && on(['spec'])) {
     const kinds = []; for (const t of text.toLowerCase().replace(/\btripods?|\bset\s?up\b|\bset\b/g, ' ').split(/[,&/]|\band\b|\+/)) { const k = tripKind(t); if (k && !kinds.includes(k)) kinds.push(k); }
@@ -526,6 +546,21 @@ function planOne(M, raw, ctx) {
   if (sz && on(['spec'])) {
     const S = sz.toLowerCase(), withFrame = /\b(with|w\/|w)\s*(a\s+)?frame\b|\bframe\s+(with|w\/)\s*silk|\bframe\s+and\b/i.test(text), noFrame = /\b(without|w\/o|wo|no)\s+frame\b/i.test(text);
     const mk = (n, why) => M.items[n] ? mkOut(base, [{ name: n, q: q0, role: 'main', charged: true }], 'exact', why || '', [n]) : null;
+    // a butterfly (with silk) is our Butterfly, a frame WITH silk: never the bare Silk. Grid = Grid Cloth; egg crate is not ours
+    if (/\bbutterfl(y|ies)\b/i.test(text)) {
+      if (M.items[S + ' Butterfly']) {
+        const items = [{ name: S + ' Butterfly', q: q0, role: 'main', charged: true }], missing = []; let rest = text;
+        if (/\bgrid(\s?cloth)?\b/i.test(text)) { if (M.items[S + ' Grid Cloth']) items.push({ name: S + ' Grid Cloth', q: q0, role: 'addon', charged: true }); else missing.push('grid'); rest = rest.replace(/\bgrid(\s?cloth)?\b/gi, ' '); }
+        if (/\begg\s?-?crates?\b/i.test(text)) { missing.push('egg crate'); rest = rest.replace(/\begg\s?-?crates?\b/gi, ' '); }
+        const o = mkOut(base, items, 'exact', '', [S + ' Butterfly']);
+        for (const m of missingParts(M, rest, o)) if (!missing.includes(m)) missing.push(m);
+        if (missing.length) { o.missing = missing; o.mark = 'swap'; o.why = 'Not matched: ' + missing.join(', ') + '. Tell us which one, or Arrowhead will confirm'; }
+        return o;
+      }
+      const want = parseInt(S), bf = Object.keys(M.items).filter(n => /^\d+x\d+ Butterfly$/.test(n)).sort((a, b) => parseInt(a) - parseInt(b)), up = bf.filter(n => parseInt(n) >= want), dn = bf.filter(n => parseInt(n) < want).reverse();
+      const o = up.concat(dn).slice(0, 4);
+      if (o.length) return mkOut(base, [{ name: o[0], q: q0, role: 'main', charged: false }], 'unsure', 'We do not have ' + S + ': pick the closest (' + o[0].split(' ')[0] + ' is the next size up)', o);
+    }
     const addFrame = r => { if (r && withFrame && M.items[S + ' Tubular Frame']) r.items.push({ name: S + ' Tubular Frame', q: q0, role: 'addon', charged: true }); return r; };
     if (/\bblack\s?backing\b/i.test(text) && !/butterfly|silk|bounce/i.test(text) && M.items[S + ' Blackbacking']) return addFrame(mk(S + ' Blackbacking'));
     if (/\b(ultra|super)\s?bounce\b/i.test(text) && !/butterfly|silk/i.test(text) && M.items[S + ' Ultrabounce']) {
@@ -661,7 +696,10 @@ let opt0 = null;
 // a row with no quantity whose notes hold counted items ("Cloth | 5x 20x20 Ultrabounce, 1x 12x12 Silk") becomes one line per item
 function expandRows(lines) {
   return lines.flatMap(l => {
-    const raw = String(l); if (!/\|/.test(raw)) return [raw];
+    const raw = String(l);
+    { const ab = raw.match(/^(.*?)\s*(?:,|\bwith\b|\bw\/|\band\b|&|\+)\s*((?:\d+\s*(?:x|sets?)?\s*)?apple\s?box.*)$/i);   // "1 set survival kit with cucoloris and apple boxes (full, half, quarter)": two items
+      if (ab && ab[1].trim() && /[a-z]{3}/i.test(ab[1]) && !/apple/i.test(ab[1]) && !/\|/.test(raw)) return [ab[1].trim(), (/^\d/.test(ab[2]) ? '' : (raw.match(/^\s*(\d{1,3})\b/) || [, '1'])[1] + ' x ') + ab[2].trim()]; }
+    if (!/\|/.test(raw)) return [raw];
     const c = raw.split('|').map(x => x.trim()), qi = c.findIndex(x => x), q = /^\d{1,3}$/.test(c[0]) ? c[0] : '';
     const name = c.slice(q ? 1 : 0).find(x => x);
     if (!name) return [raw];
