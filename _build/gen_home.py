@@ -82,6 +82,7 @@ COMMON_CSS = '''<style>
 .cat2 b{font-size:13px;line-height:1.2;align-self:end}.cat2 small{color:var(--mute);font-size:11.5px;align-self:start}
 @media(max-width:520px){.catg{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.cat2 b{font-size:12.5px}}
 .foot2{margin-top:56px;padding:26px max(4vw,14px) 110px;border-top:1px solid var(--line);color:var(--mute);font-size:13px;display:flex;flex-wrap:wrap;gap:8px 22px}.foot2 a{color:var(--mute);padding:6px 0}.dev2{flex-basis:100%;font-size:11.5px;color:var(--mute)}
+.hide{display:none!important}
 </style>'''
 
 # ---------- home page ----------
