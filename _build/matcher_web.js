@@ -405,6 +405,24 @@ const itemsOf = r => r.name && r.mark !== 'cons' && r.mark !== 'crew' ? [{ name:
 const have = (M, n) => M.items[n] ? n : null;
 const tripKind = t => /\b(standard|full|big|regular)\b/.test(t) ? 'std' : /\bbaby\b/.test(t) ? 'baby' : /\bhi[\s-]?hat|high\s?hat\b/.test(t) ? 'hat' : null;
 
+// names, job titles, dates, contact lines and notes pasted with a tech req are not gear: skipped, and still shown under "Skipped lines"
+const TITLES = 'directors?|dir|dop|dp|d\\.o\\.p\\.?|cinematographers?|producers?|line producers?|executive producers?|production managers?|pm|production designers?|art directors?|creative directors?|clients?|agency|writers?|copywriters?|1st ad|2nd ad|assistant directors?|stylists?|editors?|colou?rists?|talents?|account managers?|production coordinators?|location managers?|script supervisors?|hmu|make[\\s-]?up|gaffers?|key grips?|best boys?|focus pullers?|camera operators?|sound mixers?|boom operators?';
+const NG_LABEL = new RegExp('^(name|names|client|company|agency|brand|' + TITLES + '|contact|contact person|email|e-?mail|phone|mobile|tel|date|dates|shoot\\s?dates?|shoot\\s?days?|call\\s?time|wrap|location|venue|project|job|title|notes?|remarks?|reminders?|prepared\\s+by|requested\\s+by|from|to|cc|subject|address|cast|prod(uction)?\\s+(house|company))\\s*[:\\-–]', 'i');
+const NG_TITLE = new RegExp('^(' + TITLES.replace('|gaffers?|key grips?|best boys?|focus pullers?|camera operators?|sound mixers?|boom operators?', '') + ')$', 'i');
+const NG_NAME_TITLE = new RegExp('^[A-Z][\\w.\'’-]+(\\s+[A-Z][\\w.\'’-]+){1,3}\\s*[-–—,|/(]\\s*(' + TITLES + ')\\)?$', 'i');
+const NG_MONTH = '(jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)[a-z]*\\.?', NG_DAYS = '(mon|tue|tues|wed|thu|thur|thurs|fri|sat|sun)[a-z]*\\.?';
+const NG_DATE = new RegExp('^(' + NG_DAYS + '[,\\s]*)?((' + NG_MONTH + '\\s+\\d{1,2}|\\d{1,2}\\s+' + NG_MONTH + ')(\\s*(-|–|to|&|,|and)\\s*\\d{1,2})*(,?\\s*\\d{2,4})?|\\d{1,2}[/.-]\\d{1,2}([/.-]\\d{2,4})?)\\s*$', 'i');
+function nonGear(body, qm) {
+  const t = body.trim(); if (!t) return null;
+  if (NG_LABEL.test(t) && !qm) return 'Name, date or note (not gear)';
+  if (/^[\w.+-]+@[\w-]+\.[\w.-]+$/.test(t) || /^(\+?\d[\d\s().-]{8,})$/.test(t)) return 'Contact detail (not gear)';
+  if (!qm && NG_DATE.test(t)) return 'Date (not gear)';
+  if (!qm && (NG_TITLE.test(t) || NG_NAME_TITLE.test(t))) return 'Name or job title (not gear)';
+  if (/^((please|kindly|thanks?|thank you|hello|dear|regards|good (morning|afternoon|evening)|attached|fyi)\b|hi\s*[,!])/i.test(t)) return 'Message text (not gear)';
+  return null;
+}
+const looksLikeName = (M, t) => { const w = t.trim().split(/\s+/); return w.length >= 2 && w.length <= 4 && w.every(x => /^[A-Z][a-z'’.-]+$|^(de|del|dela|van|von|bin)$/.test(x)) && !w.some(x => brandsOf(M).has(x.toLowerCase()) || Object.values(M.items).some(it => words(it.name).includes(x.toLowerCase()))); };
+
 function planOne(M, raw, ctx) {
   const { opt, learned } = ctx, on = from => !(opt.hold && from.length && from.every(f => f === opt.hold));
   let line = String(raw).replace(/\s+/g, ' ').trim();
@@ -414,6 +432,7 @@ function planOne(M, raw, ctx) {
   const base = { raw: line, q: q0, key: normPhrase(line), options: [] };
   if (prod) return mkOut(base, [], 'prod', 'Client brings this (c/o production)', []);
   if (HEADING.test(body) && !/\d/.test(body)) return mkOut(base, [], 'skipped', 'Heading', []);
+  const ng = nonGear(body, qm); if (ng) return mkOut(base, [], 'skipped', ng, []);
   const head = body.replace(/\(.*?\)/g, ' ').replace(/\b(w\/|with|for|and)\b.*$/i, '').trim();
   // production / consumables, read on the whole line so "Gels (216, 250, 228)" stays one line
   if (on(['spec']) && (NOT_OURS.test(head) || /\bfl[uo]+rescent\b|\bgarbage\s+bags?\b|\btrash\s+bags?\b/i.test(head)))
@@ -442,7 +461,8 @@ function planOne(M, raw, ctx) {
   }
   // ---- apple boxes: "4 full, 4 half and 4 quarter" is 4 sets ----
   if (/\bapple\s?box/i.test(text) && M.items['Apple Box Set'] && on(['spec'])) {
-    const ns = [...text.toLowerCase().matchAll(/\b(\d{1,2}|one|two|three|four|five|six|seven|eight|nine|ten|twelve)\s*(?:x\s*)?(?:full|half|quarter|pancake)/g)].map(m => PLAN_NUM[m[1]] || +m[1]);
+    const ns = [...text.toLowerCase().matchAll(/\b(\d{1,2}|one|two|three|four|five|six|seven|eight|nine|ten|twelve)\s*(?:x\s*)?(?:full|half|quarter|pancake)/g)].map(m => PLAN_NUM[m[1]] || +m[1])
+      .concat([...text.toLowerCase().matchAll(/\b(?:full|half|quarter|pancake)s?\s*(?:x|×)\s*(\d{1,2})\b/g)].map(m => +m[1]));
     const q = ns.length ? Math.max(...ns) : q0;
     return mkOut(Object.assign({}, base, { q }), [{ name: 'Apple Box Set', q, role: 'main', charged: true }], 'exact', ns.length > 1 ? 'Full, half and quarter come in each set: ' + q + ' sets' : '', ['Apple Box Set']);
   }
@@ -452,6 +472,21 @@ function planOne(M, raw, ctx) {
     const hit = kv && gens.find(n => new RegExp('\\b' + Math.round(+kv) + 'kva', 'i').test(n));
     if (hit && +kv === Math.round(+kv)) return mkOut(base, [{ name: hit, q: q0, role: 'main', charged: true }], 'exact', '', [hit].concat(gens.filter(n => n !== hit)));
     if (gens.length) return mkOut(base, [], 'unsure', kv ? 'We carry 4 KVA and 12 KVA: pick one' : 'Which generator size?', gens);
+  }
+  // ---- a light written with its accessories ("Nanlite 500B w/ fresnel, softbox, 90 spotlight"): the light is always kept ----
+  const lw = on(['spec']) && text.match(/^(.+?)\s+(?:w\/|with|c\/w)\s+(.+)$/i);
+  if (lw && /\b(softbox|spot\s?light|fresnel|lantern)\b/i.test(lw[2])) {
+    const rh = planOne(M, q0 + ' x ' + lw[1], ctx), mi = rh.items.length === 1 && rh.items[0].charged && M.items[rh.items[0].name];
+    if (mi && /LIGHT/.test(mi.sec) && !/softbox|dome|projector|fresnel/i.test(mi.name)) {
+      const items = [rh.items[0]], missing = [];
+      for (const seg of lw[2].split(/,|\band\b|\+/i).map(x => x.trim()).filter(Boolean)) {
+        const lens = seg.replace(/\b(a|an|the|lens|our)\b/gi, ' ').replace(/\s+/g, ' ').trim(), size = (seg.match(/\b(60|70|90|120|150)\b/) || [])[1];
+        if (/^fresnel$/i.test(lens) || /^fresnel\b/i.test(lens) && !/spot/i.test(lens)) { const f = /^Nanlux/.test(mi.name) ? 'Nanlux Fresnel' : /^Nanlite/.test(mi.name) ? 'Nanlite Fresnel' : null; if (f && M.items[f]) items.push({ name: f, q: rh.items[0].q, role: 'addon', charged: true }); else missing.push(lens); }
+        else if (/\bsoftbox\b/i.test(seg) && size && M.items['Parabolic Softbox ' + size]) items.push({ name: 'Parabolic Softbox ' + size, q: 1, role: 'addon', charged: true });
+        else if (lens) missing.push(lens.replace(/\s*(w\/|with)\s*$/i, ''));
+      }
+      const o = mkOut(base, items, missing.length ? 'swap' : rh.mark, rh.why, rh.options); if (missing.length) { o.missing = missing; o.why = 'Not matched: ' + missing.join(', ') + '. Tell us which one, or Arrowhead will confirm'; } return o;
+    }
   }
   // ---- softboxes by another brand ("Aputure Light Dome 150") ----
   if (on(['spec']) && /\b(light\s*dome|lantern|chimera|dome|soft\s?box)\b/i.test(text) && !/parabolic|strip|rapid/i.test(text)) {
@@ -465,12 +500,23 @@ function planOne(M, raw, ctx) {
   }
   // ---- jimmy jib, vari nd, 80mm handheld ----
   if (/\bjimmy\s?jib\b/i.test(text) && M.items['Jimmy Jib 8ft Ronin Package']) return mkOut(base, [{ name: 'Jimmy Jib 8ft Ronin Package', q: q0, role: 'main', charged: true }], 'exact', '', ['Jimmy Jib 8ft Ronin Package']);
-  if (/\b\d{2}\s?mm\b.*\b(handheld|hand\s?held)\b/i.test(text) && !/radio|walkie/i.test(text)) { const o = ['Close-up Diopter Set', 'Diopter Set', 'Split Diopter Set'].filter(n => M.items[n]); return mkOut(base, [], 'unsure', 'Pick the right filter set', o); }
+  if (/\b\d{2}\s?mm\b.*\b(handheld|hand\s?held)\b/i.test(text) && !/radio|walkie/i.test(text)) return mkOut(base, [], 'unsure', 'We are not sure what this is: Arrowhead will confirm', []);
+  if (on(['spec']) && /\b(bnc|sdi|hdmi|xlr|coax|rg-?59|rj-?45|ethernet|cat-?\s?[56]|video|signal)\b/i.test(text) && /\b(cables?|cords?|leads?|wires?)\b/i.test(text) && !/\bextension\b/i.test(text)) return mkOut(base, [], 'unsure', 'We do not list signal cables: Arrowhead will confirm', []);
+  if (on(['spec']) && /\bronin\s?2?\s+stand\b/i.test(text) && M.items['Ronin 2 Stand']) return mkOut(base, [{ name: 'Ronin 2 Stand', q: q0, role: 'main', charged: true }], 'exact', '', ['Ronin 2 Stand', 'DJI Ronin 2 Full Kit']);
   // ---- frames, silks and butterflies ----
   const sz = (text.match(/\b(\d{1,2}x\d{1,2})\b/i) || [])[1];
   if (sz && on(['spec'])) {
     const S = sz.toLowerCase(), withFrame = /\b(with|w\/|w)\s*(a\s+)?frame\b|\bframe\s+(with|w\/)\s*silk|\bframe\s+and\b/i.test(text), noFrame = /\b(without|w\/o|wo|no)\s+frame\b/i.test(text);
     const mk = (n, why) => M.items[n] ? mkOut(base, [{ name: n, q: q0, role: 'main', charged: true }], 'exact', why || '', [n]) : null;
+    const addFrame = r => { if (r && withFrame && M.items[S + ' Tubular Frame']) r.items.push({ name: S + ' Tubular Frame', q: q0, role: 'addon', charged: true }); return r; };
+    if (/\bblack\s?backing\b/i.test(text) && !/butterfly|silk|bounce/i.test(text) && M.items[S + ' Blackbacking']) return addFrame(mk(S + ' Blackbacking'));
+    if (/\b(ultra|super)\s?bounce\b/i.test(text) && !/butterfly|silk/i.test(text) && M.items[S + ' Ultrabounce']) {
+      const r = mk(S + ' Ultrabounce'); if (/super/i.test(text)) { r.mark = 'swap'; r.why = 'Closest we have: our ' + S + ' Ultrabounce'; } return addFrame(r);
+    }
+    if (/\bsilk\b/i.test(text) && !/ultra|black|net|grid\s?cloth/i.test(text) && !M.items[S + ' Silk'] && M.items[S + ' Butterfly'] && !/\bframe\s+only|\bonly\b/i.test(text)) {
+      const r = mk(S + ' Butterfly', 'Closest we have: we carry no ' + S + ' silk on its own, our ' + S + ' Butterfly is a frame with silk'); r.mark = 'swap';
+      if (/\bgrid\b/i.test(text) && M.items[S + ' Grid Cloth']) r.items.push({ name: S + ' Grid Cloth', q: q0, role: 'addon', charged: true }); return r;
+    }
     if (/\bsilk\b/i.test(text) && !/ultra|black|net|grid\s?cloth/i.test(text)) { const r = withFrame || /\bframe\s+with\s+silk/i.test(text) ? mk(S + ' Butterfly', 'A silk on a frame is our ' + S + ' Butterfly') : mk(S + ' Silk'); if (r) { const g = /\bgrid\b/i.test(text) && M.items[S + ' Grid Cloth']; if (g) r.items.push({ name: S + ' Grid Cloth', q: q0, role: 'addon', charged: true }); return r; } }
     if (/\bframe\b/i.test(text) && /\bonly\b|^\s*\d+x\d+\s+frame\s*$/i.test(text) && !/silk|black|ultra|net|grid|butterfly|panel|floppy/i.test(text)) { const r = mk(S + ' Tubular Frame'); if (r) return r; }
   }
@@ -485,6 +531,7 @@ function planOne(M, raw, ctx) {
   if (out.items.length && out.items[0].charged) {
     const mn = out.items[0].name;
     if (on(['spec']) && /\b(w\/|with|and)\s+fresnel/i.test(text) && /^Nan(lux|lite)/.test(mn)) { const f = /^Nanlux/.test(mn) ? 'Nanlux Fresnel' : 'Nanlite Fresnel'; if (M.items[f]) out.items.push({ name: f, q: out.items[0].q, role: 'addon', charged: true }); }
+    if (on(['spec']) && M.items[mn] && /^CAMERAS?$/.test(M.items[mn].sec) && /\b(and|with|w\/|\+|plus)\s+(a\s+|our\s+)?(standard\s+)?tripods?\b/i.test(text) && !out.items.some(i => /tripod/i.test(i.name))) { const t = have(M, 'Sachtler Video 20P Tripod'); if (t) out.items.push({ name: t, q: q0, role: 'addon', charged: true }); }
     if (on(['J4']) && /\bwith\s+parabolic\b/i.test(text) && /^Nan(lux|lite)/.test(mn)) for (const s of text.match(/\b(60|70|90|120|150)\b/g) || []) if (M.items['Parabolic Softbox ' + s]) out.items.push({ name: 'Parabolic Softbox ' + s, q: 1, role: 'addon', charged: true });
     if (on(['J3']) && /\beasy\s?rig\b/i.test(text) && /Ronin 2 Full Kit/.test(mn) && M.items['Digitalfoto Easyrig']) out.items.push({ name: 'Digitalfoto Easyrig', q: 1, role: 'addon', charged: true });
   }
@@ -506,7 +553,21 @@ function planOne(M, raw, ctx) {
   if (on(['spec']) && out.items.length && /\bfull\s+(kit|package|set)\b|\bcomplete\s+(kit|package)\b/i.test(text) && !/ Full Kit$/.test(out.items[0].name) && M.items[out.items[0].name + ' Full Kit']) { const n = out.items[0].name + ' Full Kit'; out.items[0].name = n; out.name = n; out.options = [n].concat(out.options.filter(o => o !== n)); }
   // exact means same brand AND model: a model word the item does not have makes it a swap
   if (on(['spec']) && out.mark === 'exact' && out.items.length === 1) out = exactCheck(M, text, out);
+  if (on(['spec']) && out.mark === 'unsure' && !out.options.length && !out.items.length && looksLikeName(M, body)) return mkOut(base, [], 'skipped', 'Name or job title (not gear)', []);
+  if (on(['spec']) && (out.mark === 'exact' || out.mark === 'swap') && out.items.length) { const miss = missingParts(M, text, out); if (miss.length) { out.missing = miss; out.why = ('Not matched: ' + miss.join(', ') + (out.why ? '. ' + out.why : '')); if (out.mark === 'exact') out.mark = 'swap'; } }
   return out;
+}
+// a part of the line that no item covers ("with teleprompter", "and a banana") is shown, and the line is never Exact
+const PART_OK = new Set('a an the of for all complete accessories accessorie accessory full kit set package case cases bag bags cable cables charger chargers batteries battery etc standard basic everything necessary needed required other others each per day days rental please pls included incl including and with w plus or our your their its on in at to as is are be it this that these those any some normal regular usual arm arms grip head knuckle leg legs base wheel wheels handle handles riser'.split(' '));
+const PART_SYN = { gel: 'diffusion', gels: 'diffusion' };
+function missingParts(M, text, out) {
+  const m = text.replace(/\(.*?\)/g, ' ').match(/\b(?:with|w\/|plus|incl\.?|including|c\/w)\b|\s\+\s|\band\b/i); if (!m) return [];
+  const tail = text.replace(/\(.*?\)/g, ' ').slice(m.index);
+  const have_ = new Set(); out.items.forEach(i => { words(i.name).forEach(w => have_.add(w)); words((M.items[i.name] || {}).inc || '').forEach(w => have_.add(w)); });
+  const stem = w => w.replace(/e?s$/, ''), known = w => have_.has(w) || [...have_].some(h => stem(h) === stem(w));
+  const miss = [];
+  for (const w0 of words(tail)) { const w = PART_SYN[w0] || w0; if (PART_SYN[w0] && known(w)) continue; if (PART_OK.has(w) || /^\d/.test(w) || w.length < 3 || known(w) || GENERIC.has(w)) continue; if (!miss.includes(w)) miss.push(w); }
+  return miss;
 }
 // brand + model must both be in the item name; a bare brand or a different model is never Exact
 function exactCheck(M, text, out) {
@@ -531,6 +592,7 @@ function exactCheck(M, text, out) {
 // the whole list: what is already included with a kit is not charged twice
 const INCLUDED_RULES = [
   ['batteries', ['spec'], /\bbatter(y|ies)\b/i, /v[\s-]?mount|np-?f|\baa\b|gold|b-?mount|\b\d{2,3}\s?wh\b/i, M => 'camera kit', 'camera batteries'],
+  ['camera v-mount', ['spec'], /(?=.*v[\s-]?mount)(?=.*\b(for|on|of)\s+(the\s+|our\s+|each\s+)?(camera|cameras|cam)\b)/i, /light|nanlite|nanlux|\bled\b|aputure|amaran|monitor|pavo|tube/i, 'camera kit'],
   ['top monitor', ['spec'], /\b(top|overhead|onboard|on[\s-]camera|small\s+hd)\b.*\bmonitor|\bmonitor\b.*\b(top|overhead|onboard)\b/i, null, 'camera kit'],
   ['follow focus', ['spec'], /follow\s?focus/i, /wireless|motor|nucleus|auto|lens\s?control/i, 'camera kit'],
   ['grip head', ['spec'], /\bgrip\s?heads?\b/i, null, /^(Baby )?C-stand$/],
@@ -541,6 +603,9 @@ function includeCheck(M, outs) {
   const isCamKit = n => M.items[n] && /^CAMERAS?$/.test(M.items[n].sec) && / Full Kit$/.test(n);
   const chargedMains = () => { const s = new Set(); outs.forEach(o => o && o.items.forEach(i => { if (i.charged && i.role !== 'included') s.add(i.name); })); return s; };
   const inc = (o, kit, why) => { o.items = o.items.length ? o.items.map(i => Object.assign({}, i, { role: 'included', charged: false, incWith: kit })) : [{ name: null, q: o.q, role: 'included', charged: false, incWith: kit }]; o.mark = 'included'; o.includedWith = kit; o.why = 'Included with ' + kit + ': no extra charge'; o.options = o.options || []; return o; };
+  // pass 0: full, half and quarter apple boxes on separate lines are the same sets (one Apple Box Set holds all three)
+  const abx = outs.filter(o => o && o.items.length === 1 && o.items[0].name === 'Apple Box Set' && o.items[0].charged && /\b(full|half|quarter|pancake)\b/i.test(o.raw));
+  if (abx.length > 1) { const q = Math.max(...abx.map(o => o.items[0].q)); abx[0].items[0].q = q; abx[0].q = q; abx[0].why = 'Full, half and quarter come in each set: ' + q + ' sets'; abx.slice(1).forEach(o => inc(o, 'Apple Box Set')); }
   // pass 1: lens lines (single Canon FD lenses) sharing one set
   const lensOf = (o) => o && o.items.length === 1 && /\b\d{2,3}\s?mm\b|\b1\/\d\b/i.test(o.raw) && /Set$/.test(o.items[0].name) && o.items[0].charged;
   const seen = new Map(); outs.forEach((o, i) => { if (!o || lensOf(o)) return; o.items.forEach(x => { if (x.charged) seen.set(x.name, i); }); });

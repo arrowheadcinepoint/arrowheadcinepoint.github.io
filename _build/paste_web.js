@@ -65,7 +65,7 @@ function readAll(M,text){
     if(r.mark==='crew')out.crewAsked.push(r.raw);
     else if(r.mark==='prod')out.skippedLines.push({raw:r.raw,why:'Marked production / c/o prod'});
     else if(r.mark==='cons')out.skippedLines.push({raw:r.raw,why:'Production item: usually brought by the client'});
-    else if(r.mark==='skipped')out.skippedLines.push({raw:r.raw,why:r.why==='Heading'?'Heading':'Looks like a note, date or greeting'});
+    else if(r.mark==='skipped')out.skippedLines.push({raw:r.raw,why:r.why==='Heading'?'Heading':(/not gear/i.test(r.why||'')?r.why:'Looks like a note, date or greeting')});
     else out.lines.push(r)}
   return out}
 function mkRow(r){
@@ -77,6 +77,7 @@ function mkRow(r){
   const parts=sel?its.slice(1).filter(x=>x.role!=='included').map(x=>({name:x.name,q:x.q,role:x.role,on:true})):[];
   return {raw:clean(r.raw).trim(),q,q0:q,mark:inc?'included':r.mark,why:r.why||'',options:options.slice(0,4),sel,auto:{sel,mark:inc?'included':r.mark,name:main},open:!inc&&!sel&&!!options.length,parts,
     inc:inc?{w:r.includedWith||'',n:its[0]?its[0].name:null}:null}}
+const ptag=(rate,q)=>rate?(q>1?`${peso(rate)} each \u00b7 ${peso(rate*q)} total`:`${peso(rate)} per day`):'';
 const partQ=(r,p)=>Math.max(1,Math.min(99,Math.ceil(p.q*r.q/(r.q0||1))));
 const skipKind=w=>/production/i.test(w)?'prod':/marked .no/i.test(w)?'no':'note';
 const kindOf=r=>r.inc?'incl':!r.sel?'ask':(r.sel===r.auto.sel&&r.mark==='exact'?'exact':(r.sel===r.auto.sel&&r.mark==='swap'?'close':'chose'));
@@ -113,10 +114,10 @@ function rowHtml(r,i){
   const k=kindOf(r),it=r.sel&&ITEMS[r.sel],p=r.sel?rateOf(r.sel):0;
   const why=k==='chose'?'You changed this':(k==='ask'&&r.options.length&&/^not sure/i.test(r.why)?'We may not carry this exact item. Pick the closest we have, or leave it for Arrowhead to check.':(r.why||(k==='close'?'Closest item we carry':(k==='ask'?'Not on our list':''))));
   const warn=it&&it.max&&r.q>it.max?`<div class="pwarn">You asked for ${r.q}. We list ${it.max} in our stock, so we will add ${it.max} and note the rest for Arrowhead to confirm.</div>`:'';
-  const parts=r.sel&&r.parts.some(p=>p.on)?`<ul class="pparts">${r.parts.map((p,j)=>p.on&&ITEMS[p.name]?`<li><span class="pplus">${p.role==='addon'?'Add-on':'Also'}</span><span class="pptn">${partQ(r,p)} × ${esc(p.name)}</span><span class="ppr">${rateOf(p.name)?peso(rateOf(p.name)*partQ(r,p)):''}</span><button type="button" class="plink" data-act="rmpart" data-i="${i}" data-j="${j}" aria-label="Remove ${esc(p.name)}">Remove</button></li>`:'').join('')}</ul>`:'';
+  const parts=r.sel&&r.parts.some(p=>p.on)?`<ul class="pparts">${r.parts.map((p,j)=>p.on&&ITEMS[p.name]?`<li><span class="pplus">${p.role==='addon'?'Add-on':'Also'}</span><span class="pptn">${partQ(r,p)} × ${esc(p.name)}</span><span class="ppr">${ptag(rateOf(p.name),partQ(r,p))}</span><button type="button" class="plink" data-act="rmpart" data-i="${i}" data-j="${j}" aria-label="Remove ${esc(p.name)}">Remove</button></li>`:'').join('')}</ul>`:'';
   const chips=r.options.filter(n=>n!==r.sel).map(n=>`<button type="button" class="pab" data-act="pick" data-i="${i}" data-n="${esc(n)}">${esc(n)}<small>${rateOf(n)?peso(rateOf(n)):''}</small></button>`).join('');
   const panel=r.open?`<div class="ppanel">${chips?`<div class="palt"><span>${k==='ask'?'Closest we have':'Other options'}:</span>${chips}</div>`:''}<label class="psl"><span>Search any item</span><input type="search" data-psrch="${i}" placeholder="Type an item name" autocomplete="off"></label><div class="psr" id="psr${i}"></div></div>`:'';
-  return `<div class="pr2 k-${k}"><div class="praw">${esc(r.raw)}</div><div class="ptop"><span class="bdg b-${k}">${KLAB[k]}</span><b class="pname">${r.sel?esc(r.sel):'Arrowhead will check this line'}</b>${p?`<span class="ppr">${peso(p)}</span>`:''}</div>${why?`<div class="pwhy">${esc(why)}</div>`:''}${parts}${warn}
+  return `<div class="pr2 k-${k}"><div class="praw">${esc(r.raw)}</div><div class="ptop"><span class="bdg b-${k}">${KLAB[k]}</span><b class="pname">${r.sel?esc(r.sel):'Arrowhead will check this line'}</b>${p?`<span class="ppr">${ptag(p,it&&it.kind!=='exp'?Math.min(r.q,it.max||r.q):r.q)}</span>`:''}</div>${why?`<div class="pwhy">${esc(why)}</div>`:''}${parts}${warn}
   <div class="pact"><label class="pq">Qty <input type="number" inputmode="numeric" min="1" max="99" value="${r.q}" data-pq="${i}" aria-label="Quantity for ${esc(r.raw)}"></label><button type="button" class="pbt" data-act="chg" data-i="${i}" aria-expanded="${!!r.open}">${r.open?'Close':(r.sel?'Change':'Choose')}</button><button type="button" class="pbt" data-act="rm" data-i="${i}">Remove</button></div>${panel}</div>`}
 function drawPaste(){
   if(!TQ){$('#pres').innerHTML='';$('#padd').classList.add('hide');return}
