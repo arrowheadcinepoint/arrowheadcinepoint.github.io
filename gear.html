@@ -336,7 +336,8 @@ return out.map(o=>o.line);}
 function csvToLines(csv){const rows=[];let row=[],cur='',q=false;for(let i=0;i<csv.length&&rows.length<400;i++){const ch=csv[i];if(q){if(ch==='"'&&csv[i+1]==='"'){cur+='"';i++;}else if(ch==='"')q=false;else cur+=ch==='\n'?' ':ch;}
 else if(ch==='"')q=true;else if(ch===','){row.push(cur);cur='';}else if(ch==='\n'||ch==='\r'){if(ch==='\r'&&csv[i+1]==='\n')i++;row.push(cur);rows.push(row);row=[];cur='';}else cur+=ch;}
 if(cur||row.length){row.push(cur);rows.push(row);}
-const lines=rows.filter(r=>!r.every(x=>/^(item|items|equipment|gear|description|qty\.?|quantity|unit|notes?|source|no\.?|)$/i.test(String(x).trim()))).flatMap(cellsToLines);const counted=l=>/^\d+\x20x\x20/.test(l.replace(PROD_MARK,''));const withQ=lines.filter(counted).length;return(withQ>=lines.length*0.6?lines.filter(counted):lines).join('\n');}
+return rowsToLines(rows);}
+function rowsToLines(rows){const lines=rows.filter(r=>!r.every(x=>/^(item|items|equipment|gear|description|qty\.?|quantity|unit|notes?|source|no\.?|)$/i.test(String(x).trim()))).flatMap(cellsToLines);const counted=l=>/^\d+\x20x\x20/.test(l.replace(PROD_MARK,''));const withQ=lines.filter(counted).length;return(withQ>=lines.length*0.6?lines.filter(counted):lines).join('\n');}
 function readPlan(M,text,{learned={},today,clients=[]}={}){const t=String(text||'').slice(0,20000);const base=readMessage(M,'',{today,clients});const skippedLines=[];const src=prep(t,skippedLines).split(/\r?\n/).map(l=>l.trim()).filter(l=>l&&!/^[\d\s.,:\/-]+$/.test(l));const outs=planList(M,src,{learned});const lines=[],crewAsked=[];for(const o of outs){if(!o)continue;if(o.mark==='skipped'){skippedLines.push({raw:o.raw,why:o.why||'Looks like a note, date or greeting'});continue;}
 if(o.mark==='prod'){skippedLines.push({raw:o.raw,why:'Marked production / c/o prod'});continue;}
 if(o.mark==='crew'){crewAsked.push(o.raw);continue;}
