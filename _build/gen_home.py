@@ -126,7 +126,7 @@ for n in FEAT:
     it = byname.get(n)
     if not it: continue
     img = PH.get(n, {}).get('t', '')
-    feat.append(f'<a class="card" href="gear/{slug(n)}.html"><span class="ph">{f"<img src={chr(34)}{esc(thumb(img, 560))}{chr(34)} alt={chr(34)}{esc(n)}{chr(34)} loading=lazy decoding=async>" if img else ""}</span><b>{esc(n)}</b><small>{esc(tr90(it["spec"] or it["inc"]))}</small><span class="pr">{esc(rate_text(it).split(" · ")[0])}</span></a>')
+    feat.append(f'<a class="card" href="gear/{slug(n)}.html"><span class="ph">{f"<img src={chr(34)}{esc(thumb(img, 560))}{chr(34)}{(" srcset=" + chr(34) + esc(img) + " 1x," + esc(PH[n]["t2"]) + " 2x" + chr(34) + " width=256 height=256") if n in PH and PH[n].get("t2") and img == PH[n]["t"] else ""} alt={chr(34)}{esc(n)}{chr(34)} loading=lazy decoding=async>" if img else ""}</span><b>{esc(n)}</b><small>{esc(tr90(it["spec"] or it["inc"]))}</small><span class="pr">{esc(rate_text(it).split(" · ")[0])}</span></a>')
 
 
 # ---------- recent work (from the Instagram DP spotlight posts) ----------
@@ -142,7 +142,7 @@ WORK = [
 ]
 work = []
 for title, who, director, dp, gear, pid in WORK:
-    pics = ''.join(f'<a href="gear/{slug(g)}.html" title="{esc(g)}"><img src="{esc(PH[g]["t"])}" alt="{esc(g)}" loading="lazy"></a>' for g in gear if g in PH)
+    pics = ''.join(f'<a href="gear/{slug(g)}.html" title="{esc(g)}"><img src="{esc(PH[g]["t"])}" alt="{esc(g)}" width=256 height=256 loading="lazy" decoding="async"></a>' for g in gear if g in PH)
     chips = ''.join(f'<a class="chip" href="gear/{slug(g)}.html">{esc(g.replace(" Full Kit", "").replace(" Prime Set", " primes"))}</a>' for g in gear)
     cred = f'DP {esc(dp)}' + (f' · Dir. {esc(director)}' if director else '')
     work.append(f'<article class="wk"><div class="wkp">{pics}</div><div class="wkb"><b>{esc(title)}</b><small>{esc(who)}</small><small>{cred}</small><div class="chips2">{chips}</div><a class="ig" href="https://www.instagram.com/p/{pid}/" rel="noopener">See the frames on Instagram →</a></div></article>')
@@ -168,7 +168,7 @@ HOME = head('Arrowhead Cinepoint · Camera, lighting and grip rental in Metro Ma
 .hero h1{margin:0;font-size:clamp(30px,6vw,60px);line-height:1.06;font-weight:600;letter-spacing:-.02em;max-width:16ch;text-wrap:balance}
 .hero p.lead{color:#d6d6d6;font-size:clamp(15px,1.8vw,18px);max-width:620px;margin:16px 0 22px}
 .hero .cta{display:flex;flex-wrap:wrap;gap:10px}.trusted{margin:22px 0 0;color:#bdbdbd;font-size:13px;letter-spacing:.01em}.trusted b{color:#e6e6e6;font-weight:600}.hero .btn{background:#fff;color:#1f1f1f;border-color:#fff}.hero .btn.ghost{background:transparent;color:#fff;border-color:#666}
-.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:1px;background:#333;border-top:1px solid #333}.facts div{background:var(--plate);padding:16px max(4vw,14px)}.facts b{display:block;font-size:22px;font-weight:600}.facts span{color:#bdbdbd;font-size:13px}
+.factsw{border-top:1px solid #333}.facts{max-width:1120px;margin-inline:auto;display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:1px;background:#333}.facts div{background:var(--plate);padding:16px max(4vw,14px)}.facts b{display:block;font-size:22px;font-weight:600}.facts span{color:#bdbdbd;font-size:13px}
 .why{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}.why div{border:1px solid var(--line);border-radius:12px;padding:16px}.why b{display:block;font-size:15.5px;margin-bottom:4px}.why p{margin:0;color:var(--mute);font-size:14px}
 .steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;counter-reset:s;list-style:none;padding:0;margin:0}.steps li{counter-increment:s;background:var(--sand);border-radius:12px;padding:16px;font-size:14px}.steps li::before{content:counter(s);display:inline-grid;place-items:center;width:26px;height:26px;border-radius:99px;background:var(--acc);color:#1f1f1f;font-weight:600;margin-bottom:8px}.steps b{display:block;font-size:15px;margin-bottom:2px}
 .band{background:var(--sand);border-radius:14px;padding:clamp(18px,3vw,30px);display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px;align-items:center}.band h2{margin:0 0 6px}.band p{margin:0;color:var(--mute)}.band ul{margin:0;padding-left:18px;font-size:14px}
@@ -178,17 +178,13 @@ HOME = head('Arrowhead Cinepoint · Camera, lighting and grip rental in Metro Ma
 .wkb{padding:12px 14px 14px;display:flex;flex-direction:column;gap:2px}.wkb b{font-size:16px}.wkb small{color:var(--mute);font-size:12.5px}
 .chips2{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 6px}.chip{font-size:12px;font-weight:500;border:1px solid var(--line);border-radius:99px;padding:3px 9px;text-decoration:none}.chip:hover{border-color:var(--ink)}
 .ig{font-size:12.5px;font-weight:600;margin-top:auto;padding-top:4px}
-.more{margin-top:14px}@media(max-width:700px){.pk{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:12px;margin-right:calc(-1*max(4vw,14px));padding-right:max(4vw,14px);padding-bottom:6px;scrollbar-width:none}.pk::-webkit-scrollbar{display:none}.pk .card{flex:0 0 64%;scroll-snap-align:start}}.fold summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center}.fold summary::-webkit-details-marker{display:none}.fold summary h2{margin:0 0 8px}.fold summary::after{content:'+';font-size:22px;font-weight:500;display:none;padding:0 6px}.fold summary::after{transition:transform .6s cubic-bezier(.34,1.56,.64,1)}.fold[open]:not(.shut) summary::after{transform:rotate(225deg)}@media(max-width:700px){.fold summary::after{display:block}}.qband .qb{display:flex;flex-wrap:wrap;gap:8px}
+.more{margin-top:14px}@media(max-width:700px){.pk{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:12px;margin-right:calc(-1*max(4vw,14px));padding-right:max(4vw,14px);padding-bottom:6px;scrollbar-width:none}.pk::-webkit-scrollbar{display:none}.pk .card{flex:0 0 64%;scroll-snap-align:start}}.fold summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center}.fold summary::-webkit-details-marker{display:none}.fold summary h2{margin:0 0 8px}.fold summary::after{content:'+';font-size:22px;font-weight:500;display:none;padding:0 6px}.fold summary::after{transition:transform .2s cubic-bezier(.2,.8,.2,1)}.fold[open]:not(.shut) summary::after{transform:rotate(225deg)}@media(max-width:700px){.fold summary::after{display:block}}.qband .qb{display:flex;flex-wrap:wrap;gap:8px}
 .logos{background:var(--plate);border-radius:14px;overflow:hidden;display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:1px;border:1px solid #2e2e2e;background:#2e2e2e}.logos div{display:flex;align-items:center;justify-content:center;min-height:104px;padding:22px 20px;background:var(--plate);transition:background .2s}.logos div:hover{background:#262626}.logos img{max-width:100%;max-height:44px;width:auto;height:auto;opacity:.8;transition:opacity .2s}.logos div:hover img{opacity:1}.logos div.wide img{max-height:52px}.trust .note{margin:14px 0 0;color:var(--mute);font-size:13.5px}
 .tgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}.tgrid div{border-top:2px solid var(--ink);padding-top:10px}.tgrid small{display:block;font-size:11.5px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);margin-bottom:4px}.tgrid p{margin:0;font-size:15.5px;font-weight:600;line-height:1.5}
 .films{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}.films div{background:var(--plate);color:#fff;border-radius:12px;padding:18px 16px}.films b{display:block;font-size:18px;font-weight:600}.films span{color:#bdbdbd;font-size:13.5px}
 .lead2{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px;align-items:start;border:1px solid var(--line);border-radius:14px;padding:clamp(18px,3vw,28px)}.lead2 h2{margin:0 0 6px}.lead2 p{margin:0 0 8px;color:var(--mute)}.lead2 ul{margin:0;padding-left:18px;font-size:14.5px}
-.herovid{position:relative;overflow:hidden;background:#1f1f1f;min-height:min(80vh,620px);display:flex;align-items:center}.herovid .wrap{width:100%}@media(max-width:700px){.herovid{min-height:0}}.herovid video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0}.herovid:before{content:'';position:absolute;inset:0;z-index:1;background:linear-gradient(180deg,rgba(15,15,15,.28),rgba(15,15,15,.5))}.herovid .wrap{position:relative;z-index:2}.hero h1,.hero p.lead,.hero p.tag{text-shadow:0 1px 14px rgba(0,0,0,.45)}.hero p.lead{color:#e6e6e6}
+.herovid{position:relative;overflow:hidden;background:#1f1f1f;min-height:min(80vh,620px);display:flex;align-items:center}.herovid .wrap{width:100%}@media(max-width:700px){.herovid{min-height:0}}.herovid video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0}.herovid:before{content:'';position:absolute;inset:0;z-index:1;background:linear-gradient(90deg,rgba(12,12,12,.86) 0%,rgba(12,12,12,.8) 40%,rgba(12,12,12,.45) 62%,rgba(12,12,12,.08) 85%,rgba(12,12,12,0) 100%),linear-gradient(180deg,rgba(12,12,12,.2) 0%,rgba(12,12,12,.25) 55%,rgba(12,12,12,.5) 100%)}@media(max-width:700px){.herovid:before{background:linear-gradient(180deg,rgba(12,12,12,.74) 0%,rgba(12,12,12,.72) 60%,rgba(12,12,12,.8) 100%)}.hero p.tag{color:#d8b874}}.herovid .wrap{position:relative;z-index:2}.hero h1,.hero p.lead,.hero p.tag{text-shadow:0 1px 14px rgba(0,0,0,.6)}.hero p.tag{color:#d8b874}.hero p.lead{color:#e6e6e6}
 @media (prefers-reduced-motion:no-preference){
-.hero .tag,.hero h1,.hero p.lead,.hero .cta{animation:heroIn .8s cubic-bezier(.2,.8,.2,1) backwards}
-.hero h1{animation-delay:.08s}.hero p.lead{animation-delay:.18s}.hero .cta{animation-delay:.28s}
-@keyframes heroIn{from{opacity:0;transform:translateY(20px)}}
-.facts>div{animation:heroIn .7s cubic-bezier(.2,.8,.2,1) backwards;animation-delay:calc(.35s + var(--i,0)*70ms)}
 .rv.in .grid>*,.rv.in .catg>*,.rv.in .steps>li,.rv.in .why>div,.rv.in .logos>div,.rv.in .tgrid>*{animation:stg .55s cubic-bezier(.2,.8,.2,1) backwards;animation-delay:calc(var(--i,0)*55ms)}
 @keyframes stg{from{opacity:0;transform:translateY(14px)}}
 :root{interpolate-size:allow-keywords}
@@ -198,7 +194,7 @@ HOME = head('Arrowhead Cinepoint · Camera, lighting and grip rental in Metro Ma
 <p class="tag">Where every shot hits the mark</p>
 <h1>Camera, lighting and grip rental. Crew included.</h1>
 <p class="lead">For films, commercials and music videos across Metro Manila. Based in Caloocan City, Philippines.</p>
-<div class="cta"><a class="btn" href="gear.html#paste">Got a tech req? Get a quote</a><a class="btn ghost" href="gear.html">See gear and day rates</a><a class="btn ghost" href="%%MSG%%">Message us</a></div>
+<div class="cta"><a class="btn" href="gear.html#paste">Got a tech req? Get a quote</a><a class="btn ghost" href="gear.html">See gear and day rates</a></div>
 <p class="trusted">Trusted by %%TRUSTED%%</p>
 </div></div>
 <script>(function(){try{var v=document.getElementById('reel');if(!v)return;var c=navigator.connection||{};
@@ -206,7 +202,7 @@ if(matchMedia('(prefers-reduced-motion: reduce)').matches||c.saveData||/(^|-)2g$
 function go(){var s=document.createElement('source');s.src=matchMedia('(max-width:700px)').matches?v.getAttribute('data-m'):v.getAttribute('data-d');s.type='video/mp4';v.appendChild(s);v.load();var p=v.play();if(p&&p.catch)p.catch(function(){})}
 function later(){if(window.requestIdleCallback)requestIdleCallback(go,{timeout:3000});else setTimeout(go,1500)}
 if(document.readyState==='complete')later();else addEventListener('load',later)}catch(e){}})()</script>
-<div class="facts"><div><b>132+</b><span>full-unit production bookings in 2026</span></div><div><b>100+</b><span>crew deployed every month</span></div><div><b>20</b><span>shoots a month on average</span></div><div><b>''' + str(n_items) + '''</b><span>items you can rent</span></div></div>
+<div class="factsw"><div class="facts"><div><b>132+</b><span>full-unit production bookings in 2026</span></div><div><b>100+</b><span>crew deployed every month</span></div><div><b>20</b><span>shoots a month on average</span></div><div><b>''' + str(n_items) + '''</b><span>items you can rent</span></div></div></div>
 </section>
 <main class="wrap">
 <section class="sec2 band hide" id="again"><div><h2>Kumusta</h2><p id="againt"></p></div><div class="qb"><a class="btn" href="gear.html#reorder">Reorder your last list</a></div></section>
@@ -214,20 +210,14 @@ if(document.readyState==='complete')later();else addEventListener('load',later)}
 <section class="sec2 band qband"><div><h2>Got a tech req?</h2><p>Paste it, or paste a Google Sheets link from your cinematographer, and we match it to our rate card. A plain gear list works too.</p></div><div class="qb"><a class="btn" href="gear.html#paste">Paste your tech req</a> <a class="btn ghost" href="%%MSG%%">Message us</a></div></section>
 <section class="sec2 hide" id="rvh"><h2>Pick up where you left off</h2><div class="grid pk" id="rvhg"></div></section>
 <section class="sec2"><h2>Popular kits</h2><div class="grid pk">''' + ''.join(feat) + '''</div><p class="more"><a class="btn ghost" href="gear.html">Browse all gear</a></p></section>
+<section class="sec2 trust" id="productions"><details class="fold" open><summary><h2>Productions we work with</h2></summary><div class="logos">''' + CLIENT_LOGOS + '''</div></details></section>
+%%LEAD%%
 <section class="sec2"><h2>How booking works</h2><ol class="steps">
 <li><b>Build your list</b>Add gear, or paste your tech req.</li>
 <li><b>Send it to us</b>Send it to our Messenger page.</li>
 <li><b>Get your quote</b>We confirm and send your quote.</li>
 <li><b>Shoot</b>Pick up or delivery, operator included.</li>
 </ol></section>
-<section class="sec2 trust" id="productions"><details class="fold" open><summary><h2>Productions we work with</h2></summary><div class="logos">''' + CLIENT_LOGOS + '''</div></details></section>
-<section class="sec2"><details class="fold" open><summary><h2>More than a rental house</h2></summary><div class="why">
-<div><b>Package</b><p>Built around your shoot, accessories included.</p></div>
-<div><b>People</b><p>Operators and crew go out with the gear.</p></div>
-<div><b>Logistics</b><p>Pull-out, setup and returns handled.</p></div>
-<div><b>Flexibility</b><p>From a small unit to full departments.</p></div>
-</div></details></section>
-%%LEAD%%
 <section class="sec2 band"><div><h2>For production companies</h2><p>Company documents and BIR-registered invoices on request.</p></div>
 <ul><li>Rental agreement and billing statement per job</li><li>Payment by BPI bank transfer</li><li>Multi-day and package rates</li><li><a href="%%MSG%%">Request our company documents</a></li></ul></section>
 <section class="sec2 band"><div><h2>Students</h2><p>50% off equipment with a valid school ID.</p></div><div><a class="btn" href="terms.html#students">Student rates</a></div></section>
@@ -239,10 +229,7 @@ if(document.readyState==='complete')later();else addEventListener('load',later)}
 <script>{const h=location.hash;if(/^#(l|list|add|c|q)=/.test(h))location.replace('gear.html'+h)}</script>
 <script>(function(){var rm=matchMedia('(prefers-reduced-motion: reduce)').matches;
 document.querySelectorAll('.grid,.catg,.steps,.why,.logos,.tgrid,.facts').forEach(function(c){Array.prototype.forEach.call(c.children,function(k,i){k.style.setProperty('--i',Math.min(i,9))})});
-if(rm||!('IntersectionObserver' in window))return;
-var io=new IntersectionObserver(function(es){es.forEach(function(e){if(!e.isIntersecting)return;io.unobserve(e.target);var el=e.target,m=el.dataset.n.match(/^(\\d+)(\\D*)$/);if(!m)return;var to=+m[1],suf=m[2],t0=performance.now(),D=1100;
-(function f(t){var p=Math.min(1,(t-t0)/D),v=Math.round(to*(1-Math.pow(1-p,3)));el.textContent=v+suf;if(p<1)requestAnimationFrame(f)})(t0)})},{threshold:.6});
-document.querySelectorAll('.facts b').forEach(function(b){b.dataset.n=b.textContent.trim();b.textContent=b.dataset.n.replace(/^\\d+/,'0');io.observe(b)})})()</script>
+})()</script>
 <script>(function(){try{var g=function(k){try{return JSON.parse(localStorage.getItem(k)||'[]')}catch(e){return[]}},E=function(t){return String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;')};
 var rv=g('ah_rv');if(rv.length){document.getElementById('rvhg').innerHTML=rv.slice(0,4).map(function(x){return '<a class="card" href="gear/'+E(x.s)+'.html"><span class="ph">'+(x.t?'<img src="'+E(x.t)+'" alt="" loading="lazy">':'')+'</span><b>'+E(x.n)+'</b><span class="pr">'+E(x.p)+'</span></a>'}).join('');document.getElementById('rvh').classList.remove('hide')}
 var h=g('ah_hist');if(h.length){var r=h[0],n=r.c.reduce(function(a,x){return a+(x[2]||1)},0),d=new Date(r.d).toLocaleDateString('en-PH',{month:'short',day:'numeric'});var fm=g('ah_form'),nm=String((fm&&fm.f_name)||'').trim().split(/\\s+/)[0].slice(0,20);if(nm)document.querySelector('#again h2').textContent='Kumusta, '+nm;document.getElementById('againt').textContent='Welcome back. '+(r.p?r.p+' · ':'')+'Your last list: '+n+(n===1?' item':' items')+', sent '+d+'.';document.getElementById('again').classList.remove('hide')}}catch(e){}})()</script>
@@ -257,7 +244,7 @@ try: QUOTES = json.load(open(D + 'testimonials.json'))
 except Exception: QUOTES = []
 if QUOTES:
     qh = ''.join(f'<figure class="tq"><blockquote>{esc(q["quote"])}</blockquote><figcaption><b>{esc(q["name"])}</b>{(", " + esc(q["role"])) if q.get("role") else ""}</figcaption></figure>' for q in QUOTES[:3])
-    HOME = HOME.replace('<section class="sec2"><details class="fold" open><summary><h2>More than a rental house', '<section class="sec2"><h2>What clients say</h2><div class="tqs">' + qh + '</div></section>\n<section class="sec2"><details class="fold" open><summary><h2>More than a rental house', 1)
+    HOME = HOME.replace('%%LEAD%%', '<section class="sec2"><h2>What clients say</h2><div class="tqs">' + qh + '</div></section>\n%%LEAD%%', 1)
     HOME = HOME.replace('.more{margin-top:14px}', '.more{margin-top:14px}.tqs{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}.tq{margin:0;border:1px solid var(--line);border-top:2px solid var(--acc);border-radius:12px;padding:18px}.tq blockquote{margin:0 0 12px;font-size:16px;line-height:1.5}.tq figcaption{font-size:13px;color:var(--mute)}.tq figcaption b{color:var(--ink)}', 1)
 HOME = HOME.replace('%%LEAD%%', LEAD_HTML)
 open(D + 'web/index.html', 'w').write(fill(HOME, 'Arrowhead Cinepoint · Camera, lighting and grip rental in Metro Manila',
@@ -455,7 +442,7 @@ for L in LAND:
         g = ''
         for it in sec['items']:
             n = it['name']; s2 = slug(n); ph = PH.get(n)
-            im = f'<img src="{esc(ph["t"])}" alt="{esc(n)}" loading="lazy">' if ph else ''
+            im = f'<img src="{esc(ph["t"])}" alt="{esc(n)}" width=256 height=256 loading="lazy" decoding="async">' if ph else ''
             sub = esc(tr90(it['spec'] or it['inc'],110))
             g += f'<a class="card" href="gear/{s2}.html"><span class="ph">{im}</span><b>{esc(n)}</b><small>{sub}</small><span class="pr">{esc(rate_text(it).split(" · ")[0])}</span></a>'
         cards.append(f'<section class="sec2"><h2>{esc(nice(sec["title"]))}</h2><div class="grid">{g}</div></section>')
@@ -468,7 +455,7 @@ for L in LAND:
 .lh .acts{display:flex;flex-wrap:wrap;gap:10px}
 .tips{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;margin-top:28px}.tips div{border-top:2px solid var(--ink);padding-top:10px}.tips b{display:block;margin-bottom:4px}.tips p{margin:0;color:var(--mute);font-size:14.5px}.tips a{color:inherit}
 .rt{width:100%;border-collapse:collapse;font-size:14.5px;margin:0 0 14px}.rt td{padding:9px 0;border-bottom:1px solid var(--line)}.rt .n{text-align:right;white-space:nowrap}.sec2 h3{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);margin:22px 0 4px}
-.faq2 details{border-bottom:1px solid var(--line);padding:12px 0}.faq2 summary{font-weight:600;cursor:pointer;min-height:24px;list-style:none;display:flex;justify-content:space-between;gap:12px}.faq2 summary::-webkit-details-marker{display:none}.faq2 summary::after{content:'+';font-weight:500;font-size:20px;line-height:1;color:var(--mute);transition:transform .6s cubic-bezier(.34,1.56,.64,1)}.faq2 details[open]:not(.shut) summary::after{transform:rotate(225deg)}.faq2 p{margin:8px 0 0;color:var(--mute);max-width:680px}
+.faq2 details{border-bottom:1px solid var(--line);padding:12px 0}.faq2 summary{font-weight:600;cursor:pointer;min-height:24px;list-style:none;display:flex;justify-content:space-between;gap:12px}.faq2 summary::-webkit-details-marker{display:none}.faq2 summary::after{content:'+';font-weight:500;font-size:20px;line-height:1;color:var(--mute);transition:transform .2s cubic-bezier(.2,.8,.2,1)}.faq2 details[open]:not(.shut) summary::after{transform:rotate(225deg)}.faq2 p{margin:8px 0 0;color:var(--mute);max-width:680px}
 .chips3{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.chips3 .chip{font-size:13px;padding:7px 12px}
 </style></head><body>
 <main class="wrap">
