@@ -73,11 +73,11 @@ COMMON_CSS = '''<style>
 .sec2{margin:46px 0 0}.sec2 h2{font-size:clamp(20px,2.8vw,28px);font-weight:600;margin:0 0 6px;letter-spacing:-.01em}.sec2 .sub{color:var(--mute);margin:0 0 18px;max-width:640px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
 .card{display:flex;flex-direction:column;gap:8px;border:1px solid var(--line);border-radius:12px;padding:12px;text-decoration:none;color:inherit;background:var(--bg)}
-.card:hover{border-color:var(--ink)}@media(hover:hover){.card,.cat2{transition:transform .2s,box-shadow .2s,border-color .15s}.card:hover,.cat2:hover{transform:translateY(-3px);box-shadow:0 8px 22px rgba(0,0,0,.09)}}.card .ph{aspect-ratio:4/3;background:#fff;border-radius:8px;display:flex;align-items:center;justify-content:center;overflow:hidden}.card .ph img{width:86%;height:86%;object-fit:contain}
+@media(hover:hover) and (pointer:fine){.card:hover{border-color:var(--ink)}}@media(hover:hover) and (pointer:fine){.card,.cat2{transition:transform .2s,box-shadow .2s,border-color .15s}.card:hover,.cat2:hover{transform:translateY(-3px);box-shadow:0 8px 22px rgba(0,0,0,.09)}}.card .ph{aspect-ratio:4/3;background:#fff;border-radius:8px;display:flex;align-items:center;justify-content:center;overflow:hidden}.card .ph img{width:86%;height:86%;object-fit:contain}
 .card b{font-size:14.5px;line-height:1.3}.card small{color:var(--mute);font-size:12.5px}.card .pr{font-weight:600;font-size:13.5px;margin-top:auto}
 @media(max-width:520px){.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.card{padding:8px}.card b{font-size:13px}.card small{display:none}.top .links a{font-size:12px;padding:5px 10px;min-height:32px}}
 .catg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}@media(max-width:900px) and (min-width:521px){.catg{grid-template-columns:repeat(3,minmax(0,1fr))}}
-.cat2{display:grid;grid-template-columns:44px minmax(0,1fr);grid-template-rows:auto auto;column-gap:10px;align-items:center;padding:6px 10px 6px 6px;border:1px solid var(--line);border-radius:10px;text-decoration:none;color:inherit;min-height:56px}.cat2:hover{border-color:var(--ink)}
+.cat2{display:grid;grid-template-columns:44px minmax(0,1fr);grid-template-rows:auto auto;column-gap:10px;align-items:center;padding:6px 10px 6px 6px;border:1px solid var(--line);border-radius:10px;text-decoration:none;color:inherit;min-height:56px}@media(hover:hover) and (pointer:fine){.cat2:hover{border-color:var(--ink)}}
 .cat2 .ci{grid-row:1/3;width:44px;height:44px;background:#fff;border-radius:6px;display:flex;align-items:center;justify-content:center;overflow:hidden}.cat2 .ci img{width:92%;height:92%;object-fit:contain}
 .cat2 b{font-size:13px;line-height:1.2;align-self:end}.cat2 small{color:var(--mute);font-size:11.5px;align-self:start}
 @media(max-width:520px){.catg{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.cat2 b{font-size:12.5px}}
@@ -259,8 +259,8 @@ var h=g('ah_hist');if(h.length){var r=h[0],n=r.c.reduce(function(a,x){return a+(
 <script>{const h=location.hash;if(/^#(l|list|add|c|q)=/.test(h))location.replace('gear.html'+h)}</script>"""
 HOME = head(HOME_TITLE, HOME_DESC, '', extra='<script type="application/ld+json">' + json.dumps(LD, ensure_ascii=False) + '</script>') + '<style>' + HOME_CSS + '</style></head><body class="dk">\n' + G['nav_html']('', work=True) + f'''
 <main>
-<section class="dk" aria-label="Arrowhead Cinepoint reel"><div class="reel"><video id="reel" muted loop playsinline preload="none" poster="photos/bumper-poster.jpg" aria-label="Arrowhead Cinepoint reel, no sound"></video></div>
-<div class="band"><div class="wrap"><div class="row"><h1 class="t1">Camera, lighting and grip. Crew included.</h1>
+<section class="dk hero" aria-label="Arrowhead Cinepoint reel"><div class="reel"><video id="reel" muted loop playsinline preload="none" poster="photos/bumper-poster.jpg" aria-label="Arrowhead Cinepoint reel, no sound"></video></div>
+<div class="band"><div class="wrap"><div class="row"><h1 class="t1"><span>Camera, lighting</span> <span>and grip.</span> <span>Crew included.</span></h1>
 <div class="side"><p class="mut">For films, commercials and music videos across Metro Manila. Based in Caloocan City.</p>
 <div class="acts"><a class="btn" href="#tech-req" id="hbtn">Paste your tech req</a><a class="lnk" href="gear.html">See gear and day rates</a></div>
 <button class="pause" id="pz" aria-pressed="false">Pause reel</button></div></div></div></div></section>
@@ -276,15 +276,15 @@ HOME = head(HOME_TITLE, HOME_DESC, '', extra='<script type="application/ld+json"
 <section class="sx dk" id="productions"><div class="wrap"><h2 class="t2">Productions who trust us</h2><p class="mut psub">Film, commercial and music video teams that rent from Arrowhead. Select a logo to visit their page.</p><div class="prods">{prods_h}</div></div></section>
 
 <section class="aws dk" aria-labelledby="awh"><div class="wrap"><h2 class="sro" id="awh">Awards and 2026 numbers</h2><ul class="awl"><li class="t2">Best Cinematographer, Cinemalaya 2026</li><li class="t2">Best Screenplay, FAMAS 2025</li><li class="t2">Film Ambassador of the Philippines, 2022</li></ul><p class="t4 mut awn">Arrowhead is led by cinematographer Adam Dumaguin.</p>
-<ul class="qn" aria-label="Arrowhead in numbers"><li><b class="t3">132+</b><span class="t5 mut">full-unit production bookings in 2026</span></li><li><b class="t3">100+</b><span class="t5 mut">crew deployed every month</span></li><li><b class="t3">20</b><span class="t5 mut">shoots a month on average</span></li><li><b class="t3">{n_items}</b><span class="t5 mut">items on the rate card</span></li><li><b class="t3">{n_crew}</b><span class="t5 mut">crew roles</span></li></ul></div></section>
+<ul class="qn" aria-label="Arrowhead in numbers"><li><b class="t3">132+</b><span class="t5 mut">full-unit production bookings in 2026</span></li><li><b class="t3">100+</b><span class="t5 mut">crew deployed every month</span></li><li><b class="t3">20</b><span class="t5 mut">shoots a month on average</span></li></ul></div></section>
 
 <section class="sx dk"><div class="wrap"><h2 class="t2">What we rent</h2><div class="cats">{cats_h}</div><p class="allc"><a class="lnk" href="gear.html">All {len(SECS)} categories: {n_items} items and {n_crew} crew roles</a></p></div></section>
 
-<section class="sx dk hide" id="rvh" style="padding-top:0"><div class="wrap"><h2 class="t2">Pick up where you left off</h2><div class="rvg" id="rvhg"></div></div></section>
+<section class="sx nt dk hide" id="rvh"><div class="wrap"><h2 class="t2">Pick up where you left off</h2><div class="rvg" id="rvhg"></div></div></section>
 
-<section class="sx dk" style="padding-top:0"><div class="wrap"><h2 class="t2">Popular kits</h2><div class="kits">{kits_h}</div></div></section>
+<section class="sx nt dk"><div class="wrap"><h2 class="t2">Popular kits</h2><div class="kits">{kits_h}</div></div></section>
 
-<section class="sx dk" style="padding-top:0"><div class="wrap"><div class="info">
+<section class="sx nt dk" id="info"><div class="wrap"><div class="info">
 <div><h3 class="t3">How booking works</h3><ol><li>Build your list, or paste your tech req.</li><li>Send it to our Messenger page.</li><li>We confirm and send your quote.</li><li>Pick up or delivery, operator included.</li></ol></div>
 <div><h3 class="t3">For production companies</h3><ul><li>Company documents and BIR-registered invoices on request.</li><li>Rental agreement and billing statement per job.</li><li>Payment by BPI bank transfer.</li><li>Multi-day and package rates.</li></ul><a class="lnk" href="{MSG}">Request our company documents</a></div>
 <div><h3 class="t3">Students</h3><p>50% off equipment with a valid school ID.</p><a class="lnk" href="terms.html#students">Student rates</a></div></div></div></section>
