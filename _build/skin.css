@@ -104,3 +104,21 @@ html #cart .chd{position:sticky;top:-20px;z-index:4;background:var(--bg);margin:
 html .drn.bad{color:#b3261e}
 html .sendst .again{display:block;margin-top:10px}
 html .cbt b.onreq{font-size:var(--t3)}
+
+/* photos blend into the page instead of sitting on white boxes */
+html .sec{background:var(--bg)}
+/* gear page on a desktop: categories on the left, a narrower list beside them, wide margins, columns that line up */
+@media(min-width:1100px){
+html body:has(.shop) #tools,html body:has(.shop) .plate .wrap,html .shop .wrap{max-width:calc(1120px + 2*var(--pad))}
+.shop{--side:200px;--rail:calc(100vh - 88px)}
+html .shop .bar{margin-bottom:var(--rail)}
+html .shop #list{padding-top:24px;margin-top:calc(-1*var(--rail));min-height:var(--rail);padding-left:calc(var(--pad) + var(--side) + 40px)}
+html .shop .bar .wrap{position:relative}
+html .shop .chips{position:absolute;top:calc(100% + 24px);left:var(--pad);width:var(--side);max-height:calc(var(--rail) - 24px);flex-direction:column;gap:1px;overflow:hidden auto;padding:0 0 8px;overscroll-behavior:contain}
+html .shop .chips button{text-align:left;white-space:normal;border-color:transparent;padding:6px 12px;min-height:34px;line-height:1.25}
+html .shop .sec{padding-bottom:44px}html .shop .sec h2{margin-top:0}
+html .shop .t:not(.matrix) th.c6{width:112px}
+html .shop .t:not(.matrix){table-layout:fixed}
+html .shop .t:not(.matrix) th.c1{width:31%}html .shop .t:not(.matrix) th.c2{width:92px}html .shop .t:not(.matrix) th.c3{width:84px}html .shop .t:not(.matrix) th.c4{width:104px}html .shop .t:not(.matrix) th.add{width:118px}
+html .shop .t td{overflow-wrap:break-word}html .shop .t td.c2,html .shop .t td.c6{white-space:normal}html body:not(.tiles) .shop .more{text-align:left;white-space:nowrap}
+html body.tiles .shop .t.std tbody{grid-template-columns:repeat(auto-fill,minmax(196px,1fr));gap:16px}}

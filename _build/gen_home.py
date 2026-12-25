@@ -122,9 +122,15 @@ MSG = CONTACT['messenger']
 sec_slug = lambda t: slug(nice(t))
 peso_n = lambda s: int(re.sub(r'[^\d]', '', str(s)) or 0)
 
-def tile(n, lazy=True, cls=''):
+PJ_IMG = json.load(open(D + 'photos.json')); webp_pair = G['webp_pair']
+def tile(n, lazy=True, cls='', sizes='(max-width:760px) 28vw, 15vw'):
     img = thumb(PH[n]['t'], 560) if n in PH else ''
-    return f'<span class="tile {cls}">' + (f'<img src="{esc(img)}" alt="{esc(n)}" width="560" height="560"{" loading=lazy" if lazy else ""} decoding="async">' if img else '') + '</span>'
+    # each screen picks the size it needs, so photos stay sharp
+    ss = ''
+    if n in PH and PH[n].get('t2'):
+        big = webp_pair(PJ_IMG[n]['img'], big=True)
+        ss = f' srcset="{esc(PH[n]["t"])} 256w, {esc(PH[n]["t2"])} 512w' + (f', {big[0]} {big[1]}w' if big and big[1] > 512 else '') + f'" sizes="{sizes}"'
+    return f'<span class="tile {cls}">' + (f'<img src="{esc(img)}"{ss} alt="{esc(n)}" width="560" height="560"{" loading=lazy" if lazy else ""} decoding="async">' if img else '') + '</span>'
 def per_of(it):
     t = rate_text(it).split(' · ')[0]
     m = re.match(r'(from )?(₱[\d,]+)\s*(.*)', t)
@@ -161,11 +167,11 @@ kit_names = [n for n in KITS if n in byname and n in PH][:4]
 kits_h = ''
 if kit_names:
     n0 = kit_names[0]; r0, p0 = per_of(byname[n0])
-    kits_h = (f'<a class="kit1" href="gear/{slug(n0)}.html">{tile(n0, lazy=False)}<div class="tx"><h3 class="t2">{esc(n0)}</h3><p class="mut">{esc(byname[n0]["spec"] or "")}</p>'
+    kits_h = (f'<a class="kit1" href="gear/{slug(n0)}.html">{tile(n0, sizes='(max-width:760px) 64px, 24vw')}<div class="tx"><h3 class="t2">{esc(n0)}</h3><p class="mut">{esc(byname[n0]["spec"] or "")}</p>'
               f'<p class="t3">{esc(r0)} <span class="t5 mut">{esc(p0)}</span></p><span class="lnk">See this kit</span></div></a>')
     for n in kit_names[1:]:
         r, p = per_of(byname[n])
-        kits_h += (f'<a class="kitn" href="gear/{slug(n)}.html">{tile(n)}<span><span class="t4" style="font-weight:600;display:block">{esc(n)}</span>'
+        kits_h += (f'<a class="kitn" href="gear/{slug(n)}.html">{tile(n, sizes='(max-width:760px) 64px, 16vw')}<span><span class="t4" style="font-weight:600;display:block">{esc(n)}</span>'
                    f'<span class="t5 mut" style="display:block">{esc(byname[n]["spec"] or "")}</span><span class="t4" style="display:block;margin-top:4px">{esc(r)} <span class="t5 mut">{esc(p)}</span></span></span></a>')
 
 # work: published credits supplied by the owner. Kit links go to the item page when the item is still on the rate card.
@@ -183,7 +189,9 @@ WORK2 = {
  9: ('Home Credit', 'Campaign', 'Ardan Arcega', [PYX, 'DZOFilm Arles Prime Set'], '50% 50%', 1),
  10: ('Inspector Lutong', 'Knorr', 'Marco Limjap', [PYX], '50% 50%', 1),
 }
-WHOLE = {8}   # shown uncropped
+def _ar(n):   # each project keeps its own frame shape, nothing trimmed
+    try: w, h = Image.open(os.path.join(ROOT_DIR, f'work/work-{n}.webp')).size; return w / h
+    except Exception: return 16 / 9
 def _wk(n):
     t, sub, cin, kits, pos, clip = WORK2[n]
     _alt = f'Still from {esc(t)}, shot by {esc(cin)}'
@@ -193,17 +201,19 @@ def _wk(n):
         med = img + f'<video muted loop playsinline preload="none" data-src="work/work-{n}.mp4" aria-label="Clip from {esc(t)}, shot by {esc(cin)}" style="object-position:{pos}"></video>'
     else:
         med = img
-    return (f'<article class="wk{" whole" if n in WHOLE else ""}"><div class="shot">{med}</div><div class="meta"><h3 class="t3">{esc(t)}</h3><p class="t5 mut">{esc(sub)}</p>'
+    return (f'<article class="wk" style="--ar:{_ar(n):.3f}"><div class="shot">{med}</div><div class="meta"><h3 class="t3">{esc(t)}</h3><p class="t5 mut">{esc(sub)}</p>'
             f'<p class="t3 wby">Shot by {esc(cin)}</p><p class="t4 wfu">Full unit by Arrowhead</p><p class="t5 mut kline">{"Camera and lenses" if len(kits) > 1 else "Camera"}: {kh}</p></div></article>')
 WFIRST_N, WMORE_N = (2, 1, 3), (6, 5, 7, 10, 9, 8)
 assert sorted(WFIRST_N + WMORE_N) == sorted(WORK2)
-WFIRST = '<div class="wgrid">' + ''.join(_wk(n) for n in WFIRST_N) + '</div>'
-WMORE = '<div class="wgrid">' + ''.join(_wk(n) for n in WMORE_N) + '</div>'
+_rows = lambda ns: ''.join('<div class="wrow">' + ''.join(_wk(n) for n in ns[i:i + 3]) + '</div>' for i in range(0, len(ns), 3))   # a row shares one height; widths follow each video's shape
+WFIRST = '<div class="wgrid">' + _rows(WFIRST_N) + '</div>'
+WMORE = '<div class="wgrid">' + _rows(WMORE_N) + '</div>'
 WCOUNT = len(WORK2)
 
 PROD_URL = {'This Side Up': ('https://thissideupmanila.com/', 'website'), 'TBA Studios': ('https://www.tba.ph/', 'website'), 'Pizzabox Productions': ('https://www.pizzaboxproductions.com/', 'website'),
             'Arcade': ('https://arcadefilmfactory.com/', 'website'), 'FR:GM:NT': ('https://www.instagram.com/frgmnt.mnl/', 'Instagram'), 'Ilaya Ilaya': ('https://www.ilayailaya.com/', 'website'),
-            'Pocket Media Productions': ('https://www.facebook.com/pmproductionsinc/', 'Facebook'), 'Tatler Philippines': ('https://www.instagram.com/tatlerphilippines/', 'Instagram')}
+            'Pocket Media Productions': ('https://www.facebook.com/pmproductionsinc/', 'Facebook'), 'Tatler Philippines': ('https://www.instagram.com/tatlerphilippines/', 'Instagram'),
+            'Eccholine': ('https://eccholine.com/', 'website')}
 import math
 def lg(n):
     w, h = CL[n]['w'], CL[n]['h']; a = w / h; hh = min(math.sqrt(11000 / a), 76); ww = hh * a

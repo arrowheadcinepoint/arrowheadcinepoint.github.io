@@ -21,12 +21,12 @@ def sized(u, w):
     if 'scene7.com' in u: return u + '?wid=' + str(w)
     return u
 
-def webp_pair(u):
+def webp_pair(u, big=False):
     """Small square WebP copies (256 and 512 px) of a local gear photo, with empty white margin trimmed so the
     product fills the frame. Made once into photos/w256 and photos/w512; falls back to the original JPG."""
     if not u.startswith('photos/') or not u.lower().endswith(('.jpg', '.jpeg')): return None
     root = os.path.dirname(D.rstrip('/')); orig = os.path.join(root, u); name = os.path.splitext(os.path.basename(u))[0] + '.webp'
-    outs = {w: os.path.join(root, 'photos', 'w%d' % w, name) for w in (256, 512)}
+    outs = {w: os.path.join(root, 'photos', 'w%d' % w, name) for w in ((900,) if big else (256, 512))}   # 900: home page tiles only
     try:
         if not os.path.exists(orig): return None
         if any((not os.path.exists(o)) or os.path.getmtime(o) < os.path.getmtime(orig) for o in outs.values()):
@@ -42,8 +42,12 @@ def webp_pair(u):
                 side = max(im.size); sq = Image.new('RGB', (side, side), bw); sq.paste(im, ((side - im.size[0]) // 2, (side - im.size[1]) // 2)); im = sq
             for w, o in outs.items():
                 os.makedirs(os.path.dirname(o), exist_ok=True)
-                im.resize((w, w), Image.LANCZOS).save(o, 'WEBP', quality=72, method=6)
+                w = min(w, im.size[0]) if big else w   # never enlarge the original
+                im.resize((w, w), Image.LANCZOS).save(o, 'WEBP', quality=84 if big else 72, method=6)
     except Exception: return None
+    if big:
+        try: return 'photos/w900/' + name, Image.open(outs[900]).size[0]
+        except Exception: return None
     return 'photos/w256/' + name, 'photos/w512/' + name
 
 PH = {}
@@ -219,6 +223,7 @@ body.compact .sec{contain-intrinsic-size:auto calc(var(--n,6)*51px + 110px)}body
 <div class="cgrid" id="cgrid" hidden></div>
 </section>
 
+<div class="shop">
 <div class="bar"><div class="wrap"><span class="qw"><input id="q" type="search" placeholder="Search gear" aria-label="Search the rate card" autocomplete="off"><button type="button" id="qx" aria-label="Clear search" hidden>×</button></span><span id="count" aria-live="polite"></span><button type="button" class="vc" id="vcyc" data-m="photo" aria-label="Change view, now List" title="Change view: List, Compact or Tiles"><svg class="i-photo" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg><svg class="i-compact" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 5h16M4 9.5h16M4 14h16M4 18.5h16"/></svg><svg class="i-tiles" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg><span class="vl">List</span></button><span class="vw" role="group" aria-label="Choose how the list looks"><button type="button" id="vphoto" aria-pressed="true">List</button><button type="button" id="vcompact" aria-pressed="false">Compact</button><button type="button" id="vtiles" aria-pressed="false">Tiles</button></span><div class="chips" id="chips" role="group" aria-label="Filter by category"></div></div></div>
 
 <style>
@@ -258,6 +263,7 @@ tr.has .th,tr.has .nm b{cursor:pointer}
 </style>
 <section class="contact" id="contact"><h2>Talk to us</h2><p>Viber / WhatsApp: 0916 687 6334<br>Based in North Caloocan, at the northern edge of Metro Manila. Pick up from us or ask about delivery.</p><div class="row"><a class="btn" href="%%MSG%%">Message us on Messenger</a>%%XBTNS%%<a class="btn ghost" href="terms.html">Rental terms &amp; student rates</a><a class="btn ghost" href="faq.html">FAQ</a></div></section>
 </main>
+</div>
 %%FOOTG%%
 
 <style>
@@ -577,7 +583,7 @@ function runPass(v,words){
 $('#q').addEventListener('input',run);
 const qxSync=()=>{$('#qx').hidden=!$('#q').value};$('#q').addEventListener('input',qxSync);
 $('#qx').addEventListener('click',()=>{$('#q').value='';qxSync();run();$('#q').focus()});
-function setFilter(f){filter=f||'';for(const x of $('#chips').children)x.setAttribute('aria-pressed',x.dataset.f===filter);$('#q').value='';run();document.querySelectorAll('.sec').forEach(x=>{x.classList.remove('enter');if(!x.classList.contains('hide')){void x.offsetWidth;x.classList.add('enter')}});{const ab=$('#chips').querySelector('[aria-pressed=true]');if(ab){const c=$('#chips');c.scrollTo({left:ab.offsetLeft-(c.clientWidth-ab.offsetWidth)/2,behavior:'smooth'})}}const bar=document.querySelector('.bar'),ls=document.getElementById('list');window.scrollTo({top:Math.max(0,ls.getBoundingClientRect().top+window.scrollY-bar.offsetHeight),behavior:'instant'})}
+function setFilter(f){filter=f||'';for(const x of $('#chips').children)x.setAttribute('aria-pressed',x.dataset.f===filter);$('#q').value='';run();document.querySelectorAll('.sec').forEach(x=>{x.classList.remove('enter');if(!x.classList.contains('hide')){void x.offsetWidth;x.classList.add('enter')}});{const ab=$('#chips').querySelector('[aria-pressed=true]');if(ab){const c=$('#chips');c.scrollTo({left:ab.offsetLeft-(c.clientWidth-ab.offsetWidth)/2,top:ab.offsetTop-(c.clientHeight-ab.offsetHeight)/2,behavior:'smooth'})}}const bar=document.querySelector('.bar'),ls=document.getElementById('list');window.scrollTo({top:Math.max(0,ls.getBoundingClientRect().top+window.scrollY-bar.offsetHeight),behavior:'instant'})}
 $('#chips').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setFilter(b.dataset.f&&b.dataset.f===filter?'':b.dataset.f)});
 $('#cgrid').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setFilter(b.dataset.f)});
 $('#qbar').addEventListener('click',e=>{const b=e.target.closest('button[data-f]');if(b)setFilter(b.dataset.f)});

@@ -218,6 +218,9 @@ html .tqsam .lnk.more{font-size:var(--t4)}
 .wk .wfu{margin:2px 0 0;font-weight:600}
 .wlps{margin:20px 0 0}
 .wk a.kl{white-space:nowrap}
-/* a widescreen project shown whole: thin black bars in the desktop row, its own shape when stacked */
-.wk.whole .shot{background:#000}.wk.whole .shot img,.wk.whole .shot video{object-fit:contain}
-@media(max-width:760px){.wk.whole .shot{aspect-ratio:16/9}}
+/* projects are never cropped: every frame keeps its own shape. In a desktop row the widths follow the shapes, so heights match */
+.wk .shot{aspect-ratio:var(--ar,1.778)}
+.wrow{display:contents}
+@media(min-width:900px){#wrows .wgrid{display:block}
+.wrow{display:flex;gap:clamp(16px,1.6vw,24px)}.wrow+.wrow{margin-top:40px}
+.wrow .wk{flex:var(--ar,1.778) 1 0}}
