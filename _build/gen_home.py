@@ -179,7 +179,7 @@ WORK2 = {
  5: ('Busy', 'Dante & Amigo', 'Ardan Arcega', [PYX, 'Canon FD SSC Legacy Prime Set'], '50% 30%', 1),
  6: ('Sinigang', 'ALAMAT', 'Renz Gonzales', [FX6, 'Canon New FD Prime Set', 'Canon New FD Zoom Set'], '50% 40%', 1),
  7: ('New Moon', 'Commercial', 'Lexter Laguinday', [PYX, 'DZOFilm Arles Prime Set'], '50% 50%', 1),
- 8: ("Dr. Wong's", 'TVC', 'Adam Dumaguin', [FX6, 'NISI Athena Prime Set'], '50% 50%', 0),
+ 8: ("Dr. Wong's", 'TVC', 'Adam Dumaguin', [FX6, 'NISI Athena Prime Set'], '50% 50%', 1),
  9: ('Home Credit', 'Campaign', 'Ardan Arcega', [PYX, 'DZOFilm Arles Prime Set'], '50% 50%', 1),
  10: ('Inspector Lutong', 'Knorr', 'Marco Limjap', [PYX], '50% 50%', 1),
 }
