@@ -176,7 +176,6 @@ WORK2 = {
  1: ('Na Para Bang', 'Mariah Deborah', 'Cesca Lee, LPS', [FX6, 'Canon FD SSC Legacy Prime Set'], '50% 30%', 1),
  2: ('San Ka Na', 'Moira ft. Parokya Ni Edgar', 'Theo Lozada, LPS', [FX6, 'NISI Athena Prime Set', 'Canon New FD Prime Set'], '50% 14%', 1),
  3: ('Project Play', 'Penshoppe', IGN, [PYX, 'DZOFilm Arles Prime Set'], '50% 50%', 1),
- 4: ('Sunnies Flask', 'Commercial', 'Ardan Arcega', [PYX, 'Canon New FD Prime Set'], '50% 50%', 1),
  5: ('Busy', 'Dante & Amigo', 'Ardan Arcega', [PYX, 'Canon FD SSC Legacy Prime Set'], '50% 30%', 1),
  6: ('Sinigang', 'ALAMAT', 'Renz Gonzales', [FX6, 'Canon New FD Prime Set', 'Canon New FD Zoom Set'], '50% 40%', 1),
  7: ('New Moon', 'Commercial', 'Lexter Laguinday', [PYX, 'DZOFilm Arles Prime Set'], '50% 50%', 1),
@@ -195,7 +194,7 @@ def _wk(n):
         med = img
     return (f'<article class="wk"><div class="shot">{med}</div><div class="meta"><h3 class="t3">{esc(t)}</h3><p class="t5 mut">{esc(sub)}</p>'
             f'<p class="t4"><span class="mut">Cinematographer </span><b style="font-weight:600">{esc(cin)}</b></p><p class="t5 mut kline">Shot on {kh}</p></div></article>')
-WFIRST_N, WMORE_N = (2, 1, 3), (6, 4, 5, 7, 10, 9, 8)
+WFIRST_N, WMORE_N = (2, 1, 3), (6, 5, 7, 10, 9, 8)
 assert sorted(WFIRST_N + WMORE_N) == sorted(WORK2)
 WFIRST = '<div class="wgrid">' + ''.join(_wk(n) for n in WFIRST_N) + '</div>'
 WMORE = '<div class="wgrid">' + ''.join(_wk(n) for n in WMORE_N) + '</div>'
