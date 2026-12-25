@@ -16,7 +16,7 @@ html .chips button{font-size:14px}
 html .guide,html .fast,html .contact,html .band,html .how li,html .sendopts,html .pc{border-radius:2px}
 html .tag{border-radius:2px}
 html .th{border-radius:0;border:0}
-@media(prefers-color-scheme:light){html .th{background:transparent;mix-blend-mode:multiply}html .pci,html .card .ph,html .cat2 .ci,html .cgrid .ci{background:var(--tile)}html .pci img,html .card .ph img,html .cat2 .ci img{mix-blend-mode:multiply}}
+html .th{background:transparent;mix-blend-mode:multiply}html .pci,html .card .ph,html .cat2 .ci,html .cgrid .ci{background:var(--tile)}html .pci img,html .card .ph img,html .cat2 .ci img{mix-blend-mode:multiply}
 html .chips2 span,html .chip{border-radius:2px}
 
 :focus-visible{outline:2px solid var(--gold);outline-offset:3px}
@@ -72,3 +72,23 @@ html .skip{position:absolute;left:-999px;top:8px;background:#fff;color:#111;padd
 html .chips:empty{min-height:44px}
 html .hide{display:none!important}
 @media(max-width:760px){html .af .dev2{font-size:13px}}
+
+/* gear: category row scrollbar on mouse devices */
+@media(hover:hover) and (pointer:fine){html .chips{scrollbar-width:thin;scrollbar-color:#cfcdc6 transparent;padding-bottom:10px}}
+/* gear: phone list view and photo pop-up */
+@media(max-width:640px){
+html .stack tr.i td:not(.c0):not(.add){position:relative;padding-left:112px}
+html .stack tr.i td:not(.c0):not(.add)::before{position:absolute;left:4px;top:2px;float:none;width:auto;white-space:nowrap}
+html .stack tr.g td{padding-left:4px}
+html body.tiles .t.std tr.g td{padding-left:0}
+html #pd .pimg{height:min(32svh,280px)}
+html #pd .acts{flex-direction:column;gap:10px}
+html #pd .acts .btn{width:100%;justify-content:center}
+}
+html #pd .pimg{background:var(--tile)}
+html #pd .pimg img{mix-blend-mode:multiply}
+/* item pages: photo fits short screens */
+@media(min-width:761px){html .item .pic{width:100%;min-height:0;max-height:max(360px,calc(100svh - 160px))}
+html .item .pic img{min-height:0;max-height:100%}}
+/* no text under 13px */
+html :is(small,.t th,.t tr.g td,.notes1,.notes1 a,.fine,.more,.asg,.sp,.tag,.dev2,.note2,.card small,.af .m){font-size:13px}

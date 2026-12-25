@@ -81,7 +81,7 @@ HEAD = '''<!DOCTYPE html>
 @font-face{font-family:"Nunito Sans";font-style:normal;font-weight:200 1000;font-display:swap;src:url(%%FONTP%%fonts/nunito-sans-latin.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 @font-face{font-family:"Nunito Fallback";src:local(Arial),local("Liberation Sans"),local(Helvetica);size-adjust:99%;ascent-override:102%;descent-override:35.7%;line-gap-override:0%}
 @font-face{font-family:"Nunito Sans";font-style:normal;font-weight:200 1000;font-display:swap;src:url(%%FONTP%%fonts/nunito-sans-peso.woff2) format("woff2");unicode-range:U+20B1}
-:root{color-scheme:light dark;--bg:light-dark(#fff,#141414);--ink:light-dark(#1f1f1f,#eeeeee);--mute:light-dark(#595959,#a8a8a8);--line:light-dark(#e6e6e6,#2c2c2c);--sand:light-dark(#f6f6f4,#1d1d1d);--pkg:light-dark(#faf8f4,#1f1e1c);--head:light-dark(#efefef,#222);--plate:#1f1f1f;--btn:light-dark(#1f1f1f,#eeeeee);--acc:#c9a45c;--btnink:light-dark(#ffffff,#111111)}
+:root{color-scheme:light;--bg:light-dark(#fff,#141414);--ink:light-dark(#1f1f1f,#eeeeee);--mute:light-dark(#595959,#a8a8a8);--line:light-dark(#e6e6e6,#2c2c2c);--sand:light-dark(#f6f6f4,#1d1d1d);--pkg:light-dark(#faf8f4,#1f1e1c);--head:light-dark(#efefef,#222);--plate:#1f1f1f;--btn:light-dark(#1f1f1f,#eeeeee);--acc:#c9a45c;--btnink:light-dark(#ffffff,#111111)}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Avenir Next",Avenir,"Nunito Sans","Nunito Fallback","Helvetica Neue",Arial,sans-serif;overflow-x:clip}
 .wrap{max-width:1120px;margin:0 auto;padding:0 max(4vw,14px)}
@@ -105,7 +105,7 @@ footer.wrap{padding-top:22px;padding-bottom:110px}
 .pc{flex:0 0 150px;scroll-snap-align:start;border:1px solid var(--line);border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:4px}.pci{aspect-ratio:1;background:#fff;border-radius:8px;display:grid;place-items:center;overflow:hidden}.pci img{width:86%;height:86%;object-fit:contain}.pc b{font-size:13px;line-height:1.25}.pc span.pp{font-size:12.5px;color:var(--mute)}.pc .ab{margin-top:4px;width:100%}@media(min-width:700px){.pc{flex-basis:176px}}
 .fth{display:inline-flex}.fth:empty{display:none}.fth img{width:28px;height:28px;border-radius:50%;object-fit:contain;background:#fff;border:2px solid var(--btn);margin-left:-9px;box-sizing:content-box}.fth img:first-child{margin-left:0}
 .stk{display:flex;width:fit-content;align-items:center;gap:6px;font-size:12px;font-weight:600;color:#2f7d4f;margin-top:3px}.stk i{width:7px;height:7px;border-radius:50%;background:#34a265;box-shadow:0 0 0 3px rgba(52,162,101,.18)}
-@media(prefers-color-scheme:dark){.stk{color:#6fcf97}}body.compact .stk{display:none}
+body.compact .stk{display:none}
 .plate .hd>img{display:none}.plate .hd{grid-template-columns:minmax(0,1fr)}
 
 /* ---------- motion ---------- */
@@ -257,8 +257,8 @@ tr.has .th,tr.has .nm b{cursor:pointer}
 .contact .row{display:flex;flex-wrap:wrap;gap:10px}
 </style>
 <section class="contact" id="contact"><h2>Talk to us</h2><p>Viber / WhatsApp: 0916 687 6334<br>Based in North Caloocan, at the northern edge of Metro Manila. Pick up from us or ask about delivery.</p><div class="row"><a class="btn" href="%%MSG%%">Message us on Messenger</a>%%XBTNS%%<a class="btn ghost" href="terms.html">Rental terms &amp; student rates</a><a class="btn ghost" href="faq.html">FAQ</a></div></section>
-%%FOOTG%%
 </main>
+%%FOOTG%%
 
 <style>
 dialog{border:0;padding:0;border-radius:12px;background:var(--bg);color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.35)}dialog::backdrop{background:rgba(0,0,0,.55)}
@@ -453,7 +453,7 @@ const FEEDS=['https://ops.arrowheadcinepoint.com/rates.csv','https://docs.google
 const getFeed=i=>fetch(FEEDS[i],{cache:'no-store'}).then(r=>r.ok?r.text():Promise.reject()).then(t=>{if(!/rate card/i.test(t.slice(0,600)))throw 0;return t}).catch(e=>i+1<FEEDS.length?getFeed(i+1):Promise.reject(e));
 const C=%%CONTACT%%;
 const PH=%%PH%%;
-function IA(ph){return 'src="'+esc(ph.t)+'"'+(ph.t2?' srcset="'+esc(ph.t)+' 1x,'+esc(ph.t2)+' 2x" width=256 height=256':'')}
+function IA(ph){return 'src="'+esc(ph.t)+'"'+(ph.t2?' srcset="'+esc(ph.t)+' 1x,'+esc(ph.t2)+' 2x" width="256" height="256"':'')}
 
 let ROWS=%%ROWS%%;
 const $=s=>document.querySelector(s);
