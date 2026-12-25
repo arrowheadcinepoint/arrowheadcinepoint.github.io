@@ -101,55 +101,14 @@ def thumb(src, w):
     return 'photos/t%d/%s' % (w, os.path.basename(base)) + ('?' + q if q else '')
 
 
-cats = []
-PREF = {'CAMERAS': 'Sony FX6 Full Kit', 'LENSES': 'DZOFilm Arles Prime Set', 'LIGHTING': 'Nanlite 1200C', 'GIMBALS AND STABILIZERS': 'DJI Ronin 2 Full Kit',
-        'VEHICLE RIGS': 'MotoCrane Radical Camera Car Package', 'VIDEO VILLAGE': 'SWIT FM215 HDR Quad Monitor', 'STANDS AND GRIP': 'C-stand',
-        'POWER': 'Toyohama 12KVA Generator', 'SOUND AND COMMUNICATION': 'Sennheiser MKH 416', 'CAMERA SUPPORT': 'Sachtler Video 20P Tripod',
-        'LIGHT SHAPING': 'Nanlite Rapid 90 Parabolic Softbox', 'FOCUS, MATTEBOXES AND FILTERS': 'Tilta Nucleus M II', 'SET UTILITIES': 'Jojen 1200W Water Haze Machine'}
-for s in SECS:
-    n = PREF.get(s['title'])
-    if not n or n not in PH: n = next((i['name'] for i in s['items'] if i['name'] in PH), None)
-    img = 'photos/crew-icon.jpg?v=6' if s['title'] == 'CREW' else (PH[n]['t'] if n else '')
-    cats.append(f'<a class="cat2" href="gear.html#c={slug(nice(s["title"]))}"><span class="ci">{f"<img src={chr(34)}{esc(thumb(img, 128))}{chr(34)} alt={chr(34)}{chr(34)} width=40 height=40 loading=lazy decoding=async>" if img else ""}</span><b>{esc(nice(s["title"]))}</b><small>{len(s["items"])} {"item" if len(s["items"]) == 1 else "items"}</small></a>')
-
-
-FEAT = ['Sony FX6 Full Kit', 'Blackmagic PYXIS 6K Full Kit', 'DZOFilm Arles Prime Set', 'DZOFilm Arcana Anamorphic Set', 'Nanlux 1200B', 'Nanlite 1200C',
-        'DJI Ronin 2 Full Kit', 'MotoCrane Radical Camera Car Package']
 byname = {i['name']: i for i in ITEMS}
 def tr90(t,n=84):
     t=t or ''
     if len(t)<=n: return t
     c=t[:n].rsplit(' ',1)[0].rstrip(' ,;:-')
     return c+'…'
-feat = []
-for n in FEAT:
-    it = byname.get(n)
-    if not it: continue
-    img = PH.get(n, {}).get('t', '')
-    feat.append(f'<a class="card" href="gear/{slug(n)}.html"><span class="ph">{f"<img src={chr(34)}{esc(thumb(img, 560))}{chr(34)}{(" srcset=" + chr(34) + esc(img) + " 1x," + esc(PH[n]["t2"]) + " 2x" + chr(34) + " width=256 height=256") if n in PH and PH[n].get("t2") and img == PH[n]["t"] else ""} alt={chr(34)}{esc(n)}{chr(34)} loading=lazy decoding=async>" if img else ""}</span><b>{esc(n)}</b><small>{esc(tr90(it["spec"] or it["inc"]))}</small><span class="pr">{esc(rate_text(it).split(" · ")[0])}</span></a>')
 
-
-# ---------- recent work (from the Instagram DP spotlight posts) ----------
-IG = 'https://www.instagram.com/arrowhead.cinepoint/'
-WORK = [
-  ('New Moon', 'Pizzabox Production', 'Daniel Roxas', 'John Lexter Laguinday', ['Blackmagic PYXIS 6K Full Kit', 'DZOFilm Arles Prime Set'], 'DUsvBkvksFO'),
-  ('Luzviminda', 'ALAMAT · FRGMNT Manila', '', 'Ian Guevara', ['Blackmagic PYXIS 6K Full Kit', 'Canon New FD Prime Set'], 'DUQMk0fEmdc'),
-  ('Masasanay Din', 'JRLDM · FRGMNT Manila', '', 'Ardan Arcega', ['Blackmagic PYXIS 6K Full Kit', 'Canon FD SSC Legacy Prime Set'], 'DUVSt4eklY4'),
-  ('Project Run', 'Sunnies Flask · Manilaman', 'Gio Puyat', 'Ardan Arcega', ['Movmax "Dana" Dolly', 'Hi-roller Stand'], 'DOnArw8kw4L'),
-  ('Ano Ba Talaga Tayo', 'The Juans · Seamless Creatives', 'John Manalo', 'Ardan Arcega', ['Blackmagic PYXIS 6K Full Kit', 'Canon FD SSC Legacy Prime Set'], 'DOaFQ9ekrgW'),
-  ('Numbers', 'KZ Tandingan · MAW Studio', 'Jaydee Alberto', 'John Lexter Laguinday', ['Sony FX6 Full Kit', 'NISI Athena Prime Set'], 'DOVMYqikjKR'),
-  ('Dilaw', 'Maki ft. Maloi · MAW Studio', 'Jaydee Alberto', 'John Lexter Laguinday', ['Sony FX6 Full Kit', 'Sigma Art Prime Set'], 'DOInjsnknu7'),
-]
-work = []
-for title, who, director, dp, gear, pid in WORK:
-    pics = ''.join(f'<a href="gear/{slug(g)}.html" title="{esc(g)}"><img src="{esc(PH[g]["t"])}" alt="{esc(g)}" width=256 height=256 loading="lazy" decoding="async"></a>' for g in gear if g in PH)
-    chips = ''.join(f'<a class="chip" href="gear/{slug(g)}.html">{esc(g.replace(" Full Kit", "").replace(" Prime Set", " primes"))}</a>' for g in gear)
-    cred = f'DP {esc(dp)}' + (f' · Dir. {esc(director)}' if director else '')
-    work.append(f'<article class="wk"><div class="wkp">{pics}</div><div class="wkb"><b>{esc(title)}</b><small>{esc(who)}</small><small>{cred}</small><div class="chips2">{chips}</div><a class="ig" href="https://www.instagram.com/p/{pid}/" rel="noopener">See the frames on Instagram →</a></div></article>')
-WORK_HTML = ('<section class="sec2"><h2>Shot on Arrowhead gear</h2><p class="sub">Recent music videos and commercials, and the kits that shot them. '
-             'DPs like Ardan Arcega, John Lexter Laguinday and Ian Guevara rent with us.</p><div class="wks">' + ''.join(work) +
-             f'</div><p class="more"><a class="btn ghost" href="{IG}" rel="noopener">More on our Instagram</a></p></section>')
-
+# ---------- home page (Home A) ----------
 n_items = len([i for i in ITEMS if i['kind'] != 'crew'])
 n_crew = len([i for i in ITEMS if i['kind'] == 'crew'])
 LD = {"@context": "https://schema.org", "@type": "LocalBusiness", "name": "Arrowhead Cinepoint Audio Visual Rental",
@@ -159,96 +118,182 @@ LD = {"@context": "https://schema.org", "@type": "LocalBusiness", "name": "Arrow
       "areaServed": "Metro Manila", "sameAs": [CONTACT['facebook']]}
 CL = json.load(open(D + 'clients.json'))
 CL_ORDER = ['Pizzabox Productions', 'Arcade', 'FR:GM:NT', 'Ilaya Ilaya', 'This Side Up', 'Pocket Media Productions', 'TBA Studios', 'Tatler Philippines', 'Eccholine', 'Equinox Manila']
-CLIENT_LOGOS = ''.join(f'<div><img src="{CL[n]["f"]}" alt="{esc(n)}" title="{esc(n)}{", Belgium production company" if n=="Eccholine" else ""}" width="{CL[n]["w"]}" height="{CL[n]["h"]}" loading="lazy"></div>' for n in CL_ORDER if n in CL)
-HOME = head('Arrowhead Cinepoint · Camera, lighting and grip rental in Metro Manila',
-            'Camera, cinema lens, lighting, grip, car rig and crew rental in Metro Manila. Live day rates, paste your tech req (gear list), and get a quote on Messenger. North Caloocan.',
-            '', extra='<script type="application/ld+json">' + json.dumps(LD, ensure_ascii=False) + '</script>') + COMMON_CSS + '''<style>
-.hero{background:var(--plate);color:#fff}.hero .wrap{padding-block:clamp(36px,7vw,84px)}
-.tag{margin:0 0 14px;color:var(--acc);font-weight:600;font-size:12.5px;letter-spacing:.08em;text-transform:uppercase}.brand{display:flex;align-items:center;gap:12px;margin-bottom:clamp(22px,4vw,40px)}.brand img{width:48px;height:auto}.brand span{font-weight:600;font-size:15px;letter-spacing:.02em}
-.hero h1{margin:0;font-size:clamp(30px,6vw,60px);line-height:1.06;font-weight:600;letter-spacing:-.02em;max-width:16ch;text-wrap:balance}
-.hero p.lead{color:#d6d6d6;font-size:clamp(15px,1.8vw,18px);max-width:620px;margin:16px 0 22px}
-.hero .cta{display:flex;flex-wrap:wrap;gap:10px}.trusted{margin:22px 0 0;color:#bdbdbd;font-size:13px;letter-spacing:.01em}.trusted b{color:#e6e6e6;font-weight:600}.hero .btn{background:#fff;color:#1f1f1f;border-color:#fff}.hero .btn.ghost{background:transparent;color:#fff;border-color:#666}
-.factsw{border-top:1px solid #333}.facts{max-width:1120px;margin-inline:auto;display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:1px;background:#333}.facts div{background:var(--plate);padding:16px max(4vw,14px)}.facts b{display:block;font-size:22px;font-weight:600}.facts span{color:#bdbdbd;font-size:13px}
-.why{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}.why div{border:1px solid var(--line);border-radius:12px;padding:16px}.why b{display:block;font-size:15.5px;margin-bottom:4px}.why p{margin:0;color:var(--mute);font-size:14px}
-.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;counter-reset:s;list-style:none;padding:0;margin:0}.steps li{counter-increment:s;background:var(--sand);border-radius:12px;padding:16px;font-size:14px}.steps li::before{content:counter(s);display:inline-grid;place-items:center;width:26px;height:26px;border-radius:99px;background:var(--acc);color:#1f1f1f;font-weight:600;margin-bottom:8px}.steps b{display:block;font-size:15px;margin-bottom:2px}
-.band{background:var(--sand);border-radius:14px;padding:clamp(18px,3vw,30px);display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px;align-items:center}.band h2{margin:0 0 6px}.band p{margin:0;color:var(--mute)}.band ul{margin:0;padding-left:18px;font-size:14px}
-.wks{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
-.wk{border:1px solid var(--line);border-radius:12px;overflow:hidden;display:flex;flex-direction:column}
-.wkp{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;background:#fff;aspect-ratio:2/1}.wkp a{display:flex;align-items:center;justify-content:center;padding:10px}.wkp img{width:100%;height:100%;object-fit:contain}
-.wkb{padding:12px 14px 14px;display:flex;flex-direction:column;gap:2px}.wkb b{font-size:16px}.wkb small{color:var(--mute);font-size:12.5px}
-.chips2{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 6px}.chip{font-size:12px;font-weight:500;border:1px solid var(--line);border-radius:99px;padding:3px 9px;text-decoration:none}.chip:hover{border-color:var(--ink)}
-.ig{font-size:12.5px;font-weight:600;margin-top:auto;padding-top:4px}
-.more{margin-top:14px}@media(max-width:700px){.pk{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:12px;margin-right:calc(-1*max(4vw,14px));padding-right:max(4vw,14px);padding-bottom:6px;scrollbar-width:none}.pk::-webkit-scrollbar{display:none}.pk .card{flex:0 0 64%;scroll-snap-align:start}}.fold summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center}.fold summary::-webkit-details-marker{display:none}.fold summary h2{margin:0 0 8px}.fold summary::after{content:'+';font-size:22px;font-weight:500;display:none;padding:0 6px}.fold summary::after{transition:transform .2s cubic-bezier(.2,.8,.2,1)}.fold[open]:not(.shut) summary::after{transform:rotate(225deg)}@media(max-width:700px){.fold summary::after{display:block}}.qband .qb{display:flex;flex-wrap:wrap;gap:8px}
-.logos{background:var(--plate);border-radius:14px;overflow:hidden;display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:1px;border:1px solid #2e2e2e;background:#2e2e2e}.logos div{display:flex;align-items:center;justify-content:center;min-height:104px;padding:22px 20px;background:var(--plate);transition:background .2s}.logos div:hover{background:#262626}.logos img{max-width:100%;max-height:44px;width:auto;height:auto;opacity:.8;transition:opacity .2s}.logos div:hover img{opacity:1}.logos div.wide img{max-height:52px}.trust .note{margin:14px 0 0;color:var(--mute);font-size:13.5px}
-.tgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}.tgrid div{border-top:2px solid var(--ink);padding-top:10px}.tgrid small{display:block;font-size:11.5px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);margin-bottom:4px}.tgrid p{margin:0;font-size:15.5px;font-weight:600;line-height:1.5}
-.films{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}.films div{background:var(--plate);color:#fff;border-radius:12px;padding:18px 16px}.films b{display:block;font-size:18px;font-weight:600}.films span{color:#bdbdbd;font-size:13.5px}
-.lead2{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px;align-items:start;border:1px solid var(--line);border-radius:14px;padding:clamp(18px,3vw,28px)}.lead2 h2{margin:0 0 6px}.lead2 p{margin:0 0 8px;color:var(--mute)}.lead2 ul{margin:0;padding-left:18px;font-size:14.5px}
-.herovid{position:relative;overflow:hidden;background:#1f1f1f;min-height:min(80vh,620px);display:flex;align-items:center}.herovid .wrap{width:100%}@media(max-width:700px){.herovid{min-height:0}}.herovid video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0}.herovid:before{content:'';position:absolute;inset:0;z-index:1;background:linear-gradient(90deg,rgba(12,12,12,.86) 0%,rgba(12,12,12,.8) 40%,rgba(12,12,12,.45) 62%,rgba(12,12,12,.08) 85%,rgba(12,12,12,0) 100%),linear-gradient(180deg,rgba(12,12,12,.2) 0%,rgba(12,12,12,.25) 55%,rgba(12,12,12,.5) 100%)}@media(max-width:700px){.herovid:before{background:linear-gradient(180deg,rgba(12,12,12,.74) 0%,rgba(12,12,12,.72) 60%,rgba(12,12,12,.8) 100%)}.hero p.tag{color:#d8b874}}.herovid .wrap{position:relative;z-index:2}.hero h1,.hero p.lead,.hero p.tag{text-shadow:0 1px 14px rgba(0,0,0,.6)}.hero p.tag{color:#d8b874}.hero p.lead{color:#e6e6e6}
-@media (prefers-reduced-motion:no-preference){
-.rv.in .grid>*,.rv.in .catg>*,.rv.in .steps>li,.rv.in .why>div,.rv.in .logos>div,.rv.in .tgrid>*{animation:stg .55s cubic-bezier(.2,.8,.2,1) backwards;animation-delay:calc(var(--i,0)*55ms)}
-@keyframes stg{from{opacity:0;transform:translateY(14px)}}
-:root{interpolate-size:allow-keywords}
+MSG = CONTACT['messenger']
+sec_slug = lambda t: slug(nice(t))
+peso_n = lambda s: int(re.sub(r'[^\d]', '', str(s)) or 0)
+
+def tile(n, lazy=True, cls=''):
+    img = thumb(PH[n]['t'], 560) if n in PH else ''
+    return f'<span class="tile {cls}">' + (f'<img src="{esc(img)}" alt="{esc(n)}" width="560" height="560"{" loading=lazy" if lazy else ""} decoding="async">' if img else '') + '</span>'
+def per_of(it):
+    t = rate_text(it).split(' · ')[0]
+    m = re.match(r'(from )?(₱[\d,]+)\s*(.*)', t)
+    return (m.group(2), m.group(3)) if m else (t, '')
+
+# categories: six groups over the rate card's sections (any section not listed falls into Grip and rigs)
+GROUPS = [('Cameras', ['cameras'], 'Blackmagic PYXIS 6K Full Kit'),
+          ('Lenses and filters', ['lenses', 'lens-adapters', 'focus-matteboxes-and-filters'], 'DZOFilm Arcana Anamorphic Set'),
+          ('Lighting', ['lighting', 'light-shaping'], 'Nanlite 720C'),
+          ('Grip and rigs', ['stands-and-grip', 'camera-support', 'set-utilities', 'expendables', 'gimbals-and-stabilizers', 'vehicle-rigs'], 'C-stand'),
+          ('Monitors, power and sound', ['video-village', 'power', 'sound-and-communication'], 'SWIT FM215 HDR Quad Monitor'),
+          ('Crew', ['crew'], '')]
+secs_by = {sec_slug(s['title']): s for s in SECS}
+placed = {x for g in GROUPS for x in g[1]}
+GROUPS = [(t, [x for x in ss if x in secs_by] + ([y for y in secs_by if y not in placed] if t == 'Grip and rigs' else []), pn) for t, ss, pn in GROUPS]
+GROUPS = [g for g in GROUPS if g[1]]
+cats_h = ''
+for t, ss, pn in GROUPS:
+    cnt = sum(len(secs_by[x]['items']) for x in ss)
+    if t == 'Crew':
+        names = [i['name'] for i in secs_by['crew']['items']]
+        want = [x for x in ['Head Crew', 'Camera Technician', 'Grip / Lighting Technician', 'DIT / Data Wrangler'] if x in names] or names[:4]
+        tl = '<span class="tile txt"><span class="t5 rl">Roles</span>' + ''.join(f'<span class="t4 rn">{esc(x)}</span>' for x in want) + '</span>'
+        lab = f'{cnt} roles'
+    else:
+        if pn not in PH: pn = next((i['name'] for x in ss for i in secs_by[x]['items'] if i['name'] in PH), '')
+        tl = tile(pn) if pn else '<span class="tile txt"><span class="t5 rl">Categories</span></span>'
+        lab = f'{cnt} items'
+    cats_h += f'<a class="cat" href="gear.html#c={",".join(ss)}">{tl}<span class="nm"><span class="t3">{esc(t)}</span><span class="t5 mut">{lab}</span></span></a>'
+
+# popular kits: the first that exist on the rate card and have a photo
+KITS = ['Sony FX6 Full Kit', 'DJI Ronin 2 Full Kit', 'DZOFilm Arles Prime Set', 'Nanlite 1200C', 'Blackmagic PYXIS 6K Full Kit', 'DZOFilm Arcana Anamorphic Set', 'Nanlux 1200B', 'MotoCrane Radical Camera Car Package']
+kit_names = [n for n in KITS if n in byname and n in PH][:4]
+kits_h = ''
+if kit_names:
+    n0 = kit_names[0]; r0, p0 = per_of(byname[n0])
+    kits_h = (f'<a class="kit1" href="gear/{slug(n0)}.html">{tile(n0, lazy=False)}<div class="tx"><h3 class="t2">{esc(n0)}</h3><p class="mut">{esc(byname[n0]["spec"] or "")}</p>'
+              f'<p class="t3">{esc(r0)} <span class="t5 mut">{esc(p0)}</span></p><span class="lnk">See this kit</span></div></a>')
+    for n in kit_names[1:]:
+        r, p = per_of(byname[n])
+        kits_h += (f'<a class="kitn" href="gear/{slug(n)}.html">{tile(n)}<span><span class="t4" style="font-weight:600;display:block">{esc(n)}</span>'
+                   f'<span class="t5 mut" style="display:block">{esc(byname[n]["spec"] or "")}</span><span class="t4" style="display:block;margin-top:4px">{esc(r)} <span class="t5 mut">{esc(p)}</span></span></span></a>')
+
+# work: published credits supplied by the owner. Kit links go to the item page when the item is still on the rate card.
+IGN = 'Ian Guevara, LPS'
+FX6, PYX = 'Sony FX6 Full Kit', 'Blackmagic PYXIS 6K Full Kit'
+SHORT = lambda n: n.replace(' Full Kit', '').replace(' Prime Set', ' primes')
+WORK2 = {
+ 1: ('Na Para Bang', 'Mariah Deborah', 'Cesca Lee, LPS', [FX6, 'Canon FD SSC Legacy Prime Set'], '50% 30%', 1),
+ 2: ('San Ka Na', 'Moira ft. Parokya Ni Edgar', 'Theo Lozada, LPS', [FX6, 'NISI Athena Prime Set', 'Canon New FD Prime Set'], '50% 14%', 1),
+ 3: ('Project Play', 'Penshoppe', IGN, [PYX, 'DZOFilm Arles Prime Set'], '50% 50%', 1),
+ 4: ('Sunnies Flask', 'Commercial', 'Ardan Arcega', [PYX, 'Canon New FD Prime Set'], '50% 50%', 1),
+ 5: ('Busy', 'Dante & Amigo', 'Ardan Arcega', [PYX, 'Canon FD SSC Legacy Prime Set'], '50% 30%', 1),
+ 6: ('Sinigang', 'ALAMAT', 'Renz Gonzales', [FX6, 'Canon New FD Prime Set', 'Canon New FD Zoom Set'], '50% 40%', 1),
+ 7: ('New Moon', 'Commercial', 'Lexter Laguinday', [PYX, 'DZOFilm Arles Prime Set'], '50% 50%', 1),
+ 8: ("Dr. Wong's", 'TVC', 'Adam Dumaguin', [FX6, 'NISI Athena Prime Set'], '50% 50%', 0),
+ 9: ('Home Credit', 'Campaign', 'Ardan Arcega', [PYX, 'DZOFilm Arles Prime Set'], '50% 50%', 1),
+ 10: ('Inspector Lutong', 'Knorr', 'Marco Limjap', [PYX], '50% 50%', 1),
 }
-#reel::-webkit-media-controls,#reel::-webkit-media-controls-start-playback-button,#reel::-webkit-media-controls-overlay-play-button{display:none!important;-webkit-appearance:none}#reel{pointer-events:none}</style></head><body>
-<section class="hero" aria-label="Arrowhead Cinepoint"><div class="herovid"><video id="reel" muted loop playsinline preload="none" poster="photos/bumper-poster.jpg" aria-hidden="true" tabindex="-1" data-m="video/arrowhead-bumper-480.mp4" data-d="video/arrowhead-bumper.mp4"></video><div class="wrap">
-<p class="tag">Where every shot hits the mark</p>
-<h1>Camera, lighting and grip rental. Crew included.</h1>
-<p class="lead">For films, commercials and music videos across Metro Manila. Based in Caloocan City, Philippines.</p>
-<div class="cta"><a class="btn" href="gear.html#paste">Got a tech req? Get a quote</a><a class="btn ghost" href="gear.html">See gear and day rates</a></div>
-<p class="trusted">Trusted by %%TRUSTED%%</p>
-</div></div>
-<script>(function(){try{var v=document.getElementById('reel');if(!v)return;var c=navigator.connection||{};
-if(matchMedia('(prefers-reduced-motion: reduce)').matches||c.saveData||/(^|-)2g$/.test(c.effectiveType||''))return;
-function go(){var s=document.createElement('source');s.src=matchMedia('(max-width:700px)').matches?v.getAttribute('data-m'):v.getAttribute('data-d');s.type='video/mp4';v.appendChild(s);v.load();var p=v.play();if(p&&p.catch)p.catch(function(){})}
-function later(){if(window.requestIdleCallback)requestIdleCallback(go,{timeout:3000});else setTimeout(go,1500)}
-if(document.readyState==='complete')later();else addEventListener('load',later)}catch(e){}})()</script>
-<div class="factsw"><div class="facts"><div><b>132+</b><span>full-unit production bookings in 2026</span></div><div><b>100+</b><span>crew deployed every month</span></div><div><b>20</b><span>shoots a month on average</span></div><div><b>''' + str(n_items) + '''</b><span>items you can rent</span></div></div></div>
-</section>
-<main class="wrap">
-<section class="sec2 band hide" id="again"><div><h2>Kumusta</h2><p id="againt"></p></div><div class="qb"><a class="btn" href="gear.html#reorder">Reorder your last list</a></div></section>
-<section class="sec2"><h2>What we rent</h2><div class="catg">''' + ''.join(cats) + '''</div></section>
-<section class="sec2 band qband"><div><h2>Got a tech req?</h2><p>Paste it, or paste a Google Sheets link from your cinematographer, and we match it to our rate card. A plain gear list works too.</p></div><div class="qb"><a class="btn" href="gear.html#paste">Paste your tech req</a> <a class="btn ghost" href="%%MSG%%">Message us</a></div></section>
-<section class="sec2 hide" id="rvh"><h2>Pick up where you left off</h2><div class="grid pk" id="rvhg"></div></section>
-<section class="sec2"><h2>Popular kits</h2><div class="grid pk">''' + ''.join(feat) + '''</div><p class="more"><a class="btn ghost" href="gear.html">Browse all gear</a></p></section>
-<section class="sec2 trust" id="productions"><details class="fold" open><summary><h2>Productions we work with</h2></summary><div class="logos">''' + CLIENT_LOGOS + '''</div></details></section>
-%%LEAD%%
-<section class="sec2"><h2>How booking works</h2><ol class="steps">
-<li><b>Build your list</b>Add gear, or paste your tech req.</li>
-<li><b>Send it to us</b>Send it to our Messenger page.</li>
-<li><b>Get your quote</b>We confirm and send your quote.</li>
-<li><b>Shoot</b>Pick up or delivery, operator included.</li>
-</ol></section>
-<section class="sec2 band"><div><h2>For production companies</h2><p>Company documents and BIR-registered invoices on request.</p></div>
-<ul><li>Rental agreement and billing statement per job</li><li>Payment by BPI bank transfer</li><li>Multi-day and package rates</li><li><a href="%%MSG%%">Request our company documents</a></li></ul></section>
-<section class="sec2 band"><div><h2>Students</h2><p>50% off equipment with a valid school ID.</p></div><div><a class="btn" href="terms.html#students">Student rates</a></div></section>
+def _wk(n):
+    t, sub, cin, kits, pos, clip = WORK2[n]
+    _alt = f'Still from {esc(t)}, shot by {esc(cin)}'
+    img = (f'<img src="work/work-{n}-s.webp" srcset="work/work-{n}-s.webp 800w, work/work-{n}.webp 1920w" sizes="(max-width:760px) 100vw, 60vw" alt="{_alt}" loading="lazy" decoding="async" style="object-position:{pos}">')
+    kh = ', '.join((f'<a class="kl" href="gear/{slug(k)}.html">{esc(SHORT(k))}</a>' if k in byname else esc(SHORT(k))) for k in kits)
+    if clip and os.path.exists(os.path.join(ROOT_DIR, f'work/work-{n}.mp4')):
+        med = img + f'<video muted loop playsinline preload="none" data-src="work/work-{n}.mp4" aria-label="Clip from {esc(t)}, shot by {esc(cin)}" style="object-position:{pos}"></video>'
+    else:
+        med = img
+    return (f'<article class="wk"><div class="shot">{med}</div><div class="meta"><h3 class="t3">{esc(t)}</h3><p class="t5 mut">{esc(sub)}</p>'
+            f'<p class="t4"><span class="mut">Cinematographer </span><b style="font-weight:600">{esc(cin)}</b></p><p class="t5 mut kline">Shot on {kh}</p></div></article>')
+WFIRST_N, WMORE_N = (2, 1, 3), (6, 4, 5, 7, 10, 9, 8)
+assert sorted(WFIRST_N + WMORE_N) == sorted(WORK2)
+WFIRST = '<div class="wgrid">' + ''.join(_wk(n) for n in WFIRST_N) + '</div>'
+WMORE = '<div class="wgrid">' + ''.join(_wk(n) for n in WMORE_N) + '</div>'
+WCOUNT = len(WORK2)
+
+PROD_URL = {'This Side Up': ('https://thissideupmanila.com/', 'website'), 'TBA Studios': ('https://www.tba.ph/', 'website'), 'Pizzabox Productions': ('https://www.pizzaboxproductions.com/', 'website'),
+            'Arcade': ('https://arcadefilmfactory.com/', 'website'), 'FR:GM:NT': ('https://www.instagram.com/frgmnt.mnl/', 'Instagram'), 'Ilaya Ilaya': ('https://www.ilayailaya.com/', 'website'),
+            'Pocket Media Productions': ('https://www.facebook.com/pmproductionsinc/', 'Facebook'), 'Tatler Philippines': ('https://www.instagram.com/tatlerphilippines/', 'Instagram')}
+import math
+def lg(n):
+    w, h = CL[n]['w'], CL[n]['h']; a = w / h; hh = min(math.sqrt(11000 / a), 76); ww = hh * a
+    if ww > 210: ww = 210; hh = ww / a
+    return f'<img src="{CL[n]["f"]}" alt="" loading="lazy" width="{ww:.0f}" height="{hh:.0f}">'
+prods_h = ''
+for n in CL_ORDER:
+    if n not in CL: continue
+    u, kind = PROD_URL.get(n, (None, ''))
+    lab = {'website': f'{n} website', 'Instagram': f'{n} on Instagram', 'Facebook': f'{n} on Facebook'}.get(kind, n)
+    if u: prods_h += f'<a class="prod" href="{esc(u)}" target="_blank" rel="noopener" aria-label="{esc(lab)}, opens in a new tab">{lg(n)}</a>'
+    else: prods_h += '<div class="prod">' + lg(n).replace('alt=""', f'alt="{esc(n)}"') + '</div>'
+
+# tech req sample: the lines are fixed, the names, rates and total come from the current rate card
+def _rate_n(it):
+    v = it['rates'][0][1] if it['kind'] == 'matrix' else it.get('rate', '')
+    return peso_n(v)
+SAMPLE = json.load(open(D + 'home_sample.json'))
+srows = []
+for r in SAMPLE['rows']:
+    if r['kind'] == 'ask': srows.append(dict(r, rate=0))
+    elif r['name'] in byname: srows.append(dict(r, rate=_rate_n(byname[r['name']])))
+sample_ok = len(srows) >= 3
+sample_h = ''
+if sample_ok:
+    rows = ''
+    for ri, r in enumerate(srows):
+        k = r['kind']; lab = {'exact': 'Exact match', 'close': 'Closest we have', 'ask': 'Needs your answer'}[k]
+        if k == 'ask': nm = 'Arrowhead will check this line'; rt = ''; why = r.get('why') or 'Not on our list'
+        else: nm = (f"{r['q']} x " if r['q'] > 1 else '') + r['name']; rt = peso(r['rate'] * r['q']); why = ''
+        rows += (f'<li class="sr{" xs" if 1 < ri < len(srows) - 1 else ""}" data-k="{k}"><span class="raw">{esc(r["raw"])}</span><span class="m nm">{esc(nm)}</span><span class="m rt">{rt}</span>'
+                 f'<span class="m tg"><i></i><span>{lab}{(" · " + esc(why)) if why else ""}</span></span></li>')
+    tot = sum(r['rate'] * r['q'] for r in srows if r['kind'] != 'ask')
+    cnt = ', '.join([f"{sum(1 for r in srows if r['kind'] == 'exact')} exact", f"{sum(1 for r in srows if r['kind'] == 'close')} close", f"{sum(1 for r in srows if r['kind'] == 'ask')} needs an answer"])
+    sample_h = (f'<div class="tqsam" id="tqsam" role="group" aria-labelledby="tqsl"><div class="sh"><b class="t5" id="tqsl">Sample result</b><span class="t5 mut">{len(srows)} lines read</span></div>'
+                f'<ol class="sl" id="tqsl2">{rows}</ol><button type="button" class="lnk more" id="tqmore" aria-expanded="false" aria-controls="tqsl2">See full sample</button>'
+                f'<div class="sum"><span class="t4">All {len(srows)} lines: {cnt}</span><b>{peso(tot)}</b></div><p class="t5 mut fine">List rate per day. Your quote is usually lower.</p></div>')
+sample_text = '\n'.join(r['raw'] for r in srows)
+tq_h = ('<section class="tqs dk" id="tech-req" aria-labelledby="tqh"><div class="wrap"><h2 class="t1" id="tqh"><span>Paste your tech req.</span> <span>See your kit.</span></h2>'
+        f'<div class="tqg{"" if sample_ok else " solo"}"><form class="tqbox" id="tqf" novalidate><label class="t4" for="tqt">Your tech req</label>'
+        '<p class="t5 mut" id="tqhelp" style="margin:0">Paste your list, cells from Excel or Google Sheets, or a Google Sheets link.</p>'
+        '<textarea id="tqt" autocomplete="off" spellcheck="false" aria-describedby="tqhelp tqs" placeholder="2 x Sony FX6&#10;Nanlite 1200C&#10;C-stands x4"></textarea>'
+        '<div class="tqact"><button class="btn" type="submit" id="tqb">Match my tech req</button>' + ('<button type="button" class="lnk" id="tqu">Use the sample list</button>' if sample_ok else '') + '</div>'
+        '<p class="pst" id="tqs" role="status"></p></form>' + sample_h + '</div></div></section>')
+
+HOME_CSS = open(D + 'home.css').read()
+HOME_JS = open(D + 'home.js').read().replace('__SAMPLE__', json.dumps(sample_text, ensure_ascii=False).replace('</', '<\\/'))
+HOME_TITLE = 'Arrowhead Cinepoint · Camera, lighting and grip rental in Metro Manila'
+HOME_DESC = 'Camera, cinema lens, lighting, grip, car rig and crew rental in Metro Manila. Live day rates, paste your tech req (gear list), and get a quote on Messenger. North Caloocan.'
+RET_JS = """<script>(function(){try{var g=function(k){try{return JSON.parse(localStorage.getItem(k)||'[]')}catch(e){return[]}},E=function(t){return String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;')};
+var rv=g('ah_rv');if(rv.length){document.getElementById('rvhg').innerHTML=rv.slice(0,4).map(function(x){return '<a class="kitn" href="gear/'+E(x.s)+'.html"><span class="tile">'+(x.t?'<img src="'+E(x.t)+'" alt="'+E(x.n)+'" loading="lazy" width="560" height="560">':'')+'</span><span><span class="t4" style="font-weight:600;display:block">'+E(x.n)+'</span><span class="t4" style="display:block;margin-top:4px">'+E(x.p)+'</span></span></a>'}).join('');document.getElementById('rvh').classList.remove('hide')}
+var h=g('ah_hist');if(h.length){var r=h[0],n=r.c.reduce(function(a,x){return a+(x[2]||1)},0),d=new Date(r.d).toLocaleDateString('en-PH',{month:'short',day:'numeric'});var fm=g('ah_form'),nm=String((fm&&fm.f_name)||'').trim().split(/\\s+/)[0].slice(0,20);if(nm)document.getElementById('againh').textContent='Kumusta, '+nm;document.getElementById('againt').textContent='Welcome back. '+(r.p?r.p+' · ':'')+'Your last list: '+n+(n===1?' item':' items')+', sent '+d+'.';document.getElementById('again').classList.remove('hide')}}catch(e){}})()</script>
+<script>{const h=location.hash;if(/^#(l|list|add|c|q)=/.test(h))location.replace('gear.html'+h)}</script>"""
+HOME = head(HOME_TITLE, HOME_DESC, '', extra='<script type="application/ld+json">' + json.dumps(LD, ensure_ascii=False) + '</script>') + '<style>' + HOME_CSS + '</style></head><body class="dk">\n' + G['nav_html']('', work=True) + f'''
+<main>
+<section class="dk" aria-label="Arrowhead Cinepoint reel"><div class="reel"><video id="reel" muted loop playsinline preload="none" poster="photos/bumper-poster.jpg" aria-label="Arrowhead Cinepoint reel, no sound"></video></div>
+<div class="band"><div class="wrap"><div class="row"><h1 class="t1">Camera, lighting and grip. Crew included.</h1>
+<div class="side"><p class="mut">For films, commercials and music videos across Metro Manila. Based in Caloocan City.</p>
+<div class="acts"><a class="btn" href="#tech-req" id="hbtn">Paste your tech req</a><a class="lnk" href="gear.html">See gear and day rates</a></div>
+<button class="pause" id="pz" aria-pressed="false">Pause reel</button></div></div></div></div></section>
+<section class="dk hide" id="again" aria-label="Welcome back"><div class="wrap"><div><h2 class="t3" id="againh">Kumusta</h2><p class="mut" id="againt"></p></div><a class="btn" href="gear.html#reorder">Reorder your last list</a></div></section>
+
+<section class="sx dk" id="work"><div class="wrap"><h2 class="t2">Shot on Arrowhead gear</h2><p class="mut wsub">Recent projects and the cinematographers who shot them.</p>
+<div class="wctl"><button class="pause" id="wpz" aria-pressed="false">Pause clips</button><span class="t5 mut" id="whint"><span class="hd2">Hover over a project to play its clip.</span><span class="hm2">The clip nearest the middle of your screen plays.</span></span></div>
+<div class="wrows" id="wrows">{WFIRST}<div id="wmore" hidden>{WMORE}</div></div>
+<button type="button" class="lnk wbtn" id="wall" aria-expanded="false" aria-controls="wmore" data-n="{WCOUNT}">See all {WCOUNT} projects</button></div></section>
+
+{tq_h}
+
+<section class="sx dk" id="productions"><div class="wrap"><h2 class="t2">Productions who trust us</h2><p class="mut psub">Film, commercial and music video teams that rent from Arrowhead. Select a logo to visit their page.</p><div class="prods">{prods_h}</div></div></section>
+
+<section class="aws dk" aria-labelledby="awh"><div class="wrap"><h2 class="sro" id="awh">Awards and 2026 numbers</h2><ul class="awl"><li class="t2">Best Cinematographer, Cinemalaya 2026</li><li class="t2">Best Screenplay, FAMAS 2025</li><li class="t2">Film Ambassador of the Philippines, 2022</li></ul><p class="t4 mut awn">Arrowhead is led by cinematographer Adam Dumaguin.</p>
+<ul class="qn" aria-label="Arrowhead in numbers"><li><b class="t3">132+</b><span class="t5 mut">full-unit production bookings in 2026</span></li><li><b class="t3">100+</b><span class="t5 mut">crew deployed every month</span></li><li><b class="t3">20</b><span class="t5 mut">shoots a month on average</span></li><li><b class="t3">{n_items}</b><span class="t5 mut">items on the rate card</span></li><li><b class="t3">{n_crew}</b><span class="t5 mut">crew roles</span></li></ul></div></section>
+
+<section class="sx dk"><div class="wrap"><h2 class="t2">What we rent</h2><div class="cats">{cats_h}</div><p class="allc"><a class="lnk" href="gear.html">All {len(SECS)} categories: {n_items} items and {n_crew} crew roles</a></p></div></section>
+
+<section class="sx dk hide" id="rvh" style="padding-top:0"><div class="wrap"><h2 class="t2">Pick up where you left off</h2><div class="rvg" id="rvhg"></div></div></section>
+
+<section class="sx dk" style="padding-top:0"><div class="wrap"><h2 class="t2">Popular kits</h2><div class="kits">{kits_h}</div></div></section>
+
+<section class="sx dk" style="padding-top:0"><div class="wrap"><div class="info">
+<div><h3 class="t3">How booking works</h3><ol><li>Build your list, or paste your tech req.</li><li>Send it to our Messenger page.</li><li>We confirm and send your quote.</li><li>Pick up or delivery, operator included.</li></ol></div>
+<div><h3 class="t3">For production companies</h3><ul><li>Company documents and BIR-registered invoices on request.</li><li>Rental agreement and billing statement per job.</li><li>Payment by BPI bank transfer.</li><li>Multi-day and package rates.</li></ul><a class="lnk" href="{MSG}">Request our company documents</a></div>
+<div><h3 class="t3">Students</h3><p>50% off equipment with a valid school ID.</p><a class="lnk" href="terms.html#students">Student rates</a></div></div></div></section>
+
+<section class="treq dk" id="treq" aria-label="Paste your tech req"><div class="wrap"><p class="t3 treqh">Have a list? We'll match it.</p><div class="acts"><a class="btn" href="gear.html#paste">Paste your tech req</a><a class="lnk" href="{MSG}">Or message us</a></div></div></section>
 </main>
-<style>.foot3{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:13px;margin-top:34px}.foot3 a{color:var(--mute);padding:9px 0}.foot3+.foot2{margin-top:22px}</style><nav class="foot3 wrap" aria-label="Rental guides"><a href="camera-rental-manila.html">Camera rental</a><a href="cinema-lens-rental-philippines.html">Lens rental</a><a href="lighting-equipment-rental-manila.html">Lighting rental</a><a href="grip-equipment-rental-philippines.html">Grip rental</a><a href="gimbal-rental-manila.html">Gimbal rental</a><a href="video-village-rental-manila.html">Video village</a><a href="camera-crew-rental-philippines.html">Crew</a></nav>
-<footer class="wrap foot2"><span>Arrowhead Cinepoint Audio Visual Rental · Caloocan City, Metro Manila</span><a href="gear.html">Gear &amp; rates</a><a href="terms.html">Rental terms</a><a href="terms.html#privacy">Privacy</a><a href="faq.html">FAQ</a><a href="%%MSG%%">Messenger</a><a href="''' + esc(CONTACT['facebook']) + '''">Facebook</a><a href="https://www.instagram.com/arrowhead.cinepoint/">Instagram</a><small class="dev2">© 2026 Arrowhead Cinepoint Audio Visual Rental. All rights reserved. Website developed by Adam Dumaguin in New Zealand, 2026</small></footer>
-<script>try{if(matchMedia('(max-width:700px)').matches)document.querySelectorAll('details.fold').forEach(d=>d.open=false)}catch(e){}</script>
-<script>try{if(location.hash==='#productions'){const d=document.querySelector('#productions details');if(d)d.open=true}}catch(e){}</script>
-<script>{const h=location.hash;if(/^#(l|list|add|c|q)=/.test(h))location.replace('gear.html'+h)}</script>
-<script>(function(){var rm=matchMedia('(prefers-reduced-motion: reduce)').matches;
-document.querySelectorAll('.grid,.catg,.steps,.why,.logos,.tgrid,.facts').forEach(function(c){Array.prototype.forEach.call(c.children,function(k,i){k.style.setProperty('--i',Math.min(i,9))})});
-})()</script>
-<script>(function(){try{var g=function(k){try{return JSON.parse(localStorage.getItem(k)||'[]')}catch(e){return[]}},E=function(t){return String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;')};
-var rv=g('ah_rv');if(rv.length){document.getElementById('rvhg').innerHTML=rv.slice(0,4).map(function(x){return '<a class="card" href="gear/'+E(x.s)+'.html"><span class="ph">'+(x.t?'<img src="'+E(x.t)+'" alt="" loading="lazy">':'')+'</span><b>'+E(x.n)+'</b><span class="pr">'+E(x.p)+'</span></a>'}).join('');document.getElementById('rvh').classList.remove('hide')}
-var h=g('ah_hist');if(h.length){var r=h[0],n=r.c.reduce(function(a,x){return a+(x[2]||1)},0),d=new Date(r.d).toLocaleDateString('en-PH',{month:'short',day:'numeric'});var fm=g('ah_form'),nm=String((fm&&fm.f_name)||'').trim().split(/\\s+/)[0].slice(0,20);if(nm)document.querySelector('#again h2').textContent='Kumusta, '+nm;document.getElementById('againt').textContent='Welcome back. '+(r.p?r.p+' · ':'')+'Your last list: '+n+(n===1?' item':' items')+', sent '+d+'.';document.getElementById('again').classList.remove('hide')}}catch(e){}})()</script>
-</body></html>'''
-LEAD_HTML = ('<section class="sec2 lead2"><div><h2>Run by filmmakers</h2><p>Arrowhead is led by cinematographer and filmmaker Adam Dumaguin, '
-  'with a team that is on set every week. We prepare each package the way we would want it on our own shoots.</p></div>'
-  '<div><p style="font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase">Recognition</p><ul>'
-  '<li>Best Cinematographer, Cinemalaya 2026</li><li>Best Screenplay, FAMAS 2025</li><li>Film Ambassador of the Philippines, 2022</li></ul></div></section>\n')
-TRUST_N = [n for n in CL_ORDER if n in CL and n not in ('Eccholine', 'Equinox Manila')][:5]
-HOME = HOME.replace('%%TRUSTED%%', ' · '.join(f'<b>{esc(n)}</b>' for n in TRUST_N))
-try: QUOTES = json.load(open(D + 'testimonials.json'))
-except Exception: QUOTES = []
-if QUOTES:
-    qh = ''.join(f'<figure class="tq"><blockquote>{esc(q["quote"])}</blockquote><figcaption><b>{esc(q["name"])}</b>{(", " + esc(q["role"])) if q.get("role") else ""}</figcaption></figure>' for q in QUOTES[:3])
-    HOME = HOME.replace('%%LEAD%%', '<section class="sec2"><h2>What clients say</h2><div class="tqs">' + qh + '</div></section>\n%%LEAD%%', 1)
-    HOME = HOME.replace('.more{margin-top:14px}', '.more{margin-top:14px}.tqs{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}.tq{margin:0;border:1px solid var(--line);border-top:2px solid var(--acc);border-radius:12px;padding:18px}.tq blockquote{margin:0 0 12px;font-size:16px;line-height:1.5}.tq figcaption{font-size:13px;color:var(--mute)}.tq figcaption b{color:var(--ink)}', 1)
-HOME = HOME.replace('%%LEAD%%', LEAD_HTML)
-open(D + 'web/index.html', 'w').write(fill(HOME, 'Arrowhead Cinepoint · Camera, lighting and grip rental in Metro Manila',
-     'Camera, cinema lens, lighting, grip, car rig and crew rental in Metro Manila. Live day rates, paste your tech req (gear list), and get a quote on Messenger. North Caloocan.', ''))
+%%FOOT%%
+''' + RET_JS + HOME_JS + '</body></html>'
+open(D + 'web/index.html', 'w').write(fill(HOME, HOME_TITLE, HOME_DESC, '', motion=False))
 
 # ---------- one page per item ----------
 SUGP = [('PYXIS|FX6', ['DZOFilm Arles Prime Set', 'Tilta Nucleus M II', 'Tilta Mirage Mattebox Full Kit', '188Wh V-mount Battery', 'Accsoon CineView SDI Transmitter']), ('Prime Set|Zoom Set|Anamorphic Set', ['Tilta Nucleus M II', 'Tilta Mirage Mattebox Full Kit', 'Vaxis Black Mist Set']), ('Mattebox', ['Vaxis Black Mist Set', 'Vaxis Pure Mist Set', 'Neewer 4x5.65 ND Filter Kit']), ('Ronin 2 Full Kit', ['Ronin 2 Stand', 'Accsoon CineView SDI Transmitter']), ('RS4 Pro|RS3 Pro', ['Tilta Nucleus Nano II', 'Accsoon CineView HDMI Transmitter', 'Ronin RS4 / RS3 Stand']), ('Jimmy Jib', ['Sandbag', 'Accsoon CineView SDI Transmitter']), ('Nanlux 1200B|Nanlite 1200C|Nanlite 720|Nanlite 500', ['Hi-roller Stand', 'Nanlite Rapid 90 Parabolic Softbox', 'Nanlite Fresnel', 'Sandbag']), ('Nanlite 300|Nanlite 120|Nanlite 60B', ['C-stand', 'Lantern Softbox', 'Nanlite Fresnel', 'Sandbag']), ('Butterfly|Tubular Frame', ['Hi-roller Stand', 'Sandbag']), ('Playback', ['Foldable VTR Cart', 'Production Cart, Medium (1.5x3ft)']), ('Sennheiser|AT875R', ['Carbon Fiber Boom Pole', 'TASCAM Portacapture X8 Recorder']), ('TASCAM', ['Deity TC-1 Timecode']), ('Generator', ['30m Generator Cable', 'Straight Cable Extension', '15m Extension Reel']), ('Oil Haze', ['Haze Liquid (Oil)']), ('Water Haze', ['Haze Liquid (Water)'])]
@@ -262,8 +307,8 @@ def together(n):
 def card_h(x):
     nm = x['name']
     im = ('<img src="' + esc('../' + PH[nm]['t']) + '" alt="" loading=lazy>') if nm in PH else ''
-    return f'<a class="card" href="{slug(nm)}.html"><span class="ph">{im}</span><b>{esc(nm)}</b><span class="pr">{esc(rate_text(x).split(" · ")[0])}</span></a>'
-RV_JS = """<script>(function(){var c=%CUR%;try{var k='ah_rv',l=JSON.parse(localStorage.getItem(k)||'[]').filter(function(x){return x.s!==c.s}),show=l.slice(0,4);l.unshift(c);localStorage.setItem(k,JSON.stringify(l.slice(0,12)));if(!show.length)return;var E=function(t){return String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;')};document.getElementById('rvg').innerHTML=show.map(function(x){return '<a class="card" href="'+E(x.s)+'.html"><span class="ph">'+(x.t?'<img src="../'+E(x.t)+'" alt="" loading="lazy">':'')+'</span><b>'+E(x.n)+'</b><span class="pr">'+E(x.p)+'</span></a>'}).join('');document.getElementById('rv').classList.remove('hide')}catch(e){}})()</script>"""
+    return f'<a class="card" href="{slug(nm)}.html">{('<span class="ph">' + im + '</span>') if im else ''}<b>{esc(nm)}</b><span class="pr">{esc(rate_text(x).split(" · ")[0])}</span></a>'
+RV_JS = """<script>(function(){var c=%CUR%;try{var k='ah_rv',l=JSON.parse(localStorage.getItem(k)||'[]').filter(function(x){return x.s!==c.s}),show=l.slice(0,4);l.unshift(c);localStorage.setItem(k,JSON.stringify(l.slice(0,12)));if(!show.length)return;var E=function(t){return String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;')};document.getElementById('rvg').innerHTML=show.map(function(x){return '<a class="card" href="'+E(x.s)+'.html">'+(x.t?'<span class="ph"><img src="../'+E(x.t)+'" alt="" loading="lazy"></span>':'')+'<b>'+E(x.n)+'</b><span class="pr">'+E(x.p)+'</span></a>'}).join('');document.getElementById('rv').classList.remove('hide')}catch(e){}})()</script>"""
 def rv_html(n, sl, it):
     cur = json.dumps({'n': n, 's': sl, 't': PH.get(n, {}).get('t', ''), 'p': rate_text(it).split(' · ')[0]}, ensure_ascii=False).replace('</', '<\\/')
     return '<section class="sec2 hide" id="rv"><h2>Recently viewed</h2><div class="grid" id="rvg"></div></section>' + RV_JS.replace('%CUR%', cur)
@@ -286,7 +331,7 @@ for it in ITEMS:
                      "url": SITE + 'gear/' + s + '.html', "seller": {"@type": "Organization", "name": "Arrowhead Cinepoint Audio Visual Rental"}}}
     if img: ld['image'] = SITE + img.replace('../', '').split('?')[0]
     sib = [x for x in ITEMS if x['sec'] == it['sec'] and x['name'] != n and x['kind'] != 'crew'][:4]
-    sibh = ''.join(f'<a class="card" href="{slug(x["name"])}.html"><span class="ph">{("<img src=" + chr(34) + esc("../" + PH[x["name"]]["t"]) + chr(34) + " alt=" + chr(34) + chr(34) + " loading=lazy>") if x["name"] in PH else ""}</span><b>{esc(x["name"])}</b><span class="pr">{esc(rate_text(x).split(" · ")[0])}</span></a>' for x in sib)
+    sibh = ''.join(f'<a class="card" href="{slug(x["name"])}.html">{("<span class=" + chr(34) + "ph" + chr(34) + "><img src=" + chr(34) + esc("../" + PH[x["name"]]["t"]) + chr(34) + " alt=" + chr(34) + chr(34) + " loading=lazy></span>") if x["name"] in PH else ""}<b>{esc(x["name"])}</b><span class="pr">{esc(rate_text(x).split(" · ")[0])}</span></a>' for x in sib)
     rows = []
     if it['kind'] == 'matrix': rows += [(l, peso(p) + ' per day') for l, p in it['rates']]
     else: rows.append(('Rate', rate_text(it)))
@@ -304,19 +349,18 @@ for it in ITEMS:
 .item h1{margin:0;font-size:clamp(24px,3.6vw,36px);line-height:1.1;font-weight:600}.item .spec{color:var(--mute);margin:8px 0 14px}
 .item table{width:100%;border-collapse:collapse;font-size:14px;margin:6px 0 16px}.item th{text-align:left;color:var(--mute);font-weight:500;width:38%;padding:8px 8px 8px 0;vertical-align:top;border-bottom:1px solid var(--line)}.item td{padding:8px 0;border-bottom:1px solid var(--line)}
 .item .acts{display:flex;flex-wrap:wrap;gap:10px}.fine{font-size:12.5px;color:var(--mute);margin-top:12px}
-@media(max-width:760px){.item{grid-template-columns:1fr}}
+@media(max-width:760px){.item{grid-template-columns:1fr}}.item.nopic{grid-template-columns:1fr;max-width:760px}
 </style></head><body>
 <main class="wrap">
 <p class="crumb"><a href="../">Home</a> › <a href="../gear.html#c=''' + slug(secname) + '''">''' + esc(secname) + '''</a> › ''' + esc(n) + '''</p>
-<div class="item"><div class="pic">''' + (f'<img src="{esc(img)}" alt="{esc(n)}">' if img else '') + '''</div>
+<div class="item''' + ('' if img else ' nopic') + '''">''' + (f'<div class="pic"><img src="{esc(img)}" alt="{esc(n)}"></div>' if img else '') + '''
 <div><h1>''' + esc(n) + '''</h1>''' + (f'<p class="spec">{esc(it["spec"])}</p>' if it['spec'] else '') + '''
 <table>''' + tbl + '''</table>
 <div class="acts"><a class="btn" href="../gear.html#add=''' + hc(n) + '''">Add to my list</a><a class="btn ghost" href="%%MSG%%">Ask on Messenger</a></div>
 <p class="fine">Day rate per 14-hour shoot day in Philippine Peso. Package and multi-day discounts apply. Students get 50% off equipment. Product photo for reference.</p></div></div>
 ''' + (('<section class="sec2"><h2>Rented together</h2><div class="grid">' + ''.join(card_h(byname[m]) for m in together(n)) + '</div></section>') if together(n) else '') + (f'<section class="sec2"><h2>More in {esc(secname)}</h2><div class="grid">{sibh}</div></section>' if sibh else '') + rv_html(n, s, it) + '''
 </main>
-<style>.foot3{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:13px;margin-top:34px}.foot3 a{color:var(--mute);padding:9px 0}.foot3+.foot2{margin-top:22px}</style><nav class="foot3 wrap" aria-label="Rental guides"><a href="../camera-rental-manila.html">Camera rental</a><a href="../cinema-lens-rental-philippines.html">Lens rental</a><a href="../lighting-equipment-rental-manila.html">Lighting rental</a><a href="../grip-equipment-rental-philippines.html">Grip rental</a><a href="../gimbal-rental-manila.html">Gimbal rental</a><a href="../video-village-rental-manila.html">Video village</a><a href="../camera-crew-rental-philippines.html">Crew</a></nav>
-<footer class="wrap foot2"><span>Arrowhead Cinepoint Audio Visual Rental · Caloocan City, Metro Manila</span><a href="../gear.html">Gear &amp; rates</a><a href="../terms.html">Rental terms</a><a href="../terms.html#privacy">Privacy</a><a href="../faq.html">FAQ</a><small class="dev2">© 2026 Arrowhead Cinepoint Audio Visual Rental. All rights reserved. Website developed by Adam Dumaguin in New Zealand, 2026</small></footer>
+%%FOOT%%
 </body></html>'''
     _h = fill(page, f'{n} rental · Arrowhead Cinepoint', desc, f'gear/{s}.html')
     _pj = PJ.get(n, {}).get('img', '')
@@ -444,7 +488,7 @@ for L in LAND:
             n = it['name']; s2 = slug(n); ph = PH.get(n)
             im = f'<img src="{esc(ph["t"])}" alt="{esc(n)}" width=256 height=256 loading="lazy" decoding="async">' if ph else ''
             sub = esc(tr90(it['spec'] or it['inc'],110))
-            g += f'<a class="card" href="gear/{s2}.html"><span class="ph">{im}</span><b>{esc(n)}</b><small>{sub}</small><span class="pr">{esc(rate_text(it).split(" · ")[0])}</span></a>'
+            g += f'<a class="card" href="gear/{s2}.html">{('<span class="ph">' + im + '</span>') if im else ''}<b>{esc(n)}</b><small>{sub}</small><span class="pr">{esc(rate_text(it).split(" · ")[0])}</span></a>'
         cards.append(f'<section class="sec2"><h2>{esc(nice(sec["title"]))}</h2><div class="grid">{g}</div></section>')
     pts = ''.join(f'<div><b>{esc(h)}</b><p>{p}</p></div>' for h, p in L['pts'])
     faq = ''.join(f'<details><summary>{esc(q)}</summary><p>{esc(a)}</p></details>' for q, a in L['faq'])
@@ -467,8 +511,7 @@ for L in LAND:
 <section class="sec2 faq2"><h2>Questions</h2>''' + faq + '''<p style="margin-top:14px">Day rates are per 14-hour shoot day in Philippine Peso. Students get 50% off equipment. See the <a href="terms.html">rental terms</a>.</p></section>
 ''' + (f'<section class="sec2"><h2>Also on the rate card</h2><div class="chips3">{also}</div></section>' if also else '') + '''
 </main>
-<style>.foot3{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:13px;margin-top:34px}.foot3 a{color:var(--mute);padding:9px 0}.foot3+.foot2{margin-top:22px}</style><nav class="foot3 wrap" aria-label="Rental guides"><a href="camera-rental-manila.html">Camera rental</a><a href="cinema-lens-rental-philippines.html">Lens rental</a><a href="lighting-equipment-rental-manila.html">Lighting rental</a><a href="grip-equipment-rental-philippines.html">Grip rental</a><a href="gimbal-rental-manila.html">Gimbal rental</a><a href="video-village-rental-manila.html">Video village</a><a href="camera-crew-rental-philippines.html">Crew</a></nav>
-<footer class="wrap foot2"><span>Arrowhead Cinepoint Audio Visual Rental · Caloocan City, Metro Manila</span><a href="gear.html">Gear &amp; rates</a><a href="terms.html">Rental terms</a><a href="terms.html#privacy">Privacy</a><a href="faq.html">FAQ</a><small class="dev2">© 2026 Arrowhead Cinepoint Audio Visual Rental. All rights reserved. Website developed by Adam Dumaguin in New Zealand, 2026</small></footer>
+%%FOOT%%
 </body></html>'''
     open(D + 'web/' + L['slug'] + '.html', 'w').write(fill(page, L['mt'], L['desc'], L['slug'] + '.html'))
     landing_pages.append(L['slug'] + '.html')

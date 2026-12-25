@@ -1,0 +1,55 @@
+/* ---------- Home A skin: shared by every page. Colours, type, buttons, header, footer. ---------- */
+:root{--bg:light-dark(#f5f4f0,#0d0d0c);--ink:light-dark(#161614,#ecebe7);--mute:light-dark(#66655f,#8f8d87);--line:light-dark(rgba(22,22,20,.16),rgba(236,235,231,.16));--sand:light-dark(#ebe9e3,#151513);--pkg:light-dark(#ebe9e3,#151513);--head:light-dark(#ebe9e3,#1a1a18);--btn:light-dark(#161614,#ecebe7);--btnink:light-dark(#f5f4f0,#0d0d0c);--acc:#c9ae77;--gold:#c9ae77;--tile:#e6e5e1;
+--ease-out:cubic-bezier(.23,1,.32,1);--ease-drawer:cubic-bezier(.32,.72,0,1);
+--t1:clamp(40px,5.55vw,80px);--t2:clamp(28px,3.06vw,44px);--t3:clamp(20px,1.67vw,24px);--t4:16px;--t5:13px;--pad:clamp(20px,4vw,56px)}
+body{font-size:16px;line-height:1.5}
+.wrap{max-width:1600px;padding-inline:var(--pad)}
+.sec h2,.cats h2{font-size:var(--t3);letter-spacing:-.01em}
+/* buttons: flat, square, one weight */
+html .btn{border-radius:2px;min-height:52px;padding:10px 28px;font-size:16px;line-height:1;transition:transform .16s var(--ease-out),opacity .16s}
+html .btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+html .btn:active{transform:scale(.97)}
+html .ab{border-radius:2px;border:1px solid var(--ink);font-size:14px}html .ab.on{border-color:var(--btn)}
+html .stp{border-radius:2px}html .stp button{border-radius:2px}
+html .chips button,html .vw button,html .vc,html .cgrid button,html .card,html .cat2{border-radius:2px}
+html .chips button{font-size:14px}
+html .guide,html .fast,html .contact,html .band,html .how li,html .sendopts,html .pc{border-radius:2px}
+html .tag{border-radius:2px}
+html .th{border-radius:0;border:0}
+@media(prefers-color-scheme:light){html .th{background:transparent;mix-blend-mode:multiply}html .pci,html .card .ph,html .cat2 .ci,html .cgrid .ci{background:var(--tile)}html .pci img,html .card .ph img,html .cat2 .ci img{mix-blend-mode:multiply}}
+html .chips2 span,html .chip{border-radius:2px}
+
+:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+/* page title band (gear, terms, FAQ): paper, not a dark plate */
+html .plate{background:transparent;color:var(--ink)}
+html .plate .hd{padding-block:clamp(28px,4vw,56px) clamp(12px,2vw,24px)}
+html .plate h1{font-size:var(--t2);line-height:1.08;letter-spacing:-.02em;font-weight:600}
+html .plate p{color:var(--mute);font-size:16px}
+html .plate .links a{border-color:var(--line);color:var(--ink);border-radius:2px}html .plate .links a.pri{background:var(--btn);color:var(--btnink);border-color:var(--btn)}
+/* header and drawer */
+.ah{background:#0d0d0c;color:#ecebe7;height:64px;position:relative;z-index:50}
+.ah .wrap{display:flex;align-items:center;justify-content:space-between;height:100%}
+.ah .home{display:flex;align-items:center;gap:12px;text-decoration:none;font-weight:600;min-height:44px;color:#ecebe7}
+.ah .home img{width:34px;height:auto}
+.ah nav{display:flex;gap:28px}.ah nav a{text-decoration:none;font-weight:500;padding:12px 0;color:#ecebe7;min-height:44px;min-width:44px;justify-content:center;display:inline-flex;align-items:center}
+.ah nav a:hover{text-decoration:underline;text-decoration-color:var(--gold);text-underline-offset:.3em}
+.ah nav a[aria-current=page]{text-decoration:underline;text-decoration-color:var(--gold);text-underline-offset:.3em;text-decoration-thickness:2px}
+.mbtn{display:none;background:none;border:0;color:#ecebe7;font-weight:600;font-size:16px;line-height:1;font-family:inherit;min-height:44px;padding:0 4px;cursor:pointer}
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.6);opacity:0;pointer-events:none;transition:opacity .2s var(--ease-out);z-index:70}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(86vw,340px);background:#0d0d0c;color:#ecebe7;z-index:71;transform:translateX(100%);transition:transform .26s var(--ease-drawer);padding:12px 24px;display:flex;flex-direction:column;visibility:hidden}
+.drawer.open{transform:none;visibility:visible}.scrim.open{opacity:1;pointer-events:auto}
+.drawer .x{align-self:flex-end}.drawer a{font-size:var(--t3);font-weight:600;text-decoration:none;padding:16px 0;border-bottom:1px solid rgba(236,235,231,.16);color:#ecebe7}
+@media(max-width:900px){.ah nav{display:none}.mbtn{display:block}}
+@media(prefers-reduced-motion:reduce){.drawer,.scrim,.btn{transition:none}}
+/* footer */
+.af{background:#0d0d0c;color:#ecebe7;margin-top:clamp(40px,6vw,88px)}
+.af .wrap{padding-block:48px 96px;display:flex;flex-wrap:wrap;gap:12px 28px;border-top:1px solid rgba(236,235,231,.16)}
+.af .fr{display:flex;flex-wrap:wrap;gap:0 24px;flex-basis:100%;align-items:center}
+.af .fr>span{min-height:44px;min-width:44px;justify-content:center;display:inline-flex;align-items:center}
+.af a{display:inline-flex;align-items:center;min-height:44px;font-size:13px;color:#ecebe7}
+.af .m{color:#8f8d87;font-size:13px}.af .dev2{flex-basis:100%;color:#8f8d87;font-size:12px}
+footer.af{margin:clamp(40px,6vw,88px) 0 0;padding:0;border:0;color:#ecebe7}
+
+html .item .pic{border-radius:2px;background:#e6e5e1;border-color:transparent}
+html .item .pic img{mix-blend-mode:multiply}
+html .card:not(:has(.ph)){align-self:start}

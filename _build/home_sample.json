@@ -1,0 +1,46 @@
+{
+ "rows": [
+  {
+   "raw": "Sony FX6 camera kit",
+   "kind": "exact",
+   "name": "Sony FX6 Full Kit",
+   "q": 1,
+   "why": ""
+  },
+  {
+   "raw": "Nanlite 1200C x2",
+   "kind": "exact",
+   "name": "Nanlite 1200C",
+   "q": 2,
+   "why": ""
+  },
+  {
+   "raw": "C-stands x4",
+   "kind": "exact",
+   "name": "C-stand",
+   "q": 4,
+   "why": ""
+  },
+  {
+   "raw": "12x12 butterfly frame",
+   "kind": "exact",
+   "name": "12x12 Butterfly",
+   "q": 1,
+   "why": ""
+  },
+  {
+   "raw": "Anamorphic lens set",
+   "kind": "close",
+   "name": "DZOFilm Arcana Anamorphic Set",
+   "q": 1,
+   "why": "Our anamorphic set, PL mount"
+  },
+  {
+   "raw": "Wireless video transmitter",
+   "kind": "ask",
+   "name": null,
+   "q": 1,
+   "why": "Wireless video: Arrowhead will confirm. Closest we have: our Accsoon CineView transmitters"
+  }
+ ]
+}

@@ -1,4 +1,4 @@
-import json, base64, io, os, re
+import json, base64, io, os, re, html
 from datetime import datetime
 from zoneinfo import ZoneInfo
 from PIL import Image
@@ -99,51 +99,20 @@ a{color:inherit}
 .links a:hover{border-color:#fff}@media(max-width:600px){.hd{align-items:start}.plate img{width:44px;margin-top:4px}.links{gap:6px}.links a{min-height:44px;padding:6px 14px;font-size:12.5px;display:inline-flex;align-items:center}}.links a:focus-visible{outline:2px solid #fff;outline-offset:2px}
 footer{margin:44px 0 0;padding:22px 0 110px;border-top:1px solid var(--line);color:var(--mute);font-size:13px}
 footer.wrap{padding-top:22px;padding-bottom:110px}
-.topnav{background:#141414;color:#fff;border-bottom:1px solid #2a2a2a}
-.topnav .wrap{display:flex;align-items:center;gap:10px 18px;min-height:58px;padding-block:8px}
-.topnav .logo{display:flex;align-items:center;gap:10px;color:#fff;text-decoration:none;font-weight:600;font-size:14.5px;white-space:nowrap;margin-right:auto}.topnav .logo img{width:30px;height:auto}
-.topnav nav{display:flex;align-items:center;gap:4px;overflow-x:auto;scrollbar-width:none}.topnav nav::-webkit-scrollbar{display:none}
-.topnav nav a{flex:none;color:#d8d8d8;text-decoration:none;font-weight:500;font-size:13.5px;padding:8px 12px;border-radius:99px;white-space:nowrap}
-.topnav nav a:hover{color:#fff;background:#262626}.topnav nav a[aria-current=page]{color:#fff;background:#2e2e2e}
-.topnav a.msg{flex:none;background:#fff;color:#141414;text-decoration:none;font-weight:600;font-size:13.5px;padding:8px 14px;border-radius:99px;white-space:nowrap}
-@media(max-width:640px){.topnav .wrap{flex-wrap:wrap;gap:6px;padding-block:10px}.topnav .logo{font-size:13.5px}.topnav nav{width:100%;margin:0 calc(-1*max(4vw,14px));padding:0 calc(max(4vw,14px) - 11px)}.topnav nav a{font-size:13px;padding:7px 11px}}
-.topnav{position:relative;z-index:50}.topnav .dnav{margin-left:auto;overflow:visible}.topnav .logo{margin-right:0;text-transform:uppercase;letter-spacing:.09em;font-size:13px;font-weight:600}@media(max-width:760px){.topnav .logo{font-size:12px;letter-spacing:.07em;gap:9px}}
-.dd{position:relative;display:inline-flex;align-items:center}.dd>a{padding-right:4px!important}
-.ddb{flex:none;background:none;border:0;color:#d8d8d8;cursor:pointer;width:28px;height:30px;border-radius:99px;display:inline-grid;place-items:center;padding:0}.ddb:hover{background:#262626;color:#fff}.dd.open .ddb svg{transform:rotate(180deg)}
-.ddp{display:none;position:absolute;left:0;top:calc(100% + 10px);width:min(640px,92vw);background:#1b1b1b;border:1px solid #2e2e2e;border-radius:14px;padding:14px;box-shadow:0 16px 40px rgba(0,0,0,.4);z-index:60}
-.dd.open .ddp{display:block}@media(hover:hover){.dd:hover .ddp{display:block}.dd:hover .ddb svg{transform:rotate(180deg)}.dd:hover::after{content:'';position:absolute;left:0;right:0;top:100%;height:12px}}
-.ddc{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px}.ddc a,.dda a{display:block;color:#e6e6e6;text-decoration:none;font-size:13.5px;padding:8px 10px;border-radius:8px;white-space:normal!important}.ddc a:hover,.dda a:hover{background:#2a2a2a;color:#fff}
-.dda{display:flex;gap:6px;border-top:1px solid #2e2e2e;margin-top:10px;padding-top:10px}.dda a{font-weight:600;color:#c9a45c}
-.hb{display:none;flex:none;width:44px;height:40px;border:1px solid #3a3a3a;background:transparent;border-radius:10px;cursor:pointer;padding:0;flex-direction:column;align-items:center;justify-content:center;gap:4px}.hb i{display:block;width:18px;height:2px;background:#fff;border-radius:2px;transition:transform .2s,opacity .2s}
 
-.mb{position:fixed;inset:0;background:rgba(0,0,0,.4);opacity:0;visibility:hidden;transition:opacity .25s,visibility 0s .25s;z-index:70}
-.mm{position:fixed;top:0;right:0;bottom:0;width:min(84vw,340px);background:rgba(22,22,22,.86);-webkit-backdrop-filter:blur(26px) saturate(1.3);backdrop-filter:blur(26px) saturate(1.3);border-left:1px solid rgba(255,255,255,.1);padding:18px 24px 24px;overflow:auto;z-index:80;transform:translateX(100%);visibility:hidden;transition:transform .28s cubic-bezier(.2,.8,.2,1),visibility 0s .28s;display:flex;flex-direction:column}
-.mopen .mb{opacity:1;visibility:visible;transition:opacity .25s}.mopen .mm{transform:none;visibility:visible;transition:transform .28s cubic-bezier(.2,.8,.2,1)}
-.mx{align-self:flex-end;width:44px;height:44px;display:grid;place-items:center;background:none;border:0;color:#fff;cursor:pointer;margin:-6px -10px 6px 0}
-.mm .mh{margin:22px 0 4px;color:var(--acc);font:600 11.5px/1 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.16em;text-transform:uppercase}
-.mm a{display:block;color:#f2f2f2;text-decoration:none;font-size:19px;font-weight:600;padding:13px 0;border-bottom:1px solid rgba(255,255,255,.1)}
-.mm .mhome{margin-top:4px}.mm .mq{background:transparent;color:#f2f2f2;text-align:center;border-radius:99px;border:1px solid rgba(255,255,255,.28);padding:12px;margin:8px 0 4px;font-size:16px;font-weight:500}
-.mm .mf{margin-top:auto;padding-top:28px}.mm .mf .mt{font:500 14px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;color:#cfcfcf;border:0;padding:8px 0}
-html.nolock{overflow:hidden}
 .popr{margin:22px 0 0}.popr h2{font-size:15px;margin:0 0 8px;font-weight:600}.popl{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px;scrollbar-width:none}.popl::-webkit-scrollbar{display:none}
 .pc{flex:0 0 150px;scroll-snap-align:start;border:1px solid var(--line);border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:4px}.pci{aspect-ratio:1;background:#fff;border-radius:8px;display:grid;place-items:center;overflow:hidden}.pci img{width:86%;height:86%;object-fit:contain}.pc b{font-size:13px;line-height:1.25}.pc span.pp{font-size:12.5px;color:var(--mute)}.pc .ab{margin-top:4px;width:100%}@media(min-width:700px){.pc{flex-basis:176px}}
 .fth{display:inline-flex}.fth:empty{display:none}.fth img{width:28px;height:28px;border-radius:50%;object-fit:contain;background:#fff;border:2px solid var(--btn);margin-left:-9px;box-sizing:content-box}.fth img:first-child{margin-left:0}.fth img.nw{animation:pop .35s cubic-bezier(.2,.8,.2,1)}
 .stk{display:flex;width:fit-content;align-items:center;gap:6px;font-size:12px;font-weight:600;color:#2f7d4f;margin-top:3px}.stk i{width:7px;height:7px;border-radius:50%;background:#34a265;box-shadow:0 0 0 3px rgba(52,162,101,.18)}
 @media(prefers-color-scheme:dark){.stk{color:#6fcf97}}body.compact .stk{display:none}
-@media (prefers-reduced-motion:no-preference){.mopen .mm>*{animation:mmIn .4s cubic-bezier(.2,.8,.2,1) backwards;animation-delay:calc(90ms + var(--j,0)*45ms)}@keyframes mmIn{from{opacity:0;transform:translateX(16px)}}}
-@media(max-width:760px){.topnav .dnav{display:none}.hb{display:flex}.topnav .logo{margin-right:auto}.topnav .wrap{flex-wrap:nowrap!important}.topnav a.msg{font-size:12.5px;padding:8px 12px}}
-@media(min-width:761px){.mm,.mb{display:none!important}}
-.topnav .sm{display:none}@media(max-width:640px){.topnav .sm{display:inline}.topnav .lg{display:none}.topnav nav{gap:2px}.topnav nav a{padding:7px 9px;font-size:12.5px}.topnav nav{order:3}.topnav a.msg{font-size:12.5px;padding:7px 12px}}
 .plate .hd>img{display:none}.plate .hd{grid-template-columns:minmax(0,1fr)}
 
 /* ---------- motion ---------- */
 @media (prefers-reduced-motion:no-preference){
 @view-transition{navigation:auto}
-.topnav{view-transition-name:topnav}
-.topnav nav a[aria-current=page]{view-transition-name:navpill}
+.ah{view-transition-name:ah}
 ::view-transition-old(root){animation:vtOut .14s ease-out both}
 ::view-transition-new(root){animation:vtIn .22s ease-out both}
-::view-transition-group(navpill){animation-duration:.28s;animation-timing-function:cubic-bezier(.2,.8,.2,1)}
 @keyframes vtOut{to{opacity:0}}
 @keyframes vtIn{from{opacity:0;transform:translateY(8px)}}
 html{scroll-behavior:smooth}
@@ -155,7 +124,7 @@ dialog.closing::backdrop{animation:bdOut .16s ease-out forwards}
 @keyframes dlgOut{to{opacity:0;transform:translateY(8px) scale(.98)}}
 @keyframes bdIn{from{opacity:0}}@keyframes bdOut{to{opacity:0}}
 @media(max-width:640px){@keyframes dlgIn{from{opacity:.4;transform:translateY(60px)}}@keyframes dlgOut{to{opacity:0;transform:translateY(60px)}}}
-.btn,.tb,.ab,.stp button,.cgrid button,.chips button,.topnav a,.fab,.cat2,.card,.chip{transition:transform .12s ease,border-color .15s,background-color .15s,box-shadow .2s}
+.btn,.tb,.ab,.stp button,.cgrid button,.chips button,.fab,.cat2,.card,.chip{transition:transform .12s ease,border-color .15s,background-color .15s,box-shadow .2s}
 .btn:active,.tb:active,.ab:active,.stp button:active,.cgrid button:active,.chips button:active,.fab:active,.cat2:active,.card:active{transform:scale(.96)}
 @media(hover:hover){.card:hover,.cat2:hover,.cgrid button:hover{transform:translateY(-2px);box-shadow:0 6px 18px rgba(0,0,0,.08)}.card:hover,.cat2:hover,.cgrid button:hover{border-color:var(--acc)}.btn:hover{border-color:var(--ink)}.btn:not(.ghost):hover{opacity:.86}.btn.ghost:hover{background:var(--sand)}.t tr.i:hover td{background:var(--sand)}body.tiles .t tr.i:hover{transform:translateY(-2px);box-shadow:0 6px 18px rgba(0,0,0,.1)}}.btn:focus-visible,.card:focus-visible,.cat2:focus-visible{outline:2px solid var(--acc);outline-offset:2px}.btn:active,.cat2:active,.card:active{transform:scale(.97)}
 .stp.pop{animation:pop .22s cubic-bezier(.2,.8,.2,1)}
@@ -179,15 +148,14 @@ dialog.closing::backdrop{animation:bdOut .16s ease-out forwards}
 .sendst:not(:empty){animation:toastIn2 .22s ease-out}@keyframes toastIn2{from{opacity:0;transform:translateY(-4px)}}
 .optg .btn.done{animation:pop .22s ease-out}
 }
-.topnav a:focus-visible{outline:2px solid #fff;outline-offset:2px}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:10px 16px;border-radius:99px;font:inherit;font-weight:600;font-size:14px;text-decoration:none;border:1px solid var(--btn);background:var(--btn);color:var(--btnink);cursor:pointer}
 .btn.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
 .btn:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 /* touch: no double-tap delay, no grey tap flash, and a visible pressed state on everything tappable */
 a,button,summary,label,input,select,textarea,[role=button]{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
-.ab:active,.tb:active,.pbt:active,.stp button:active,.mm a:active,.mx:active,.hb:active,.topnav a:active,.ddc a:active,.dda a:active,.cgrid button:active,.vw button:active,.linkb:active,.more:active,summary:active{opacity:.62}
+.ab:active,.tb:active,.pbt:active,.stp button:active,.drawer a:active,.mbtn:active,.ah a:active,.cgrid button:active,.vw button:active,.linkb:active,.more:active,summary:active{opacity:.62}
 .btn:active{opacity:.9}
-</style>
+%%SKIN%%</style>
 '''
 
 INDEX = HEAD + '''</head><body>
@@ -290,7 +258,7 @@ tr.has .th,tr.has .nm b{cursor:pointer}
 .contact .row{display:flex;flex-wrap:wrap;gap:10px}
 </style>
 <section class="contact" id="contact"><h2>Talk to us</h2><p>Viber / WhatsApp: 0916 687 6334<br>Based in North Caloocan, at the northern edge of Metro Manila. Pick up from us or ask about delivery.</p><div class="row"><a class="btn" href="%%MSG%%">Message us on Messenger</a>%%XBTNS%%<a class="btn ghost" href="terms.html">Rental terms &amp; student rates</a><a class="btn ghost" href="faq.html">FAQ</a></div></section>
-<footer id="foot">Arrowhead Cinepoint Audio Visual Rental · Caloocan City. Rates in Philippine Peso.<br><small class="dev">© 2026 Arrowhead Cinepoint Audio Visual Rental. All rights reserved. Website developed by Adam Dumaguin in New Zealand, 2026</small></footer>
+%%FOOTG%%
 </main>
 
 <style>
@@ -581,7 +549,7 @@ let filter='';
 function run(){
   const v=$('#q').value.trim().toLowerCase();const vc=v.replace(/[\\s\\-]+/g,'');let total=0;$('#qx').hidden=!$('#q').value;
   for(const s of document.querySelectorAll('.sec')){
-    const fOK=!filter||s.id===filter;let shown=0;
+    const fOK=!filter||(','+filter+',').includes(','+s.id+',');let shown=0;
     for(const t of s.querySelectorAll('.t')){
       let tShown=0,lastG=null,gHas=false;
       for(const tr of t.tBodies[0].rows){
@@ -781,7 +749,9 @@ document.addEventListener('click',e=>{
 /* ---------- data: built-in, then live from the rate sheet ---------- */
 let filterInit=filter;
 render(parse(ROWS));loadShared();
-(function(){const h=location.hash;let m;if(m=h.match(/^#c=([\\w-]+)/)){history.replaceState(null,'',location.pathname);setTimeout(()=>setFilter(m[1]),50)}else if(m=h.match(/^#add=(\\w+)/)){const map={};for(const n in ITEMS)map[hc(n)]=n;history.replaceState(null,'',location.pathname);if(map[m[1]]){add(map[m[1]]);drawCart();openDlg($('#cart'))}}else if(h==='#reorder'){history.replaceState(null,'',location.pathname);setTimeout(()=>{const b=document.querySelector('[data-hist="0"]');if(b)b.click()},350)}else if(h==='#paste'){history.replaceState(null,'',location.pathname);setTimeout(()=>openPaste(),100)}else if(m=h.match(/^#q=(.+)/)){history.replaceState(null,'',location.pathname);$('#q').value=decodeURIComponent(m[1]);run()}})();
+(function(){let hv=null;try{hv=sessionStorage.getItem('tq_handoff');sessionStorage.removeItem('tq_handoff')}catch(e){}
+if(hv)setTimeout(()=>{openPaste();$('#pastet').value=hv.slice(0,60000);if(!$('#pmatch').disabled)$('#pmatch').click()},150)})();
+(function(){const h=location.hash;let m;if(m=h.match(/^#c=([\\w,-]+)/)){history.replaceState(null,'',location.pathname);setTimeout(()=>setFilter(m[1]),50)}else if(m=h.match(/^#add=(\\w+)/)){const map={};for(const n in ITEMS)map[hc(n)]=n;history.replaceState(null,'',location.pathname);if(map[m[1]]){add(map[m[1]]);drawCart();openDlg($('#cart'))}}else if(h==='#reorder'){history.replaceState(null,'',location.pathname);setTimeout(()=>{const b=document.querySelector('[data-hist="0"]');if(b)b.click()},350)}else if(h==='#paste'){history.replaceState(null,'',location.pathname);setTimeout(()=>openPaste(),100)}else if(m=h.match(/^#q=(.+)/)){history.replaceState(null,'',location.pathname);$('#q').value=decodeURIComponent(m[1]);run()}})();
 function csv(t){const out=[];let row=[],f='',q=false;for(let i=0;i<t.length;i++){const c=t[i];if(q){if(c==='"'){if(t[i+1]==='"'){f+='"';i++}else q=false}else f+=c}else if(c==='"')q=true;else if(c===','){row.push(f);f=''}else if(c==='\\n'){row.push(f);out.push(row);row=[];f=''}else if(c!=='\\r')f+=c}if(f||row.length){row.push(f);out.push(row)}return out}
 getFeed(0).then(t=>{
   const rows=csv(t);const m=parse(rows);
@@ -898,7 +868,7 @@ TERMS = HEAD + '''<style>
 <p>Message us on <a href="%%MSG%%">Messenger</a>, Viber or WhatsApp at 0916 687 6334.</p>
 <a class="back" href="gear.html">← Back to gear &amp; rates</a>
 </main>
-<footer class="wrap">Arrowhead Cinepoint Audio Visual Rental · Caloocan City<br><small class="dev">© 2026 Arrowhead Cinepoint Audio Visual Rental. All rights reserved. Website developed by Adam Dumaguin in New Zealand, 2026</small></footer>
+%%FOOT%%
 </body></html>'''
 
 STUDENTS = HEAD + '''<style>
@@ -926,7 +896,7 @@ STUDENTS = HEAD + '''<style>
 <p>Message us on <a href="%%MSG%%">Messenger</a>, Viber or WhatsApp at 0916 687 6334. We are happy to help you plan your shoot.</p>
 <a class="back" href="gear.html">← Back to gear &amp; rates</a>
 </main>
-<footer class="wrap">Arrowhead Cinepoint Audio Visual Rental · Caloocan City<br><small class="dev">© 2026 Arrowhead Cinepoint Audio Visual Rental. All rights reserved. Website developed by Adam Dumaguin in New Zealand, 2026</small></footer>
+%%FOOT%%
 </body></html>'''
 
 FAQS = [
@@ -957,7 +927,7 @@ FAQ_HTML = HEAD + """<style>
 <div class="faq" style="margin-top:14px">""" + "".join(f"<details><summary>{q}</summary><p>{a}</p></details>" for q,a in FAQS) + """</div>
 <p style="margin-top:22px">Still have a question? <a href="%%MSG%%">Message us on Messenger</a>, or Viber / WhatsApp at 0916 687 6334.</p>
 <a class="back" href="gear.html">← Back to gear &amp; rates</a></main>
-<footer class="wrap">Arrowhead Cinepoint Audio Visual Rental · Caloocan City<br><small class="dev">© 2026 Arrowhead Cinepoint Audio Visual Rental. All rights reserved. Website developed by Adam Dumaguin in New Zealand, 2026</small></footer>
+%%FOOT%%
 </body></html>"""
 
 def xlinks(cls):
@@ -978,44 +948,42 @@ def _menu_cats():
             nm = re.sub(r'\b\w', lambda m: m.group(0).upper(), t.lower()).replace(' And ', ' and ')
             out.append((re.sub(r'-+', '-', re.sub(r'[^a-z0-9]+', '-', nm.lower())).strip('-'), nm))
     return out
-def nav_html(path):
+GUIDES = [('camera-rental-manila.html', 'Camera rental'), ('cinema-lens-rental-philippines.html', 'Lens rental'), ('lighting-equipment-rental-manila.html', 'Lighting rental'),
+          ('grip-equipment-rental-philippines.html', 'Grip rental'), ('gimbal-rental-manila.html', 'Gimbal rental'), ('video-village-rental-manila.html', 'Video village'),
+          ('camera-crew-rental-philippines.html', 'Crew')]
+def nav_html(path, work=False):
+    """Header + menu drawer, the same on every page. work=True adds the Work link (home page only)."""
     p = '../' * path.count('/')
-    cur = 'home' if path == '' else 'gear' if (path.startswith('gear')) else 'terms' if path.startswith('terms') else 'faq' if path.startswith('faq') else ''
-    cats = _menu_cats()
-    cl = ''.join(f'<a href="{p}gear.html#c={k}" data-c="{k}">{n.replace("&", "&amp;")}</a>' for k, n in cats)
-    cur_a = lambda k: ' aria-current="page"' if k == cur else ''
-    prod = f'{p or "./"}#productions'
-    desk = (f'<a href="{p or "./"}"{cur_a("home")}>Home</a>'
-            f'<a href="{p}gear.html"{cur_a("gear")}>Gear &amp; rates</a>'
-            f'<a href="{prod}">Productions</a>'
-            f'<a href="{p}terms.html"{cur_a("terms")}><span class="lg">Terms &amp; student rates</span><span class="sm">Terms</span></a><a href="{p}faq.html"{cur_a("faq")}>FAQ</a>')
-    ph = CONTACT.get('phone') or ''
-    phl = f'<a class="mt" href="tel:{ph.replace(" ", "")}">{ph}</a>' if ph else ''
-    mob = (f'<button type="button" class="mx" aria-label="Close menu"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 2l14 14M16 2L2 16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>'
-           f'<a class="mhome" href="{p or "./"}">Home</a><p class="mh">Rent</p><a href="{p}gear.html#paste" data-paste>Paste your tech req</a><a href="{p}gear.html">Gear &amp; rates</a>'
-           f'<p class="mh">Work</p><a href="{prod}">Productions we work with</a>'
-           f'<p class="mh">Info</p><a href="{p}terms.html">Terms &amp; student rates</a><a href="{p}faq.html">FAQ</a>'
-           f'<div class="mf"><a class="mt" href="%%MSG%%">Message us on Messenger</a>{phl}</div>')
-    return (f'<header class="topnav"><div class="wrap"><a class="logo" href="{p or "./"}"><img src="%%LOGO%%" alt="">Arrowhead Cinepoint</a>'
-            f'<nav aria-label="Main" class="dnav">{desk}</nav><a class="msg" href="%%MSG%%">Message us</a>'
-            f'<button type="button" class="hb" aria-label="Menu" aria-expanded="false" aria-controls="mm"><i></i><i></i><i></i></button></div>'
-            f'<div class="mb"></div><aside class="mm" id="mm" aria-label="Menu">{mob}</aside>{MENU_JS}</header>')
-MENU_JS = """<script>(function(){var h=document.querySelector('.topnav');if(!h)return;var hb=h.querySelector('.hb'),mm=h.querySelector('#mm'),root=document.documentElement;
-function closeAll(){h.classList.remove('mopen');root.classList.remove('nolock');hb.setAttribute('aria-expanded','false');mm.setAttribute('aria-hidden','true')}
-function openM(){h.classList.add('mopen');root.classList.add('nolock');hb.setAttribute('aria-expanded','true');mm.setAttribute('aria-hidden','false')}
-mm.setAttribute('aria-hidden','true');Array.prototype.forEach.call(mm.children,function(c,i){c.style.setProperty('--j',i)});
-hb.addEventListener('click',openM);h.querySelector('.mx').addEventListener('click',closeAll);h.querySelector('.mb').addEventListener('click',closeAll);
-document.addEventListener('keydown',function(e){if(e.key==='Escape')closeAll()});
-mm.addEventListener('click',function(e){var a=e.target.closest('a');if(!a)return;
- if(a.hasAttribute('data-paste')&&typeof openPaste==='function'){e.preventDefault();closeAll();openPaste();return}
- closeAll()});
-window.addEventListener('resize',closeAll)})()</script>"""
+    cur = 'terms' if path.startswith('terms') else 'faq' if path.startswith('faq') else 'gear' if path.startswith('gear') else ''
+    ca = lambda k: ' aria-current="page"' if k == cur else ''
+    items = ([('#work', 'Work', '')] if work else []) + [(p + 'gear.html', 'Gear and rates', 'gear'), (p + 'terms.html', 'Terms and student rates', 'terms'), (p + 'faq.html', 'FAQ', 'faq'), ('%%MSG%%', 'Message us', '')]
+    desk = ''.join(f'<a href="{h}"{ca(k) if k else ""}>{t}</a>' for h, t, k in items)
+    drw = ('<a href="' + ('#tech-req' if work else p + 'gear.html#paste') + '" data-paste="1">Paste your tech req</a>') + ''.join(f'<a href="{h}"{ca(k) if k else ""}>{t}</a>' for h, t, k in items)
+    return (f'<header class="ah"><div class="wrap"><a class="home" href="{p or "./"}"><img src="%%LOGO%%" alt="" width="34" height="31"><span>Arrowhead Cinepoint</span></a>'
+            f'<nav aria-label="Main">{desk}</nav><button class="mbtn" id="mb" aria-expanded="false" aria-controls="dr">Menu</button></div></header>'
+            f'<div class="scrim" id="sc"></div><div class="drawer" id="dr" role="dialog" aria-modal="true" aria-label="Menu"><button class="mbtn x" id="mx">Close</button>{drw}</div>{MENU_JS}')
+MENU_JS = """<script>(function(){var d=document.getElementById('dr'),s=document.getElementById('sc'),b=document.getElementById('mb');if(!d||!b)return;
+function o(v){d.classList.toggle('open',v);s.classList.toggle('open',v);b.setAttribute('aria-expanded',v);if(v)d.querySelector('a').focus();else b.focus()}
+b.onclick=function(){o(true)};document.getElementById('mx').onclick=function(){o(false)};s.onclick=function(){o(false)};
+[].forEach.call(d.querySelectorAll('a'),function(a){a.addEventListener('click',function(e){if(a.dataset.paste){var t=document.getElementById('tqt');if(typeof openPaste==='function'){e.preventDefault();openPaste()}else if(t){e.preventDefault();t.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});setTimeout(function(){t.focus({preventScroll:true})},450)}}d.classList.remove('open');s.classList.remove('open');b.setAttribute('aria-expanded',false)})});
+document.addEventListener('keydown',function(e){if(e.key==='Escape'&&d.classList.contains('open'))o(false)})})()</script>"""
+def foot_html(path, note=''):
+    """Footer, the same on every page. note goes on the first line (the gear page puts the rate card's footer text there)."""
+    p = '../' * path.count('/')
+    g = ''.join(f'<a href="{p}{u}">{t}</a>' for u, t in GUIDES)
+    fb = html.escape(CONTACT['facebook'], quote=True)
+    return (f'<footer class="af"><div class="wrap"><span class="m" style="flex-basis:100%"><span id="foot">{note or "Arrowhead Cinepoint Audio Visual Rental · Caloocan City, Metro Manila"}</span></span>'
+            f'<nav class="fr" aria-label="Rental guides"><span class="m">Rental guides</span>{g}</nav>'
+            f'<nav class="fr" aria-label="Site"><a href="{p}gear.html">Gear and rates</a><a href="{p}terms.html">Rental terms</a><a href="{p}terms.html#privacy">Privacy</a><a href="{p}faq.html">FAQ</a>'
+            f'<a href="%%MSG%%">Messenger</a><a href="{fb}" target="_blank" rel="noopener">Facebook</a><a href="https://www.instagram.com/arrowhead.cinepoint/" target="_blank" rel="noopener">Instagram</a></nav>'
+            f'<small class="dev2">© 2026 Arrowhead Cinepoint Audio Visual Rental. All rights reserved. Website developed by Adam Dumaguin in New Zealand, 2026</small></div></footer>')
 MOTION_JS = "<script>(function(){\nvar rm=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;\n// photos fade in as they load\nvar sel='.th img,.ci img,.card img,.cat2 img,.pic img,.wkp img,#pdi';\nfunction mark(i){if(i.complete&&i.naturalWidth)i.classList.add('ld')}\nfunction fs(i){return i.getBoundingClientRect().top<innerHeight}\nfunction prep(root){if(rm)return;(root||document).querySelectorAll(sel).forEach(function(i){if(!i.classList.contains('fi')&&!fs(i)){i.classList.add('fi');mark(i)}})}\ndocument.addEventListener('load',function(e){var t=e.target;if(t&&t.tagName==='IMG')t.classList.add('ld')},true);\nprep();new MutationObserver(function(m){m.forEach(function(r){r.addedNodes.forEach(function(n){if(n.nodeType===1){if(n.matches&&n.matches(sel)&&!n.classList.contains('fi')){if(!fs(n)){n.classList.add('fi');mark(n)}}else prep(n)}})})}).observe(document.body,{childList:true,subtree:true});\n// sections fade up on scroll (home and gear detail pages); anything already on the first screen is shown at once and never hidden\nif(!rm&&'IntersectionObserver' in window){var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}})},{rootMargin:'0px 0px -8% 0px'});\ndocument.querySelectorAll('main .sec2, .item').forEach(function(el){if(el.getBoundingClientRect().top<innerHeight)return;el.classList.add('rv');io.observe(el)})}\n// dialogs animate out before closing\nif(!rm&&window.HTMLDialogElement){var C=HTMLDialogElement.prototype.close;HTMLDialogElement.prototype.close=function(v){var d=this;if(!d.open||d.classList.contains('closing'))return C.call(d,v);d.classList.add('closing');setTimeout(function(){d.classList.remove('closing');C.call(d,v)},150)}}\n// details open and close animate (height) and the + turns into a x\nif(!rm&&Element.prototype.animate){document.addEventListener('click',function(e){var s=e.target.closest&&e.target.closest('summary');if(!s)return;var d=s.parentElement;if(!d||d.tagName!=='DETAILS')return;e.preventDefault();if(d._an){d._an.cancel()}var st=d.offsetHeight,op=d.open,en;if(op){d.open=false;en=d.offsetHeight;d.open=true;d.classList.add('shut')}else{d.open=true;en=d.offsetHeight;d.classList.remove('shut');var ks=d.querySelectorAll('.logos>*,.why>*,.tgrid>*,.grid>*');if(!ks.length)ks=d.querySelectorAll(':scope>:not(summary)');Array.prototype.forEach.call(ks,function(k,i){k.animate([{opacity:0,transform:'translateY(34px) scale(.86) rotate('+(i%2?2.5:-2.5)+'deg)',filter:'blur(6px)'},{opacity:1,transform:'none',filter:'blur(0)'}],{duration:660,delay:120+Math.min(i,10)*65,easing:'cubic-bezier(.2,.8,.2,1)',fill:'backwards'})})}d.style.overflow='hidden';var hd=s.querySelector('h2,b,span');if(!op&&hd)hd.animate([{transform:'none'},{transform:'translateX(9px)',offset:.3},{transform:'none'}],{duration:520,easing:'cubic-bezier(.2,.8,.2,1)'});var a=d.animate(op?[{height:st+'px'},{height:en+'px'}]:[{height:st+'px'},{height:(en*1.035)+'px',offset:.62},{height:en+'px'}],{duration:op?280:580,easing:op?'cubic-bezier(.4,0,.2,1)':'cubic-bezier(.22,1,.36,1)'});d._an=a;a.onfinish=a.oncancel=function(){if(d._an!==a)return;d._an=null;d.style.overflow='';if(op){d.open=false;d.classList.remove('shut')}}})}\n})();</script>"
 DEF_DESC = 'Camera, lens, lighting, grip and crew rental in Metro Manila. See day rates, build your gear list and get a quote from Arrowhead Cinepoint, North Caloocan.'
-def fill(t, title, desc=DEF_DESC, path=''):
-    if 'class="topnav"' not in t: t = t.replace('<body>', '<body>' + nav_html(path), 1)
+def fill(t, title, desc=DEF_DESC, path='', motion=True):
+    if 'class="ah"' not in t: t = t.replace('<body>', '<body>' + nav_html(path), 1)
+    t = t.replace('%%FOOTG%%', foot_html(path, 'Arrowhead Cinepoint Audio Visual Rental · Caloocan City. Rates in Philippine Peso.')).replace('%%FOOT%%', foot_html(path)).replace('%%SKIN%%', open(D + 'skin.css').read())
     i = t.rfind('</body>')
-    if i >= 0 and 'prefers-reduced-motion: reduce' not in t: t = t[:i] + MOTION_JS + t[i:]
+    if i >= 0 and motion and MOTION_JS not in t: t = t[:i] + MOTION_JS + t[i:]
     return (t.replace('%%DESC%%', desc).replace('%%CANON%%', SITE + path).replace('%%TITLE%%', title).replace('%%SITE%%', SITE).replace('%%LOGO%%', LOGO)
              .replace('%%FONTP%%', '../' * path.count('/')).replace('%%MSG%%', CONTACT['messenger']).replace('%%UPDATED%%', UPDATED)
              .replace('%%XLINKS%%', xlinks('')).replace('%%XBTNS%%', xlinks('btn ghost')).replace('%%XSEND%%', xsend)
