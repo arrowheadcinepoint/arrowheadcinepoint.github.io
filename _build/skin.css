@@ -96,3 +96,11 @@ html :is(small,.t th,.t tr.g td,.notes1,.notes1 a,.fine,.more,.asg,.sp,.tag,.dev
 /* pop-up close button stays above the blended photo, so it can be tapped */
 html dialog>.x{z-index:5}
 html #pd .pimg{isolation:isolate}
+
+/* long links wrap; the list title bar stays put so the close button never covers a price */
+html .nview,html .cmain .cn{overflow-wrap:anywhere}
+html #cart .chd{position:sticky;top:-20px;z-index:4;background:var(--bg);margin:-20px -20px 0;padding:10px 66px 10px 20px}
+@media(max-width:600px){html #cart .chd{top:-16px;margin:-16px -16px 0;padding:10px 62px 10px 16px}}
+html .drn.bad{color:#b3261e}
+html .sendst .again{display:block;margin-top:10px}
+html .cbt b.onreq{font-size:var(--t3)}

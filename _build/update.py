@@ -36,6 +36,11 @@ fp = os.path.join(B, 'feed.json')
 old = json.load(open(fp)) if os.path.exists(fp) else None
 if old == rows and os.environ.get('FORCE') != '1':
     print('Rate card unchanged.'); sys.exit(0)
+# Two items with the same name would share one price on the site, so stop and say which ones
+_n = [r[0].strip() for r in rows if len(r) > 4 and r[0].strip() and any('₱' in c for c in r[2:6])]
+_dup = sorted({x for x in _n if _n.count(x) > 1})
+if _dup:
+    sys.exit('Not updated: the rate card has more than one item named ' + ', '.join('"%s"' % x for x in _dup) + '. Give each item its own name.')
 json.dump(rows, open(fp, 'w'), ensure_ascii=False)
 
 web = os.path.join(B, 'web')

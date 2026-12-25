@@ -413,10 +413,10 @@ body.compact .fast:not(#hist){margin-top:6px;padding:6px 10px}body.compact .fast
 <label>Project code<input id="f_code" autocomplete="off" placeholder="If you have one"></label>
 
 <h4 class="full">Shoot</h4>
-<div class="full dr"><span class="drl">Shoot dates</span><div id="drs"></div><button type="button" class="linkb" id="dradd">+ Add separate dates</button><p class="drn" id="drn"></p><input type="hidden" id="f_date"><input type="hidden" id="f_days" value="1"></div>
+<div class="full dr"><span class="drl">Shoot dates</span><div id="drs"></div><button type="button" class="linkb" id="dradd">+ Add separate dates</button><p class="drn" id="drn" role="status"></p><input type="hidden" id="f_date"><input type="hidden" id="f_days" value="1"></div>
 <label class="full">Shoot location<input id="f_loc" placeholder="City or venue" autocomplete="off"></label>
 <input type="hidden" id="f_pay">
-<label class="full">Notes<textarea id="f_note" placeholder="Crew needs, special requests, anything else"></textarea></label>
+<label class="full">Notes<textarea id="f_note" maxlength="2000" placeholder="Crew needs, special requests, anything else"></textarea></label>
 <label class="chk full"><input type="checkbox" id="f_inv"> I need a BIR sales invoice</label>
 <div class="full invf hide" id="w_inv">
 <label>Company name<input id="f_bill" autocomplete="organization" placeholder="Name to print on the invoice"></label>
@@ -545,15 +545,26 @@ function table(b,sec){
 }
 
 let filter='';
+const qn=x=>x.toLowerCase().replace(/[\u2010-\u2015\u2212]/g,'-').replace(/[\u201c\u201d\u2033]/g,'"').replace(/[\u2018\u2019\u2032]/g,"'");
+const QSTOP=new Set('rental rentals rent hire for the in a an of and per day price prices rate rates manila metro ph philippines po ng sa na ang yung may magkano'.split(' '));
+const QSYN={ilaw:['lighting'],lights:['light'],lente:['lenses'],kamera:['cameras'],mic:['microphone','sound and comm'],mics:['microphone','sound and comm'],mikropono:['microphone','sound and comm'],usok:['haze','smoke'],baterya:['battery'],kable:['cable'],kuryente:['power']};
 function run(){
-  const v=$('#q').value.trim().toLowerCase();const vc=v.replace(/[\\s\\-]+/g,'');let total=0;$('#qx').hidden=!$('#q').value;
+  const v=qn($('#q').value.trim());$('#qx').hidden=!$('#q').value;
+  let total=runPass(v,null);
+  /* nothing for the exact words: try each word on its own, with everyday and Tagalog words */
+  if(v&&!total){const w=v.split(/[^a-z0-9\u00f1./-]+/).filter(x=>x&&!QSTOP.has(x)).map(x=>QSYN[x]||[x]);if(w.length)total=runPass(v,w)}
+  $('#count').textContent=v?total+(total===1?' match':' matches'):'';
+  $('#none').classList.toggle('hide',total>0);
+}
+function runPass(v,words){
+  const vc=v.replace(/[\\s\\-]+/g,'');let total=0;
   for(const s of document.querySelectorAll('.sec')){
     const fOK=!filter||(','+filter+',').includes(','+s.id+',');let shown=0;
     for(const t of s.querySelectorAll('.t')){
       let tShown=0,lastG=null,gHas=false;
       for(const tr of t.tBodies[0].rows){
         if(tr.classList.contains('g')){if(lastG)lastG.classList.toggle('hide',!!v&&!gHas);lastG=tr;gHas=false;continue}
-        const tx=tr.textContent.toLowerCase();const hit=fOK&&(!v||tx.includes(v)||(vc.length>2&&tx.replace(/[\\s\\-]+/g,'').includes(vc)));
+        const tx=qn(tr.textContent)+(words?' '+qn(s.dataset.t||''):'');const hit=fOK&&(words?words.every(a=>a.some(x=>tx.includes(x))):(!v||tx.includes(v)||(vc.length>2&&tx.replace(/[\\s\\-]+/g,'').includes(vc))));
         tr.classList.toggle('hide',!hit);if(hit){tShown++;gHas=true}
       }
       if(lastG)lastG.classList.toggle('hide',!!v&&!gHas);
@@ -561,8 +572,7 @@ function run(){
     }
     s.classList.toggle('hide',!shown);total+=shown;
   }
-  $('#count').textContent=v?total+(total===1?' match':' matches'):'';
-  $('#none').classList.toggle('hide',total>0);
+  return total;
 }
 $('#q').addEventListener('input',run);
 const qxSync=()=>{$('#qx').hidden=!$('#q').value};$('#q').addEventListener('input',qxSync);
@@ -574,24 +584,28 @@ $('#qbar').addEventListener('click',e=>{const b=e.target.closest('button[data-f]
 
 /* ---------- list (cart) ---------- */
 const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
-let cart=store.get('ah_cart',[]);let form=store.get('ah_form',{});
+const cleanCart=a=>(Array.isArray(a)?a:[]).filter(x=>x&&typeof x.n==='string').map(x=>({n:x.n,o:Math.max(0,Math.floor(+x.o)||0),q:Math.min(999,Math.max(1,Math.floor(+x.q)||1)),...(typeof x.t==='string'&&x.t?{t:x.t.slice(0,200)}:{})}));
+let cart=cleanCart(store.get('ah_cart',[]));let form=store.get('ah_form',{});if(!form||typeof form!=='object'||Array.isArray(form))form={};
+{const h=store.get('ah_hist',[]),ok=(Array.isArray(h)?h:[]).filter(r=>r&&Array.isArray(r.c)&&r.c.every(x=>Array.isArray(x)&&typeof x[0]==='string'));if(!Array.isArray(h)||ok.length!==h.length)store.set('ah_hist',ok)}
+const listed=()=>cart.filter(x=>ITEMS[x.n]&&ITEMS[x.n].kind!=='crew');
 const keyOf=(n,o)=>n+'|'+(o||0);
 function save(){store.set('ah_cart',cart.map(({ne,...x})=>x));refreshAdds()}
 let toasted=0;try{toasted=sessionStorage.getItem('ah_t')?1:0}catch(e){}function add(n){const it=ITEMS[n];if(!it||it.kind==='crew')return;const f=cart.find(x=>x.n===n);if(f){if(it.max&&f.q>=it.max)return toast(it.max===1?`${n} is already in your list`:`We have ${it.max} of these. All ${it.max} are in your list`);f.q++}else cart.push({n,o:0,q:1});save();if(!toasted){toasted=1;try{sessionStorage.setItem('ah_t','1')}catch(e){}toast(`Added ${n}`)}}
-function clamp(){for(const x of cart){const it=ITEMS[x.n];if(it&&it.max&&x.q>it.max)x.q=it.max}}
+function clamp(){for(const x of cart){const it=ITEMS[x.n];if(it&&it.max&&x.q>it.max)x.q=it.max;if(x.q>999)x.q=999}}
 function refreshAdds(){
   clamp();
   const inList=new Set(cart.map(x=>x.n));
   const qty={};for(const x of cart)qty[x.n]=(qty[x.n]||0)+x.q;
   for(const w of document.querySelectorAll('.adw')){const q=qty[w.dataset.k]||0,it=ITEMS[w.dataset.k];w.querySelector('.ab').classList.toggle('hide',q>0);const st=w.querySelector('.stp');const was=st.classList.contains('hide');st.classList.toggle('hide',!q);if(q&&was&&refreshAdds.ready){st.classList.remove('pop');void st.offsetWidth;st.classList.add('pop')}if(q){st.querySelector('.q').textContent=q;st.querySelector('[data-plus]').disabled=!!(it&&it.max&&q>=it.max)}}
   for(const b of document.querySelectorAll('#sugl [data-add],#pda')){}
-  const n=cart.reduce((a,x)=>a+x.q,0);const fn=$('#fabn');if(refreshAdds.ready&&String(n)!==fn.textContent&&n){fn.classList.remove('bump');void fn.offsetWidth;fn.classList.add('bump')}fn.textContent=n;{const nm=[...new Set(cart.map(x=>x.n))].slice(-3).reverse(),nw=nm[0];$('#fth').innerHTML=nm.map((q,i)=>{const p=PH[q];return p?`<img class="${i===0&&refreshAdds.ready&&nw!==refreshAdds.prev?'nw':''}" ${IA(p)} alt="">`:''}).join('');refreshAdds.prev=nw}refreshAdds.ready=true;{let eq=0;for(const x of cart){const it=ITEMS[x.n];if(!it||it.kind==='exp'||it.kind==='crew')continue;const o=it.opts[x.o]||it.opts[0];eq+=o.p*x.q}$('#fabt').textContent=eq?' · '+peso(eq)+' / day':''}$('#fab').classList.toggle('hide',!n);
+  const n=listed().reduce((a,x)=>a+x.q,0);const fn=$('#fabn');if(refreshAdds.ready&&String(n)!==fn.textContent&&n){fn.classList.remove('bump');void fn.offsetWidth;fn.classList.add('bump')}fn.textContent=n;{const nm=[...new Set(listed().map(x=>x.n))].slice(-3).reverse(),nw=nm[0];$('#fth').innerHTML=nm.map((q,i)=>{const p=PH[q];return p?`<img class="${i===0&&refreshAdds.ready&&nw!==refreshAdds.prev?'nw':''}" ${IA(p)} alt="">`:''}).join('');refreshAdds.prev=nw}refreshAdds.ready=true;{let eq=0;for(const x of cart){const it=ITEMS[x.n];if(!it||it.kind==='exp'||it.kind==='crew')continue;const o=it.opts[x.o]||it.opts[0];eq+=o.p*x.q}$('#fabt').textContent=eq?' · '+peso(eq)+' / day':''}$('#fab').classList.toggle('hide',!n);
   if($('#cart').open)drawCart();
 }
 const POP=['Sony FX6 Full Kit','Blackmagic PYXIS 6K Full Kit','DZOFilm Arles Prime Set','DZOFilm Arcana Anamorphic Set','Nanlux 1200B','Nanlite 1200C','DJI Ronin 2 Full Kit','MotoCrane Radical Camera Car Package'];
 function drawPop(){const el=$('#popl');if(!el)return;const h=POP.filter(n=>ITEMS[n]).map(n=>{const it=ITEMS[n],p=PH[n];return `<div class="pc"><div class="pci">${p?`<img ${IA(p)} alt="" loading="lazy">`:''}</div><b>${esc(n)}</b><span class="pp">${it.opts[0].p?peso(it.opts[0].p)+' / day':''}</span><button type="button" class="ab" data-pop="${esc(n)}">+ Add</button></div>`}).join('');el.innerHTML=h;$('#popr').classList.toggle('hide',!h)}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-pop]');if(b)add(b.dataset.pop)});
 function days(){return Math.max(1,parseInt($('#f_days').value)||1)}
+let TOTAL='';
 function drawCart(){
   cart=cart.filter(x=>ITEMS[x.n]&&ITEMS[x.n].kind!=='crew');clamp();
   $('#cempty').classList.toggle('hide',cart.length>0);
@@ -604,7 +618,7 @@ function drawCart(){
         :`<div class="cnote"><button type="button" class="nadd" data-ne="${i}">+ Add a note</button></div>`)+`</div></div><button type="button" class="cdel" data-r="${i}">Delete</button></li>`}).join('');
   tot+=drawCrew();
   const stu=$('#f_student').checked;let eq=0;for(const x of cart){const it=ITEMS[x.n],o=it.opts[x.o]||it.opts[0];if(it.kind!=='exp'&&it.kind!=='crew')eq+=o.p*x.q}
-  {const tx=peso(stu?tot-eq/2:tot);tw($('#ctot'),tx);tw($('#cbtot'),tx)}{const nq=cart.reduce((a,x)=>a+x.q,0);$('#cnum').textContent=nq?'('+nq+')':'';$('#cnext').disabled=!cart.length;$('#cedit').hidden=!cart.length||$('#cs1').hidden;if(!cart.length)$('#cs1').classList.remove('editing')}
+  {const open=cart.filter(x=>{const it=ITEMS[x.n];return it.kind!=='exp'&&!(it.opts[x.o]||it.opts[0]).p}).length;TOTAL=peso(stu?tot-eq/2:tot);const tx=open&&!eq?'Rate on request':TOTAL;for(const e of [$('#ctot'),$('#cbtot')]){tw(e,tx);e.classList.toggle('onreq',tx!==TOTAL)}$('.cbn').textContent=open?(eq?'Plus '+open+(open===1?' item':' items')+' with rate on request.':'We will send you the rate.'):'List rate. Your quote is usually lower.'}{const nq=cart.reduce((a,x)=>a+x.q,0);$('#cnum').textContent=nq?'('+nq+')':'';$('#cnext').disabled=!cart.length;$('#cedit').hidden=!cart.length||$('#cs1').hidden;if(!cart.length)$('#cs1').classList.remove('editing')}
   $('#totnote').textContent=stu?'Student rate: 50% off equipment shown. Bring a valid school ID.':'Your quote is usually lower: package and multi-day discounts are applied.';
   drawSug();drawCheck();
 }
@@ -650,15 +664,25 @@ function listText(){
 /* log each sent list to the Requests sheet (once per identical list) */
 const REQ=C.requests||'';
 function logReq(via){
-  saveHist();if(!REQ)return;const t=listText();let h=0;for(const ch of t)h=(h*31+ch.charCodeAt(0))|0;
-  if(store.get('ah_last',0)===h)return;store.set('ah_last',h);
+  saveHist();const done=Promise.resolve(true);if(!REQ)return done;const t=listText();let h=0;for(const ch of t)h=(h*31+ch.charCodeAt(0))|0;
+  if(store.get('ah_last',0)===h)return done;store.set('ah_last',h);
   const {g,cr,ex}=parts();
-  const d={hp:$('#f_hp').value,name:v('#f_name'),tel:v('#f_tel'),email:v('#f_email'),student:v('#f_student'),school:v('#f_school'),prod:v('#f_prod'),code:v('#f_code'),bill:$('#f_inv').checked?v('#f_bill'):'',baddr:$('#f_inv').checked?v('#f_baddr'):'',tin:$('#f_inv').checked?v('#f_tin'):'',date:v('#f_date'),days:days(),loc:v('#f_loc'),mode:'',addr:'',pay:v('#f_pay'),gear:g.join('\\n'),crew:cr.join('\\n'),exp:ex.join('\\n'),total:$('#ctot').textContent,note:v('#f_note'),terms:$('#f_terms').checked,items:cart.map(x=>{const it=ITEMS[x.n],o=it.opts[x.o]||it.opts[0];return {n:x.n+(it.kind==='matrix'?' ('+o.l+')':''),q:x.q,k:it.kind,m:it.max||0,t:(x.t||'').trim()}}).concat((CREW||[]).map(c=>({n:c.n,q:c.q,k:'crew'}))),crewmode:CREWMODE,ranges:(Array.isArray(form.f_ranges)?form.f_ranges:[]).filter(r=>r[0]||r[1]),via,text:t+(typeof techReqLog==='function'?techReqLog():'')};
-  try{fetch('https://ops.arrowheadcinepoint.com/api/request',{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(d),keepalive:true}).catch(()=>{})}catch(e){}
+  const d={hp:$('#f_hp').value,name:v('#f_name'),tel:v('#f_tel'),email:v('#f_email'),student:v('#f_student'),school:v('#f_school'),prod:v('#f_prod'),code:v('#f_code'),bill:$('#f_inv').checked?v('#f_bill'):'',baddr:$('#f_inv').checked?v('#f_baddr'):'',tin:$('#f_inv').checked?v('#f_tin'):'',date:v('#f_date'),days:days(),loc:v('#f_loc'),mode:'',addr:'',pay:v('#f_pay'),gear:g.join('\\n'),crew:cr.join('\\n'),exp:ex.join('\\n'),total:TOTAL,note:v('#f_note'),terms:$('#f_terms').checked,items:cart.map(x=>{const it=ITEMS[x.n],o=it.opts[x.o]||it.opts[0];return {n:x.n+(it.kind==='matrix'?' ('+o.l+')':''),q:x.q,k:it.kind,m:it.max||0,t:(x.t||'').trim()}}).concat((CREW||[]).map(c=>({n:c.n,q:c.q,k:'crew'}))),crewmode:CREWMODE,ranges:(Array.isArray(form.f_ranges)?form.f_ranges:[]).filter(r=>r[0]||r[1]),via,text:t+(typeof techReqLog==='function'?techReqLog():'')};
+  /* browsers refuse to finish requests over 64 KB after leaving the page, so a big one is sent normally and we wait for it */
+  const body=JSON.stringify(d),big=new Blob([body]).size>60000;
+  const p=Promise.race([fetch('https://ops.arrowheadcinepoint.com/api/request',{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body,keepalive:!big}).then(()=>true,()=>false),wait(25000).then(()=>false)])
+    .then(ok=>{if(!ok){if(store.get('ah_last',0)===h)store.set('ah_last',0);sendFail(via)}return ok});
+  p.big=big;return p;
 }
-function ready(){if(!cart.length){toast('Add some gear first');return false}if(!$('#f_terms').checked){toast('Please agree to the rental terms first');$('.agree').classList.add('need');$('#f_terms').focus();return false}$('.agree').classList.remove('need');if(!$('#f_name').value.trim()||!$('#f_tel').value.trim()){toast('Please add your name and contact number');($('#f_name').value.trim()?$('#f_tel'):$('#f_name')).focus();return false}if(($('#f_tel').value.match(/\\d/g)||[]).length<7){toast('Please check your contact number');$('#f_tel').focus();return false}if(!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test($('#f_email').value.trim())){toast('Please add a valid email. Your agreement is sent there');$('#f_email').focus();return false}if(!$('#f_date').value){toast('Please pick your shoot date');const di=document.querySelector('#drs input');if(di)di.focus();return false}if($('#f_inv').checked){if(!$('#f_bill').value.trim()){toast('Please add your company name for the invoice');$('#f_bill').focus();return false}if(!$('#f_baddr').value.trim()){toast('Please add your company address for the invoice');$('#f_baddr').focus();return false}if(($('#f_tin').value.match(/\\d/g)||[]).length<9){toast('Please check your TIN. It has at least 9 digits');$('#f_tin').focus();return false}}return true}
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+function sendFail(via){setTimeout(()=>{const e=$('#sendst');e.className='sendst bad';e.textContent='Your request may not have reached us. Check your signal, then try again. ';
+  const b=document.createElement('button');b.type='button';b.className='btn ghost again';b.textContent='Try again';
+  b.addEventListener('click',()=>{if(!ready())return;e.className='sendst';e.textContent='Sending…';logReq(via).then(ok=>{if(ok)setStatus(true,'Request sent')})});e.appendChild(b);e.scrollIntoView({block:'nearest'})},400)}
+/* open the chat app once the request is out; with no signal, stay here so nothing is lost */
+function goChat(p,ms,url){Promise.all([Promise.race([p,wait(p.big?12000:ms)]),wait(ms)]).then(([ok])=>{if(ok!==false||navigator.onLine)location.href=url()})}
+function ready(){if(!cart.length){toast('Add some gear first');return false}if(!$('#f_terms').checked){toast('Please agree to the rental terms first');$('.agree').classList.add('need');$('#f_terms').focus();return false}$('.agree').classList.remove('need');if(!$('#f_name').value.trim()||!$('#f_tel').value.trim()){toast('Please add your name and contact number');($('#f_name').value.trim()?$('#f_tel'):$('#f_name')).focus();return false}if(($('#f_tel').value.match(/\\d/g)||[]).length<7){toast('Please check your contact number');$('#f_tel').focus();return false}if(!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test($('#f_email').value.trim())){toast('Please add a valid email. Your agreement is sent there');$('#f_email').focus();return false}if(!$('#f_date').value){toast(DRERR||'Please pick your shoot date',DRERR?4000:0);const di=document.querySelector('#drs input');if(di)di.focus();return false}if($('#f_inv').checked){if(!$('#f_bill').value.trim()){toast('Please add your company name for the invoice');$('#f_bill').focus();return false}if(!$('#f_baddr').value.trim()){toast('Please add your company address for the invoice');$('#f_baddr').focus();return false}if(($('#f_tin').value.match(/\\d/g)||[]).length<9){toast('Please check your TIN. It has at least 9 digits');$('#f_tin').focus();return false}}return true}
 async function copy(t){try{await navigator.clipboard.writeText(t);return true}catch(e){const a=document.createElement('textarea');a.value=t;a.style.position='fixed';a.style.opacity='0';document.body.appendChild(a);a.select();let ok=false;try{ok=document.execCommand('copy')}catch(_){}a.remove();return ok}}
-let tt;function toast(m){const t=$('#toast');const dl=document.querySelector('dialog[open]');(dl||document.body).appendChild(t);t.textContent=m;t.classList.remove('hide');clearTimeout(tt);tt=setTimeout(()=>t.classList.add('hide'),2200)}
+let tt;function toast(m,ms){const t=$('#toast');const dl=document.querySelector('dialog[open]');(dl||document.body).appendChild(t);t.textContent=m;t.classList.remove('hide');clearTimeout(tt);tt=setTimeout(()=>t.classList.add('hide'),ms||2200)}
 const fields=['f_name','f_tel','f_email','f_student','f_school','f_prod','f_code','f_inv','f_bill','f_baddr','f_tin','f_date','f_days','f_loc','f_pay','f_note'];
 function toggles(){$('#w_school').classList.toggle('hide',!$('#f_student').checked);$('#w_inv').classList.toggle('hide',!$('#f_inv').checked)}
 let cst=1;function cstep(n){const dir=n>cst?'fw':'bk',was=cst;cst=n;$('#cs1').hidden=n!==1;$('#cs2').hidden=n!==2;$('#cbar').hidden=n!==1;$('#cback').hidden=n!==2;$('#cedit').hidden=n!==1||!cart.length;$('#cttl').firstChild.textContent=n===1?'My gear list ':'Your details';$('#cnum').hidden=n!==1;$('#cart .cb').scrollTop=0;if($('#cart').open&&was!==n){const el=$(n===1?'#cs1':'#cs2');el.classList.remove('fw','bk');void el.offsetWidth;el.classList.add(dir)}}
@@ -673,6 +697,7 @@ $('#f_tin').addEventListener('input',e=>{const d=e.target.value.replace(/\\D/g,'
  cl.addEventListener('touchmove',e=>{if(!li||x0==null)return;const t=e.touches[0];dx=t.clientX-x0;const dy=t.clientY-y0;if(!lock)lock=Math.abs(dx)>8&&Math.abs(dx)>Math.abs(dy)?'h':(Math.abs(dy)>8?'v':'');if(lock==='h'){const base=li.classList.contains('sw')?-88:0;const v=Math.max(-88,Math.min(0,base+dx));const c=li.querySelector('.cis');c.style.transition='none';c.style.transform='translateX('+v+'px)'}},{passive:true});
  cl.addEventListener('touchend',()=>{if(!li)return;const c=li.querySelector('.cis');c.style.transition='';c.style.transform='';if(lock==='h'){const open=li.classList.contains('sw');if(dx<-40||(open&&dx<40))li.classList.add('sw');else li.classList.remove('sw')}x0=null;li=null})})();
 for(const f of fields){const el=document.getElementById(f);const ck=el.type==='checkbox';if(form[f]!=null){if(ck)el.checked=!!form[f];else el.value=form[f]}el.addEventListener((el.tagName==='SELECT'||ck)?'change':'input',()=>{form[f]=ck?el.checked:el.value;store.set('ah_form',form);toggles();if(f==='f_days'||f==='f_student'||f==='f_loc')drawCart()})}
+{const e=$('#f_note');if(e.value.length>2000){e.value=e.value.slice(0,2000);form.f_note=e.value;store.set('ah_form',form)}e.addEventListener('input',()=>{if(e.value.length>=2000)toast('Notes can be up to 2,000 characters',3500)})}
 toggles();
 function openDlg(d){if(d.id==='cart'){cstep(1);$('#cs1').classList.remove('editing');$('#cedit').textContent='Edit'}try{d.showModal()}catch(e){d.setAttribute('open','')}if(d.id==='cart'){d.classList.add('cin');setTimeout(()=>d.classList.remove('cin'),900);const b=$('#cbtot');b.dataset.v=0;tw(b,b.textContent)}}
 $('#fab').addEventListener('click',()=>{drawCart();openDlg($('#cart'))});
@@ -696,7 +721,7 @@ function msgURL(){const base=C.messenger+(C.messenger.includes('?')?'&':'?')+'te
   if((base+encodeURIComponent(t)).length>2000){const {g,cr,ex}=parts();t=['Hi Arrowhead! Quote request from '+v('#f_name')+' ('+v('#f_tel')+')'+(v('#f_date')?', '+v('#f_date'):'')+', '+days()+' day(s).',...g,...cr,...ex].join('\\n');
     while((base+encodeURIComponent(t)).length>2000)t=t.slice(0,t.lastIndexOf('\\n'));t+='\\n(Full list copied, please paste below)'}
   return base+encodeURIComponent(t)}
-$('#sendm').addEventListener('click',async e=>{const B=e.currentTarget;if(!ready())return;logReq('Messenger');const ok=await copy(listText());flash(B,true,'Opening Messenger with your list. Just tap send');setTimeout(()=>{location.href=msgURL()},1200)});
+$('#sendm').addEventListener('click',async e=>{const B=e.currentTarget;if(!ready())return;const p=logReq('Messenger');await copy(listText());flash(B,true,'Opening Messenger with your list. Just tap send');goChat(p,1200,msgURL)});
 const hc=n=>{let h=5381;for(const ch of n)h=((h<<5)+h+ch.charCodeAt(0))>>>0;return h.toString(36).slice(-5)};
 function shareURL(){const parts=cart.map(x=>hc(x.n)+(x.q>1||x.o?'*'+x.q:'')+(x.o?'-'+x.o:''));const d=days();
   return location.origin+location.pathname+'#l='+parts.join('.')+(d>1?'~'+d:'')}
@@ -717,17 +742,21 @@ function estimate(){const w=window.open('','_blank');if(!w)return toast('Allow p
 $('#estb').addEventListener('click',()=>{if(!cart.length)return toast('Add some gear first');estimate()});
 $('#submitb').addEventListener('click',()=>{if(!ready())return;const o=$('#sendopts');o.classList.remove('hide');o.scrollIntoView({behavior:'smooth',block:'nearest'})});
 if($('#linkl'))$('#linkl').addEventListener('click',async e=>{const b=e.currentTarget;if(!cart.length)return toast('Add some gear first');const u=shareURL();if(navigator.share&&/Mobi/i.test(navigator.userAgent)){try{await navigator.share({title:'Arrowhead gear list',url:u});return}catch(e){}}{const ok=await copy(u);flash(b,ok,ok?'Share link copied':'Could not copy the link')}});
-function loadShared(){const s2=location.hash.match(/^#l=([\\w.*~-]+)/);
+const BADLINK='This list link did not work. Please ask for a new one',had=()=>listed().length>0;
+const sharedMsg=(old,lost)=>'Shared list loaded'+(old?' in place of your old one':'')+(lost?`. ${lost} ${lost===1?'item is':'items are'} no longer on our rate card`:'')+'. Add your details, then submit';
+function loadShared(){if(/^#l(ist)?=/.test(location.hash))setTimeout(()=>{if(/^#l(ist)?=/.test(location.hash)){history.replaceState(null,'',location.pathname);toast(BADLINK,5000)}},0);
+  const s2=location.hash.match(/^#l=([\\w.*~-]+)/);
   if(s2){const map={};for(const n in ITEMS)map[hc(n)]=n;const [lst,d]=s2[1].split('~');
-    cart=lst.split('.').map(t=>{const m=t.match(/^(\\w+)(?:\\*(\\d+))?(?:-(\\d+))?$/);return m&&map[m[1]]?{n:map[m[1]],q:Math.max(1,+m[2]||1),o:+m[3]||0}:null}).filter(Boolean);
-    if(d){$('#f_days').value=d;form.f_days=d;store.set('ah_form',form)}
-    save();history.replaceState(null,'',location.pathname);drawCart();openDlg($('#cart'));toast('Shared list loaded. Add your details, then submit');return}
+    const codes=lst.split('.').filter(Boolean),got=codes.map(t=>{const m=t.match(/^(\\w+)(?:\\*(\\d+))?(?:-(\\d+))?$/);return m&&map[m[1]]?{n:map[m[1]],q:Math.max(1,+m[2]||1),o:+m[3]||0}:null}).filter(Boolean);
+    if(!got.length)return;const old=had();cart=cleanCart(got);
+    if(d>0&&d<=61){$('#f_days').value=d;form.f_days=d;store.set('ah_form',form)}
+    save();history.replaceState(null,'',location.pathname);drawCart();openDlg($('#cart'));toast(sharedMsg(old,codes.length-got.length),5000);return}
   const m=location.hash.match(/^#list=([\\w-]+)/);if(!m)return;
   try{const j=JSON.parse(decodeURIComponent(escape(atob(m[1].replace(/-/g,'+').replace(/_/g,'/')))));
-    cart=(j.c||[]).filter(x=>ITEMS[x[0]]).map(x=>({n:x[0],o:+x[1]||0,q:Math.max(1,+x[2]||1)}));
+    const all=j.c||[],got=all.filter(x=>ITEMS[x[0]]).map(x=>({n:x[0],o:x[1],q:x[2]}));if(!got.length)return;const old=had();cart=cleanCart(got);
     for(const [k,val] of Object.entries(j.f||{})){const e=document.getElementById(k);if(e&&fields.includes(k)){e.value=val;form[k]=val}}
-    store.set('ah_form',form);save();toggles();history.replaceState(null,'',location.pathname);drawCart();openDlg($('#cart'));toast('Shared list loaded. Add your name and contact, then send')}catch(e){}}
-for(const [id,u] of [['sendv',t=>'viber://forward?text='+encodeURIComponent(t)],['sendw',t=>'https://wa.me/'+C.whatsapp+'?text='+encodeURIComponent(t)]]){const b=document.getElementById(id);if(b)b.addEventListener('click',()=>{if(!ready())return;logReq(id==='sendv'?'Viber':'WhatsApp');flash(b,true,'Opening '+(id==='sendv'?'Viber':'WhatsApp')+' with your list');setTimeout(()=>{location.href=u(listText())},900)})}
+    store.set('ah_form',form);save();toggles();history.replaceState(null,'',location.pathname);drawCart();openDlg($('#cart'));toast(sharedMsg(old,all.length-got.length),5000)}catch(e){}}
+for(const [id,u] of [['sendv',t=>'viber://forward?text='+encodeURIComponent(t)],['sendw',t=>'https://wa.me/'+C.whatsapp+'?text='+encodeURIComponent(t)]]){const b=document.getElementById(id);if(b)b.addEventListener('click',()=>{if(!ready())return;const p=logReq(id==='sendv'?'Viber':'WhatsApp');flash(b,true,'Opening '+(id==='sendv'?'Viber':'WhatsApp')+' with your list');goChat(p,900,()=>u(listText()))})}
 
 /* ---------- photo dialog ---------- */
 const pd=$('#pd');let pdk='';
@@ -750,12 +779,13 @@ let filterInit=filter;
 render(parse(ROWS));loadShared();
 (function(){let hv=null;try{hv=sessionStorage.getItem('tq_handoff');sessionStorage.removeItem('tq_handoff')}catch(e){}
 if(hv)setTimeout(()=>{openPaste();$('#pastet').value=hv.slice(0,60000);if(!$('#pmatch').disabled)$('#pmatch').click()},150)})();
-(function(){const h=location.hash;let m;if(m=h.match(/^#c=([\\w,-]+)/)){history.replaceState(null,'',location.pathname);setTimeout(()=>setFilter(m[1]),50)}else if(m=h.match(/^#add=(\\w+)/)){const map={};for(const n in ITEMS)map[hc(n)]=n;history.replaceState(null,'',location.pathname);if(map[m[1]]){add(map[m[1]]);drawCart();openDlg($('#cart'))}}else if(h==='#reorder'){history.replaceState(null,'',location.pathname);setTimeout(()=>{const b=document.querySelector('[data-hist="0"]');if(b)b.click()},350)}else if(h==='#paste'){history.replaceState(null,'',location.pathname);setTimeout(()=>openPaste(),100)}else if(m=h.match(/^#q=(.+)/)){history.replaceState(null,'',location.pathname);$('#q').value=decodeURIComponent(m[1]);run()}})();
+(function(){const h=location.hash;let m;if(m=h.match(/^#c=([\\w,-]+)/)){history.replaceState(null,'',location.pathname);{const f=m[1].split(',').filter(x=>document.getElementById(x)?.classList.contains('sec')).join(',');if(f)setTimeout(()=>setFilter(f),50);else toast('We could not find that category. Here is all our gear',4000)}}else if(m=h.match(/^#add=(\\w+)/)){const map={};for(const n in ITEMS)map[hc(n)]=n;history.replaceState(null,'',location.pathname);if(map[m[1]]){add(map[m[1]]);drawCart();openDlg($('#cart'))}}else if(h==='#reorder'){history.replaceState(null,'',location.pathname);setTimeout(()=>{const b=document.querySelector('[data-hist="0"]');if(b)b.click()},350)}else if(h==='#paste'){history.replaceState(null,'',location.pathname);setTimeout(()=>openPaste(),100)}else if(m=h.match(/^#q=(.+)/)){history.replaceState(null,'',location.pathname);let q=m[1];try{q=decodeURIComponent(q)}catch(e){q=q.replace(/%/g,' ')}$('#q').value=q;run()}})();
 function csv(t){const out=[];let row=[],f='',q=false;for(let i=0;i<t.length;i++){const c=t[i];if(q){if(c==='"'){if(t[i+1]==='"'){f+='"';i++}else q=false}else f+=c}else if(c==='"')q=true;else if(c===','){row.push(f);f=''}else if(c==='\\n'){row.push(f);out.push(row);row=[];f=''}else if(c!=='\\r')f+=c}if(f||row.length){row.push(f);out.push(row)}return out}
 getFeed(0).then(t=>{
   const rows=csv(t);const m=parse(rows);
   const nItems=m.sections.reduce((a,s)=>a+s.blocks.reduce((b,x)=>b+x.rows.filter(r=>r.c).length,0),0);
   if(m.sections.length<8||nItems<80||/#REF!|#N\\/A|Loading/.test(t.slice(0,4000)))return;
+  {const seen=new Set();if(m.sections.some(s=>s.blocks.some(b=>b.rows.some(r=>r.c&&(seen.has(r.c[0])||!seen.add(r.c[0]))))))return}
   if(JSON.stringify(rows)===JSON.stringify(ROWS))return;
   ROWS=rows;render(m);
 }).catch(()=>{});
@@ -983,6 +1013,7 @@ def fill(t, title, desc=DEF_DESC, path='', motion=True):
     t = t.replace('%%FOOTG%%', foot_html(path, 'Arrowhead Cinepoint Audio Visual Rental · Caloocan City. Rates in Philippine Peso.')).replace('%%FOOT%%', foot_html(path)).replace('%%SKIN%%', open(D + 'skin.css').read())
     i = t.rfind('</body>')
     if i >= 0 and motion and MOTION_JS not in t: t = t[:i] + MOTION_JS + t[i:]
+    desc, title = (html.escape(html.unescape(x), quote=False).replace('"', '&quot;') for x in (desc, title))   # names can hold quote marks
     return (t.replace('%%DESC%%', desc).replace('%%CANON%%', SITE + path).replace('%%TITLE%%', title).replace('%%SITE%%', SITE).replace('%%LOGO%%', LOGO)
              .replace('%%FONTP%%', '../' * path.count('/')).replace('%%MSG%%', CONTACT['messenger']).replace('%%UPDATED%%', UPDATED)
              .replace('%%XLINKS%%', xlinks('')).replace('%%XBTNS%%', xlinks('btn ghost')).replace('%%XSEND%%', xsend)
