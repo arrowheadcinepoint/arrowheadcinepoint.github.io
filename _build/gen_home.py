@@ -183,6 +183,7 @@ WORK2 = {
  9: ('Home Credit', 'Campaign', 'Ardan Arcega', [PYX, 'DZOFilm Arles Prime Set'], '50% 50%', 1),
  10: ('Inspector Lutong', 'Knorr', 'Marco Limjap', [PYX], '50% 50%', 1),
 }
+WHOLE = {8}   # shown uncropped
 def _wk(n):
     t, sub, cin, kits, pos, clip = WORK2[n]
     _alt = f'Still from {esc(t)}, shot by {esc(cin)}'
@@ -192,7 +193,7 @@ def _wk(n):
         med = img + f'<video muted loop playsinline preload="none" data-src="work/work-{n}.mp4" aria-label="Clip from {esc(t)}, shot by {esc(cin)}" style="object-position:{pos}"></video>'
     else:
         med = img
-    return (f'<article class="wk"><div class="shot">{med}</div><div class="meta"><h3 class="t3">{esc(t)}</h3><p class="t5 mut">{esc(sub)}</p>'
+    return (f'<article class="wk{" whole" if n in WHOLE else ""}"><div class="shot">{med}</div><div class="meta"><h3 class="t3">{esc(t)}</h3><p class="t5 mut">{esc(sub)}</p>'
             f'<p class="t3 wby">Shot by {esc(cin)}</p><p class="t4 wfu">Full unit by Arrowhead</p><p class="t5 mut kline">{"Camera and lenses" if len(kits) > 1 else "Camera"}: {kh}</p></div></article>')
 WFIRST_N, WMORE_N = (2, 1, 3), (6, 5, 7, 10, 9, 8)
 assert sorted(WFIRST_N + WMORE_N) == sorted(WORK2)
