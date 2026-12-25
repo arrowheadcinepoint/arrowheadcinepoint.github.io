@@ -211,3 +211,10 @@ body.dk .af{margin-top:0}body.dk .af .wrap{border-top:0}
 /* breathing room where a black area meets a light one, phones and tablets */
 @media(max-width:899px){.hero.film .band{padding-bottom:40px}.sx{padding-block:56px}.sx.nt{padding-top:0}.tqs{padding-block:56px}.treq{padding-block:48px}}
 html .tqsam .lnk.more{font-size:var(--t4)}
+
+/* projects: the cinematographer and the full unit credit sit together */
+.wh span{display:block}
+.wk .wby{margin:10px 0 0;font-weight:600;text-wrap:balance}
+.wk .wfu{margin:2px 0 0;font-weight:600}
+.wlps{margin:20px 0 0}
+.wk a.kl{white-space:nowrap}

@@ -193,7 +193,7 @@ def _wk(n):
     else:
         med = img
     return (f'<article class="wk"><div class="shot">{med}</div><div class="meta"><h3 class="t3">{esc(t)}</h3><p class="t5 mut">{esc(sub)}</p>'
-            f'<p class="t4"><span class="mut">Cinematographer </span><b style="font-weight:600">{esc(cin)}</b></p><p class="t5 mut kline">Shot on {kh}</p></div></article>')
+            f'<p class="t3 wby">Shot by {esc(cin)}</p><p class="t4 wfu">Full unit by Arrowhead</p><p class="t5 mut kline">{"Camera and lenses" if len(kits) > 1 else "Camera"}: {kh}</p></div></article>')
 WFIRST_N, WMORE_N = (2, 1, 3), (6, 5, 7, 10, 9, 8)
 assert sorted(WFIRST_N + WMORE_N) == sorted(WORK2)
 WFIRST = '<div class="wgrid">' + ''.join(_wk(n) for n in WFIRST_N) + '</div>'
@@ -265,10 +265,10 @@ HOME = head(HOME_TITLE, HOME_DESC, '', extra='<script type="application/ld+json"
 <button class="pause" id="pz" aria-pressed="false">Pause reel</button></div></div></div></div></section>
 <section class="dk hide" id="again" aria-label="Welcome back"><div class="wrap"><div><h2 class="t3" id="againh">Kumusta</h2><p class="mut" id="againt"></p></div><a class="btn" href="gear.html#reorder">Reorder your last list</a></div></section>
 
-<section class="sx dk" id="work"><div class="wrap"><h2 class="t2">Shot on Arrowhead gear</h2><p class="mut wsub">Recent projects and the cinematographers who shot them.</p>
+<section class="sx dk" id="work"><div class="wrap"><h2 class="t2 wh"><span>Great cinematographers.</span> <span>Full unit by Arrowhead.</span></h2><p class="mut wsub">Camera, lenses, lighting and grip, all from one rental house.</p>
 <div class="wctl"><button class="pause" id="wpz" aria-pressed="false">Pause clips</button><span class="t5 mut" id="whint"><span class="hd2">Hover over a project to play its clip.</span><span class="hm2">The clip nearest the middle of your screen plays.</span></span></div>
 <div class="wrows" id="wrows">{WFIRST}<div id="wmore" hidden>{WMORE}</div></div>
-<button type="button" class="lnk wbtn" id="wall" aria-expanded="false" aria-controls="wmore" data-n="{WCOUNT}">See all {WCOUNT} projects</button></div></section>
+<button type="button" class="lnk wbtn" id="wall" aria-expanded="false" aria-controls="wmore" data-n="{WCOUNT}">See all {WCOUNT} projects</button><p class="t5 mut wlps">LPS: Lupon ng Pilipinong Sinematograpo</p></div></section>
 
 {tq_h}
 
