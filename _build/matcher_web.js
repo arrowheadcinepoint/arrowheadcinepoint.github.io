@@ -477,6 +477,8 @@ const NO_ITEM = /\bchargers?\b|\bnp-?\s?fz\s?-?\d{2,3}\w*\s+batter|\b(?:base\s?|
 const HEAD3 = /^\W*(?:camera\s+(?:body|bodies|package)|camera\s+[a-d]\b.*|lighting\s+package|modifiers?|full\s+rig|movement\s+rig|light\s+(?:attachments?|control|gadgets?)|grips?|lens\s+focus|communicat?i?on?s?|communicaion|personnel|category|quantity|items?|days?|lens(?:es)?\s+set\s*\([^)]*\)|project\s+\S+(?:\s+\S+)?|provide\s+as\s+needed|c\/o\s.*|℅\s.*)\W*$/i;
 const NOTE_LINE = /^\W*(?:with|preferably|should|make\s+sure|changed?\s+to|my|our|need\s+all|sana|kung|para|just|in\s+case|note)\b/i, ASK_LINE = /^\W*(?:please\s+include|please\s+provide|for\s+both|whatever|extra\s+batteries\s+for|cables?\s+needed)\b/i;
 // 60 and 120 W Nanlites have the small (mini Bowens) mount: Adam quotes the Mini Fresnel for them
+// the projector that fits a light: Mini Bowens lights (60, 120) take the 36°, Bowens lights (300, 500, 720 …) the 25-45mm (Adam, Dec 23)
+const projectorFor = (M, n) => /^Nanlite\x20(60|120)[BC]\b/.test(n) ? (M.items['Nanlite 36° Spotlight Projector'] ? 'Nanlite 36° Spotlight Projector' : null) : /^Nanlite\b/.test(n) && M.items['Nanlite 25-45mm Spotlight Projector'] ? 'Nanlite 25-45mm Spotlight Projector' : null;
 const fresnelFor = (M, n) => /^Nanlux/.test(n) ? 'Nanlux Fresnel' : /^Nanlite (60|120)[BC]\b/.test(n) && M.items['Nanlite Mini Fresnel'] ? 'Nanlite Mini Fresnel' : /^Nanlite/.test(n) ? 'Nanlite Fresnel' : null;
 function realRules(M, text, base, q0, qm) {
   const it = n => M.items[n], opt = a => a.filter(it), head = text.replace(/\s(?:w\/|with|c\/w)\s.*$/i, ''), un = (why, a) => mkOut(base, [], 'unsure', why, opt(a || []));
@@ -518,7 +520,7 @@ function realRules(M, text, base, q0, qm) {
   if (/\b24\s?x\s?36\b.*\bsilks?\b/i.test(text)) return un('24x36in is 2x3ft: which one?', ['2x3 Blank Panel', '2x3 Survival Kit', '4x4 Panel with 216 Diffusion']);
   { const b = text.match(/\b(\d{1,2})\s?x\s?\1\s+black\s?backing\b/i); if (b && !it(b[1] + 'x' + b[1] + ' Blackbacking')) return un('We do not have ' + b[1] + 'x' + b[1] + ' black backing: pick the closest', +b[1] > 12 ? ['20x20 Blackbacking', '12x12 Blackbacking'] : +b[1] > 8 ? ['12x12 Blackbacking', '20x20 Blackbacking'] : ['8x8 Butterfly', '12x12 Blackbacking']); }
   { const g = text.match(/\b(\d{1,2}x\d{1,2})\s+grid\s?cloth\b/i); if (g && it(g[1].toLowerCase() + ' Grid Cloth')) { const S = g[1].toLowerCase(), o = one(S + ' Grid Cloth', 'exact'); if (/\bframe\b/i.test(text) && it(S + ' Tubular Frame') && !/without|w\/o/i.test(text)) o.items.push({ name: S + ' Tubular Frame', q: q0, role: 'addon', charged: true }); return o; } }
-  { const n = text.match(/\b(?:nanlite|forza)\s+(?:forza\s+|fc\s+|fs\s+)?(60|120|300|500|720)\b(?!\s?[a-z])/i); if (n && it('Nanlite ' + n[1] + 'B')) return planOneAgain(M, text.replace(n[0], 'Nanlite ' + n[1] + 'B'), base, q0, it('Nanlite ' + n[1] + 'C') ? 'Bi-color or RGB? We picked the bi-color' : ''); }
+  { const n = text.match(/\b(?:nanlite|forza)\s+(?:forza\s+|fc\s+|fs\s+)?(60|120|300|500|720)\b(?!\s?[a-z])/i); if (n && it('Nanlite ' + n[1] + 'B')) return planOneAgain(M, text.replace(n[0], 'Nanlite ' + n[1] + 'B'), base, q0, it('Nanlite ' + n[1] + 'C') ? 'Bi-color or RGB? We picked the bi-color' : 'Closest we have: our Nanlite ' + n[1] + 'B (bi-color)'); }
   return null;
 }
 function planOneAgain(M, text, base, q0, why) {
@@ -704,10 +706,12 @@ function planOne(M, raw, ctx) {
         if (/^fresnel$/i.test(lens) || /^fresnel\b/i.test(lens) && !/spot/i.test(lens)) { const f = fresnelFor(M, mi.name); if (f && M.items[f]) items.push({ name: f, q: rh.items[0].q, role: 'addon', charged: true }); else missing.push(lens); }
         else if (/^lantern\b/i.test(lens) && M.items['Lantern Softbox']) items.push({ name: 'Lantern Softbox', q: rh.items[0].q, role: 'addon', charged: true });
         else if (/\b(projection\s*mount|projector)\b/i.test(seg) && (seg.match(/\b(19|36)\b/) || [])[1] && M.items['Nanlite ' + seg.match(/\b(19|36)\b/)[1] + '° Spotlight Projector']) items.push({ name: 'Nanlite ' + seg.match(/\b(19|36)\b/)[1] + '° Spotlight Projector', q: rh.items[0].q, role: 'addon', charged: true });
+        else if (/\b(projection|projector|spot\s?light)(\s*mount)?\b/i.test(seg) && !/\b\d{2}\s?°?\s*(deg|degree)?\b.*\b(projector|spot)/i.test(seg) && (projectorFor(M, mi.name) || /^Nanlux/.test(mi.name))) { const pj = projectorFor(M, mi.name); if (pj) items.push({ name: pj, q: rh.items[0].q, role: 'addon', charged: true }); else missing.push('projector (we have none that fits a Nanlux)'); }   // "with projection mount": the projector that fits this light
         else if (/\bsoftbox\b/i.test(seg) && size && M.items['Parabolic Softbox ' + size]) items.push({ name: 'Parabolic Softbox ' + size, q: 1, role: 'addon', charged: true });
         else if (lens) missing.push(lens.replace(/\s*(w\/|with)\s*$/i, ''));
       }
-      const o = mkOut(base, items, missing.length ? 'swap' : rh.mark, rh.why, rh.options); if (missing.length) { o.missing = missing; o.why = 'Not matched: ' + missing.join(', ') + '. Tell us which one, or Arrowhead will confirm'; } return o;
+      const nw = new Set(words(mi.name)), odd = words(lw[1].replace(/^[\s(]*\d+\s*[)x]?\s*(pcs?|x)?\s*/i, '')).filter(w => !nw.has(w) && !/^\d+$/.test(w));   // "Forza 60" answered with our 60B is a swap
+      const o = mkOut(base, items, missing.length || (rh.mark === 'exact' && odd.length) ? 'swap' : rh.mark, rh.mark === 'exact' && odd.length && !missing.length ? 'Closest we have: ' + mi.name : rh.why, rh.options); if (missing.length) { o.missing = missing; o.why = 'Not matched: ' + missing.join(', ') + '. Tell us which one, or Arrowhead will confirm'; } return o;
     }
   }
   // ---- softboxes by another brand ("Aputure Light Dome 150") ----
