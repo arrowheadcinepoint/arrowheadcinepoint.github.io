@@ -92,3 +92,7 @@ html #pd .pimg img{mix-blend-mode:multiply}
 html .item .pic img{min-height:0;max-height:100%}}
 /* no text under 13px */
 html :is(small,.t th,.t tr.g td,.notes1,.notes1 a,.fine,.more,.asg,.sp,.tag,.dev2,.note2,.card small,.af .m){font-size:13px}
+
+/* pop-up close button stays above the blended photo, so it can be tapped */
+html dialog>.x{z-index:5}
+html #pd .pimg{isolation:isolate}
