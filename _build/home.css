@@ -162,7 +162,7 @@ a.prod:active img{opacity:.6}
 .band h1 span{display:block}
 .band{padding-block:24px 0}
 main>section:not(.hero):not(#again){padding-block:56px 0}
-main>section.dk#work,main>section.dk#tech-req,main>section.dk#info,main>section.dk#treq{padding-bottom:56px}
+main>section.dk#work,main>section.dk#tech-req,main>section.dk#info,main>section.dk#treq,main>section.dk.aws:not(#again){padding-bottom:56px}
 .sx>.wrap>h2,.tqs>.wrap>h2{margin-bottom:24px}
 #work>.wrap>h2,#productions>.wrap>h2{margin-bottom:8px}
 .wsub{margin:0 0 24px}.psub{margin:0 0 40px}
@@ -207,3 +207,7 @@ body.dk .af{margin-top:0}body.dk .af .wrap{border-top:0}
 }
 @media(max-width:899px){.hero .reel video,.hero .reel img{height:auto;
  max-height:none;aspect-ratio:16/9;object-position:50% 50%}}
+
+/* breathing room where a black area meets a light one, phones and tablets */
+@media(max-width:899px){.hero.film .band{padding-bottom:40px}.sx{padding-block:56px}.sx.nt{padding-top:0}.tqs{padding-block:56px}.treq{padding-block:48px}}
+html .tqsam .lnk.more{font-size:var(--t4)}
