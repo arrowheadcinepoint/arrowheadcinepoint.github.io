@@ -147,7 +147,8 @@ html body:not(.tiles) .shop tr.i:hover td{background:#faf9f6}html .shop .ab:not(
 
 /* white sheets with a soft lift, shared by every page */
 :root{--sheet:#fff;--lift:0 1px 2px rgba(22,22,20,.05),0 10px 28px -12px rgba(22,22,20,.16)}
-html .ph.none,html .item .price{display:none}
+html .item .price{display:none}
+html .ph.none{display:block;border-radius:2px;background:#f7f6f3 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23b3ad9f' stroke-width='1' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3l8 4v10l-8 4-8-4V7zM12 11v10M4 7l8 4 8-4'/%3E%3C/svg%3E") center/56px no-repeat!important}
 html .faqg{max-width:none;margin-top:14px}
 html .faq section+section{margin-top:36px}html .faq h2,html .ask h2{font-size:var(--t3);font-weight:600;letter-spacing:-.01em;margin:0 0 4px}
 html .ask{margin-top:36px}html .ask p{margin:0 0 16px;color:var(--mute)}
@@ -160,7 +161,6 @@ html .grid .card .ph{background:transparent;height:auto;aspect-ratio:4/3;margin-
 html .grid .card b{font-size:15px;font-weight:600}
 html .grid .card .pr{font-size:16px;font-weight:600;border:0;padding-bottom:0}
 html .grid .card:not(:has(.ph)){align-self:stretch}
-html .ph.none{display:block;border-radius:2px;background:#f7f6f3 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23b3ad9f' stroke-width='1' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3l8 4v10l-8 4-8-4V7zM12 11v10M4 7l8 4 8-4'/%3E%3C/svg%3E") center/56px no-repeat!important}
 html .sec2{margin-top:64px}
 /* item page: photo and price panel side by side */
 html .item{grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:32px;align-items:stretch}
@@ -187,9 +187,58 @@ html .faq section{background:var(--sheet);box-shadow:var(--lift);border-radius:4
 html .faq section details:last-child{border-bottom:0}
 html .ask{position:sticky;top:32px;margin:0;background:var(--sheet);box-shadow:var(--lift);border-radius:4px;padding:28px}html .ask .btn{width:100%;padding-inline:12px;justify-content:center;text-align:center}
 }
-@media(max-width:1099px){html .card:has(.ph.none){align-self:start}}
+
 /* full unit: one line on every item and guide page */
 html .fu{border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding-block:24px;display:flex;flex-wrap:wrap;gap:16px 40px;align-items:center;justify-content:space-between}
 html .fu>div{flex:1 1 320px}html .fu h2{margin:0 0 4px}html .fu p{margin:0;color:var(--mute);max-width:60ch}
 @media(max-width:760px){html .fu .btn{width:100%;justify-content:center}}
 @media(min-width:1100px){html .fu{background:var(--sheet);box-shadow:var(--lift);border:0;border-radius:4px;padding:28px 36px}}
+/* phones and tablets: the same depth as the computer version */
+@media(max-width:1099px){
+html .shop .qw input,html .shop .bar input,html .shop .vw,html .shop .vc,html .guide,html .fast{background:var(--sheet)}
+html .shop .chips button:not([aria-pressed=true]){background:var(--sheet)}
+html .shop .sec h2{font-size:26px;letter-spacing:-.02em}
+/* gear: white cards or a white sheet */
+html body.tiles .shop .t.std tr.i{background:var(--sheet);border-color:transparent;border-radius:4px;box-shadow:var(--lift);padding:12px}
+html body.tiles .shop .t.std td.pr{font-size:17px}
+html body:not(.tiles) .shop .t,html .shop .t:not(.std){background:var(--sheet);box-shadow:var(--lift);border-radius:4px}
+html body:not(.tiles) .shop .t td.pr,html .shop .t:not(.std) td.pr{font-weight:600}
+html .shop .nm b{font-weight:600}
+/* cards */
+html .grid .card{background:var(--sheet);border-color:transparent;border-radius:4px;box-shadow:var(--lift);padding:12px}
+html .grid .card .ph{background:transparent}
+html .grid .card b{font-weight:600}html .grid .card .pr{font-size:15px}
+html .grid{gap:12px}
+/* item: photo, then price and the button straight away, details after */
+html .item{gap:12px}
+html .item .pic,html .item .info{background:var(--sheet);box-shadow:var(--lift);border-radius:4px}
+html .item .info{padding:20px;display:flex;flex-direction:column}
+html .item h1{font-size:26px;letter-spacing:-.02em}html .item .spec{margin:6px 0 0;font-size:15px}
+html .item .price{display:block;margin:14px 0 16px;color:var(--mute);font-size:15px}
+html .item .price b{font-size:32px;font-weight:600;letter-spacing:-.02em;color:var(--ink)}
+html .item .price span{display:block;font-size:14px}
+html .item table{order:1;margin:20px 0 0;border-top:1px solid var(--line)}html .item tr.rate{display:none}html .item table:not(:has(tr:not(.rate))){display:none}
+html .item table tr:last-child :is(th,td){border-bottom:0}
+html .item .fine{order:2;margin:12px 0 0}
+/* guides and FAQ */
+html .fu{background:var(--sheet);box-shadow:var(--lift);border:0;border-radius:4px;padding:20px}
+html .faq section,html .ask{background:var(--sheet);box-shadow:var(--lift);border-radius:4px;padding:20px}
+html .faq section+section,html .ask{margin-top:16px}html .faq section{padding-bottom:6px}html .faq section details:last-child{border-bottom:0}
+html .ask .btn{width:100%;justify-content:center;text-align:center;padding-inline:12px}
+html table.rt{background:var(--sheet);box-shadow:var(--lift);border-radius:4px}html table.rt td{padding:11px 14px}html table.rt tr:last-child td{border-bottom:0}
+}
+@media(max-width:760px){html .item .pic{aspect-ratio:4/3}}
+@media(max-width:640px){html body:not(.tiles) .shop .t,html .shop .t:not(.std){padding:0 12px}}
+@media(max-width:640px){html .shop .stack tr.i{padding:14px 12px}html body:not(.tiles) .shop .t,html .shop .t:not(.std){padding:0}html .shop .stack tr.i:last-child{border-bottom:0}}
+/* same on every screen size */
+html .guide,html .fast{background:var(--sheet)}
+html .paper,html .faq2{background:var(--sheet);box-shadow:var(--lift);border-radius:4px}
+html .paper{max-width:760px;margin-top:20px;padding:4px 32px 24px}
+html .paper h2:first-child,html .faq2 h2:first-child{margin-top:24px}
+html .faq2{padding:4px 32px 16px}html .faq2 details:last-of-type{border-bottom:0}
+@media(max-width:760px){html .paper,html .faq2{padding-inline:20px}}
+/* pop-ups and home tiles: same white sheets on every screen size */
+html #cart :is(.ccard,.ci,.cis,.crewb,.sg),html .tile{background:var(--sheet)}
+html #cart :is(.ccard,.crewb,.sg),html .tile{border-color:transparent;box-shadow:var(--lift);border-radius:4px}
+html :is(#cart,#paste) :is(input:not([type=checkbox]),textarea,select){background:var(--sheet);border-radius:2px}
+html #cart .ci .cth{border-color:transparent}

@@ -812,6 +812,7 @@ TERMS = HEAD + '''<style>
 <a class="back" href="gear.html">← Back to gear &amp; rates</a>
 <p class="small">A summary of our rental agreement. The signed rental agreement and billing statement for your job are what apply to that job.</p>
 
+<div class="paper">
 <h2>Rates and shoot days</h2>
 <ul>
 <li>Rates on the rate card are per shoot day, in Philippine Peso.</li>
@@ -901,6 +902,7 @@ TERMS = HEAD + '''<style>
 
 <h2>Questions</h2>
 <p>Message us on <a href="%%MSG%%">Messenger</a>, Viber or WhatsApp at 0916 687 6334.</p>
+</div>
 <a class="back" href="gear.html">← Back to gear &amp; rates</a>
 </main>
 %%FOOT%%
