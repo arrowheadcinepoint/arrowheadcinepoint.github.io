@@ -122,3 +122,26 @@ html .shop .t:not(.matrix){table-layout:fixed}
 html .shop .t:not(.matrix) th.c1{width:31%}html .shop .t:not(.matrix) th.c2{width:92px}html .shop .t:not(.matrix) th.c3{width:84px}html .shop .t:not(.matrix) th.c4{width:104px}html .shop .t:not(.matrix) th.add{width:118px}
 html .shop .t td{overflow-wrap:break-word}html .shop .t td.c2,html .shop .t td.c6{white-space:normal}html body:not(.tiles) .shop .more{text-align:left;white-space:nowrap}
 html body.tiles .shop .t.std tbody{grid-template-columns:repeat(auto-fill,minmax(196px,1fr));gap:16px}}
+/* gear page depth (desktop): the list is a white sheet on the paper, photos and prices lead, everything else steps back */
+@media(min-width:1100px){
+html body:has(.shop){--sheet:#fff;--lift:0 1px 2px rgba(22,22,20,.05),0 10px 28px -12px rgba(22,22,20,.16)}
+html .shop .sec h2{font-size:28px;font-weight:600;letter-spacing:-.02em;margin-bottom:14px}
+html body:not(.tiles) .shop .t{background:var(--sheet);box-shadow:var(--lift);border-radius:4px}
+html body:not(.tiles) .shop .t th{background:transparent;border-bottom:1px solid var(--line);padding-block:12px}
+html body:not(.tiles) .shop .t th:first-child,html body:not(.tiles) .shop .t td:first-child{padding-left:20px}
+html body:not(.tiles) .shop .t th:last-child,html body:not(.tiles) .shop .t td:last-child{padding-right:20px}
+html body:not(.tiles):not(.compact) .shop .t td{padding-block:16px}
+html body:not(.tiles):not(.compact) .shop .th{width:84px;height:84px}
+html .shop .nm b{font-weight:600}
+html body:not(.tiles) .shop .t td.pr{font-size:17px;font-weight:600}
+html body:not(.tiles) .shop .t th.add{width:132px}html body:not(.tiles) .shop .t th.c1{width:28%}
+html body.tiles .shop .t.std tr.i{background:var(--sheet);border-color:transparent;border-radius:4px;box-shadow:var(--lift);padding:14px}
+html body.tiles .shop .t.std td.pr{font-size:17px}
+html .shop .bar input,html .shop .vw{background:var(--sheet)}
+html .shop .chips button:not([aria-pressed=true]){color:var(--mute)}
+html .shop .chips button{font-size:13.5px;letter-spacing:-.005em}
+}
+@media(min-width:1100px) and (hover:hover){html .shop .chips button:not([aria-pressed=true]):hover{color:var(--ink);background:var(--sand)}
+html body:not(.tiles) .shop tr.i:hover td{background:#faf9f6}html .shop .ab:not(.on):hover{background:var(--btn);color:var(--btnink)}}
+@media(min-width:1100px) and (max-height:760px){html .shop .chips{top:calc(100% + 12px);max-height:calc(var(--rail) + 4px);gap:0}html .shop .chips button{min-height:32px;padding-block:5px}}
+@media(min-width:1100px) and (max-width:1250px){html body:not(.tiles):not(.compact) .shop .th{width:56px;height:56px}}
