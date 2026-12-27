@@ -163,7 +163,7 @@ a,button,summary,label,input,select,textarea,[role=button]{touch-action:manipula
 
 INDEX = HEAD + '''</head><body>
 <a class="skip" href="#list">Skip to the gear list</a>
-<header class="plate"><div class="wrap hd"><img src="%%LOGO%%" alt="Arrowhead Cinepoint logo"><div><h1>Gear and day rates</h1><p id="sub">Camera, lighting, grip and crew · North Caloocan, Metro Manila</p></div></div></header>
+<header class="plate"><div class="wrap hd"><img src="%%LOGO%%" alt="Arrowhead Cinepoint logo"><div><h1>Gear and day rates</h1><p id="sub">Rent the full unit or just what you need · North Caloocan, Metro Manila</p></div></div></header>
 
 <style>
 .guide{margin-top:10px;border:1px solid var(--line);border-radius:12px;padding:0}
@@ -434,8 +434,8 @@ body.compact .fast:not(#hist){margin-top:6px;padding:6px 10px}body.compact .fast
 <div class="tot"><span>List rate per day<small id="totnote">Your quote is usually lower: package and multi-day discounts are applied.</small></span><span id="ctot">₱0</span></div>
 <label class="agree"><input type="checkbox" id="f_terms"> I have read and agree to the <a href="terms.html" target="_blank" rel="noopener">rental terms</a>.</label>
 <p class="privn">We use your details only to prepare and manage your rental. See our <a href="terms.html#privacy" target="_blank" rel="noopener">privacy notice</a>.</p>
-<button type="button" class="btn submitb" id="submitb">Submit</button>
-<div class="sendopts hide" id="sendopts"><h4>How do you want to send it?</h4>
+<button type="button" class="btn submitb" id="submitb">Next: choose how to send</button>
+<div class="sendopts hide" id="sendopts"><h4>Last step: how do you want to send it?</h4>
 <div class="optg"><button class="btn" id="sendm">Send to Arrowhead Messenger page</button>%%XSEND%%<button class="btn ghost" id="copyl">Copy list</button><button class="btn ghost" id="estb">Download estimate (PDF)</button></div>
 <p class="sendst" id="sendst" role="status" aria-live="polite"></p>
 <p class="lead">Messenger: we open our page with your list already typed in the chat box. Just tap send. If the box is empty, paste it (we copy it for you too). Copy list includes a short link that opens this same list, handy for sending to your team.</p></div>
@@ -749,7 +749,7 @@ $('#estb').addEventListener('click',()=>{if(!cart.length)return toast('Add some 
 $('#submitb').addEventListener('click',()=>{if(!ready())return;const o=$('#sendopts');o.classList.remove('hide');o.scrollIntoView({behavior:'smooth',block:'nearest'})});
 if($('#linkl'))$('#linkl').addEventListener('click',async e=>{const b=e.currentTarget;if(!cart.length)return toast('Add some gear first');const u=shareURL();if(navigator.share&&/Mobi/i.test(navigator.userAgent)){try{await navigator.share({title:'Arrowhead gear list',url:u});return}catch(e){}}{const ok=await copy(u);flash(b,ok,ok?'Share link copied':'Could not copy the link')}});
 const BADLINK='This list link did not work. Please ask for a new one',had=()=>listed().length>0;
-const sharedMsg=(old,lost)=>'Shared list loaded'+(old?' in place of your old one':'')+(lost?`. ${lost} ${lost===1?'item is':'items are'} no longer on our rate card`:'')+'. Add your details, then submit';
+const sharedMsg=(old,lost)=>'Shared list loaded'+(old?' in place of your old one':'')+(lost?`. ${lost} ${lost===1?'item is':'items are'} no longer on our rate card`:'')+'. Add your details, then choose how to send it';
 function loadShared(){if(/^#l(ist)?=/.test(location.hash))setTimeout(()=>{if(/^#l(ist)?=/.test(location.hash)){history.replaceState(null,'',location.pathname);toast(BADLINK,5000)}},0);
   const s2=location.hash.match(/^#l=([\\w.*~-]+)/);
   if(s2){const map={};for(const n in ITEMS)map[hc(n)]=n;const [lst,d]=s2[1].split('~');
@@ -936,7 +936,7 @@ STUDENTS = HEAD + '''<style>
 
 FAQS = [
  ("What is a tech req, and how do I send mine?", 'A tech req (technical requirements) is the gear list your DP, gaffer or producer prepares for a shoot. Send yours as it is: tap <b>Paste tech req</b> on the <a href="gear.html">gear &amp; rates page</a>, paste it from Messenger, Viber, email or a doc, and we match each line to our gear and rates. You can edit the list before you send it.'),
- ("How do I get a quote?", 'Add the gear you need on the <a href="gear.html">gear &amp; rates page</a> with the + Add button, open <b>My list</b>, fill in your details and tap <b>Send to Messenger page</b>. You can also send it on Viber or WhatsApp. We reply with your quote.'),
+ ("How do I get a quote?", 'Add the gear you need on the <a href="gear.html">gear &amp; rates page</a> with the + Add button, open <b>My list</b>, fill in your details, then choose Messenger, Viber or WhatsApp to send it. We reply with your quote.'),
  ("Why is my quote lower than the list rate?", "The rate card shows our list rates. Your quote applies package and multi-day discounts, so it usually comes in lower."),
  ("Does the equipment come with an operator?", "Yes. All equipment goes out with an Arrowhead operator, unless agreed otherwise for special shoot cases. Operator and crew day rates are in the Crew section of the rate card."),
  ("What counts as a shoot day?", "A shoot day is 14 hours, from call time to wrap, including setup and pack-up. Overtime beyond 14 hours is ₱200 per person per hour, billed per started hour."),

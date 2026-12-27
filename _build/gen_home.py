@@ -195,7 +195,7 @@ def _ar(n):   # each project keeps its own frame shape, nothing trimmed
 def _wk(n):
     t, sub, cin, kits, pos, clip = WORK2[n]
     _alt = f'Still from {esc(t)}, shot by {esc(cin)}'
-    img = (f'<img src="work/work-{n}-s.webp" srcset="work/work-{n}-s.webp 800w, work/work-{n}.webp 1920w" sizes="(max-width:760px) 100vw, 60vw" alt="{_alt}" loading="lazy" decoding="async" style="object-position:{pos}">')
+    img = (f'<img src="work/work-{n}-s.webp" srcset="work/work-{n}-s.webp 800w, work/work-{n}.webp 1920w" sizes="(max-width:760px) 66vw, 30vw" alt="{_alt}" loading="lazy" decoding="async" style="object-position:{pos}">')
     kh = ', '.join((f'<a class="kl" href="gear/{slug(k)}.html">{esc(SHORT(k))}</a>' if k in byname else esc(SHORT(k))) for k in kits)
     if clip and os.path.exists(os.path.join(ROOT_DIR, f'work/work-{n}.mp4')):
         med = img + f'<video muted loop playsinline preload="none" data-src="work/work-{n}.mp4" aria-label="Clip from {esc(t)}, shot by {esc(cin)}" style="object-position:{pos}"></video>'
@@ -262,16 +262,16 @@ tq_h = ('<section class="tqs dk" id="tech-req" aria-labelledby="tqh"><div class=
 HOME_CSS = open(D + 'home.css').read()
 HOME_JS = open(D + 'home.js').read().replace('__SAMPLE__', json.dumps(sample_text, ensure_ascii=False).replace('</', '<\\/'))
 HOME_TITLE = 'Arrowhead Cinepoint · Camera, lighting and grip rental in Metro Manila'
-HOME_DESC = 'Camera, cinema lens, lighting, grip, car rig and crew rental in Metro Manila. Live day rates, paste your tech req (gear list), and get a quote on Messenger. North Caloocan.'
+HOME_DESC = 'Full unit rental in Metro Manila: camera, cinema lenses, lighting, grip, car rigs and crew. Live day rates, paste your tech req (gear list), and get a quote on Messenger. North Caloocan.'
 RET_JS = """<script>(function(){try{var g=function(k){try{return JSON.parse(localStorage.getItem(k)||'[]')}catch(e){return[]}},E=function(t){return String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;')};
 var rv=g('ah_rv').filter(function(x){return x.t});if(rv.length){document.getElementById('rvhg').innerHTML=rv.slice(0,4).map(function(x){return '<a class="kitn" href="gear/'+E(x.s)+'.html"><span class="tile">'+(x.t?'<img src="'+E(x.t)+'" alt="'+E(x.n)+'" loading="lazy" width="560" height="560">':'')+'</span><span><span class="t4" style="font-weight:600;display:block">'+E(x.n)+'</span><span class="t4" style="display:block;margin-top:4px">'+E(x.p)+'</span></span></a>'}).join('');document.getElementById('rvh').classList.remove('hide')}
 var h=g('ah_hist');if(h.length){var r=h[0],n=r.c.reduce(function(a,x){return a+(x[2]||1)},0),d=new Date(r.d).toLocaleDateString('en-PH',{month:'short',day:'numeric'});var fm=g('ah_form'),nm=String((fm&&fm.f_name)||'').trim().split(/\\s+/)[0].slice(0,20);if(nm)document.getElementById('againh').textContent='Kumusta, '+nm;document.getElementById('againt').textContent='Welcome back. '+(r.p?r.p+' · ':'')+'Your last list: '+n+(n===1?' item':' items')+', sent '+d+'.';document.getElementById('again').classList.remove('hide')}}catch(e){}})()</script>
 <script>{const h=location.hash;if(/^#(l|list|add|c|q)=/.test(h))location.replace('gear.html'+h)}</script>"""
-HOME = head(HOME_TITLE, HOME_DESC, '', extra='<script type="application/ld+json">' + json.dumps(LD, ensure_ascii=False) + '</script>') + '<style>' + HOME_CSS + '</style></head><body class="dk">\n' + G['nav_html']('', work=True) + f'''
+HOME = head(HOME_TITLE, HOME_DESC, '', extra='<link rel="preload" as="image" href="photos/bumper-poster.jpg" fetchpriority="high"><script type="application/ld+json">' + json.dumps(LD, ensure_ascii=False) + '</script>') + '<style>' + HOME_CSS + '</style></head><body class="dk">\n' + G['nav_html']('', work=True) + f'''
 <main>
 <section class="dk film hero" aria-label="Arrowhead Cinepoint reel"><div class="reel"><video id="reel" muted loop playsinline preload="none" poster="photos/bumper-poster.jpg" aria-label="Arrowhead Cinepoint reel, no sound"></video></div>
-<div class="band"><div class="wrap"><div class="row"><h1 class="t1"><span>Camera, lighting</span> <span>and grip.</span> <span>Crew included.</span></h1>
-<div class="side"><p class="mut">For films, commercials and music videos across Metro Manila. Based in Caloocan City.</p>
+<div class="band"><div class="wrap"><div class="row"><h1 class="t1"><span>Camera, lighting</span> <span>and grip.</span> <span>Crew from us too.</span></h1>
+<div class="side"><p class="mut">Rent the full unit or just what you need, for films, commercials and music videos. Based in Caloocan City, Metro Manila.</p>
 <div class="acts"><a class="btn" href="#tech-req" id="hbtn">Paste your tech req</a><a class="lnk" href="gear.html">See gear and day rates</a></div>
 <button class="pause" id="pz" aria-pressed="false">Pause reel</button></div></div></div></div></section>
 <section class="dk hide" id="again" aria-label="Welcome back"><div class="wrap"><div><h2 class="t3" id="againh">Kumusta</h2><p class="mut" id="againt"></p></div><a class="btn" href="gear.html#reorder">Reorder your last list</a></div></section>
@@ -295,7 +295,7 @@ HOME = head(HOME_TITLE, HOME_DESC, '', extra='<script type="application/ld+json"
 <section class="sx nt dk"><div class="wrap"><h2 class="t2">Popular kits</h2><div class="kits">{kits_h}</div></div></section>
 
 <section class="sx nt dk" id="info"><div class="wrap"><div class="info">
-<div><h3 class="t3">How booking works</h3><ol><li>Build your list, or paste your tech req.</li><li>Send it to our Messenger page.</li><li>We confirm and send your quote.</li><li>Pick up or delivery, operator included.</li></ol></div>
+<div><h3 class="t3">How booking works</h3><ol><li>Build your list, or paste your tech req.</li><li>Send it on Messenger, Viber or WhatsApp.</li><li>We confirm and send your quote.</li><li>Pick up or delivery, operator included.</li></ol></div>
 <div><h3 class="t3">For production companies</h3><ul><li>Company documents and BIR-registered invoices on request.</li><li>Rental agreement and billing statement per job.</li><li>Payment by BPI bank transfer.</li><li>Multi-day and package rates.</li></ul><a class="lnk" href="{MSG}">Request our company documents</a></div>
 <div><h3 class="t3">Students</h3><p>50% off equipment with a valid school ID.</p><a class="lnk" href="terms.html#students">Student rates</a></div></div></div></section>
 
@@ -306,6 +306,7 @@ HOME = head(HOME_TITLE, HOME_DESC, '', extra='<script type="application/ld+json"
 open(D + 'web/index.html', 'w').write(fill(HOME, HOME_TITLE, HOME_DESC, '', motion=False))
 
 # ---------- one page per item ----------
+FULLUNIT = '<section class="sec2 fu"><div><h2>Need the full unit?</h2><p>Camera, lenses, lighting, grip and crew can all come from Arrowhead. Paste your tech req and see everything in one list.</p></div><a class="btn" href="%P%gear.html#paste">Paste your tech req</a></section>'
 SUGP = [('PYXIS|FX6', ['DZOFilm Arles Prime Set', 'Tilta Nucleus M II', 'Tilta Mirage Mattebox Full Kit', '188Wh V-mount Battery', 'Accsoon CineView SDI Transmitter']), ('Prime Set|Zoom Set|Anamorphic Set', ['Tilta Nucleus M II', 'Tilta Mirage Mattebox Full Kit', 'Vaxis Black Mist Set']), ('Mattebox', ['Vaxis Black Mist Set', 'Vaxis Pure Mist Set', 'Neewer 4x5.65 ND Filter Kit']), ('Ronin 2 Full Kit', ['Ronin 2 Stand', 'Accsoon CineView SDI Transmitter']), ('RS4 Pro|RS3 Pro', ['Tilta Nucleus Nano II', 'Accsoon CineView HDMI Transmitter', 'Ronin RS4 / RS3 Stand']), ('Jimmy Jib', ['Sandbag', 'Accsoon CineView SDI Transmitter']), ('Nanlux 1200B|Nanlite 1200C|Nanlite 720|Nanlite 500', ['Hi-roller Stand', 'Nanlite Rapid 90 Parabolic Softbox', 'Nanlite Fresnel', 'Sandbag']), ('Nanlite 300|Nanlite 120|Nanlite 60B', ['C-stand', 'Lantern Softbox', 'Nanlite Fresnel', 'Sandbag']), ('Butterfly|Tubular Frame', ['Hi-roller Stand', 'Sandbag']), ('Playback', ['Foldable VTR Cart', 'Production Cart, Medium (1.5x3ft)']), ('Sennheiser|AT875R', ['Carbon Fiber Boom Pole', 'TASCAM Portacapture X8 Recorder']), ('TASCAM', ['Deity TC-1 Timecode']), ('Generator', ['30m Generator Cable', 'Straight Cable Extension', '15m Extension Reel']), ('Oil Haze', ['Haze Liquid (Oil)']), ('Water Haze', ['Haze Liquid (Water)'])]
 def together(n):
     out = []
@@ -340,6 +341,8 @@ for it in ITEMS:
     n, s = it['name'], slug(it['name'])
     ph = PH.get(n)
     img = ('../' + ph['f']) if ph and ph['f'].startswith('photos/') else (ph['f'] if ph else '')
+    _b = webp_pair(PJ_IMG[n]['img'], big=True) if img.startswith('../photos/') and n in PJ_IMG else None
+    pic = '../' + _b[0] if _b and _b[1] >= 600 else img   # lighter copy for the page; previews keep the original
     secname = nice(it['sec'])
     desc = f"Rent the {n} in Metro Manila from Arrowhead Cinepoint. {rate_text(it)}." + (f" {it['spec']}." if it['spec'] else '') + (f" Includes {it['inc']}." if it['inc'] else '')
     desc = tr90(desc.replace('..', '.'),300)
@@ -375,12 +378,12 @@ for it in ITEMS:
 </style></head><body>
 <main class="wrap">
 <p class="crumb"><a href="../">Home</a> › <a href="../gear.html#c=''' + slug(secname) + '''">''' + esc(secname) + '''</a> › ''' + esc(n) + '''</p>
-<div class="item''' + ('' if img else ' nopic') + '''">''' + (f'<div class="pic"><img src="{esc(img)}" alt="{esc(n)}"></div>' if img else '') + '''
+<div class="item''' + ('' if img else ' nopic') + '''">''' + (f'<div class="pic"><img src="{esc(pic)}" alt="{esc(n)}" fetchpriority="high"></div>' if img else '') + '''
 <div class="info"><h1>''' + esc(n) + '''</h1>''' + (f'<p class="spec">{esc(it["spec"])}</p>' if it['spec'] else '') + price + '''
 <table>''' + tbl + '''</table>
 <div class="acts"><a class="btn" href="../gear.html#add=''' + hc(n) + '''">Add to my list</a><a class="btn ghost" href="%%MSG%%">Ask on Messenger</a></div>
 <p class="fine">Day rate per 14-hour shoot day in Philippine Peso. Package and multi-day discounts apply. Students get 50% off equipment.''' + (' Product photo for reference.' if img else '') + '''</p></div></div>
-''' + (('<section class="sec2"><h2>Rented together</h2><div class="grid">' + ''.join(card_h(byname[m]) for m in together(n)) + '</div></section>') if together(n) else '') + (f'<section class="sec2"><h2>More in {esc(secname)}</h2><div class="grid">{sibh}</div></section>' if sibh else '') + rv_html(n, s, it) + '''
+''' + (('<section class="sec2"><h2>Rented together</h2><div class="grid">' + ''.join(card_h(byname[m]) for m in together(n)) + '</div></section>') if together(n) else '') + FULLUNIT.replace('%P%', '../') + (f'<section class="sec2"><h2>More in {esc(secname)}</h2><div class="grid">{sibh}</div></section>' if sibh else '') + rv_html(n, s, it) + '''
 </main>
 %%FOOT%%
 </body></html>'''
@@ -401,13 +404,13 @@ LAND = [
  dict(slug='camera-rental-manila', h1='Cinema camera rental in Metro Manila', mt='Cinema camera rental Manila · Sony FX6, Blackmagic PYXIS 6K',
       desc='Rent a Sony FX6 or Blackmagic PYXIS 6K full kit in Metro Manila. Built-up cinema camera packages with media, monitor and adapters, from Arrowhead Cinepoint in North Caloocan.',
       secs=['CAMERAS'], also=['camera-support', 'gimbals-and-stabilizers', 'power'],
-      lead='Two full-frame cinema cameras, each built up and ready to shoot. Both go out as a full kit, so you are not chasing rods, plates, cards and adapters separately.',
+      lead='Two full-frame cinema cameras, each built up and ready to shoot. Both go out as a full kit with rods, plates, cards and adapters.',
       pts=[('Sony FX6: when you need speed',
             'E-mount, full-frame 4K up to 120fps, built-in variable ND and dual base ISO. It suits documentary, commercial and event work where you reframe and relight quickly and cannot stop to swap ND filters.'),
            ('Blackmagic PYXIS 6K: when you are grading',
             'L-mount, full-frame 6K in Blackmagic RAW with 13 stops of dynamic range. It suits shoots where the image will be graded properly and you want RAW to work with.'),
            ('What is in the kit',
-            'Both kits come with rods, handles and a V-mount plate, a top monitor, a manual follow focus, and EF, PL and FD adapters, so most of our lens sets mount without extra hunting. The FX6 kit carries four CFexpress cards with a reader. The PYXIS kit carries two 1TB SSDs.'),
+            'Both kits come with rods, handles and a V-mount plate, a top monitor, a manual follow focus, and EF, PL and FD adapters, so most of our lens sets fit right away. The FX6 kit carries four CFexpress cards with a reader. The PYXIS kit carries two 1TB SSDs.'),
            ('Pair it with the right lens set', 'Our cinema lens sets are in PL, EF and FD mounts. See <a href="cinema-lens-rental-philippines.html">cinema lens rental</a> to match a set to your camera.')],
       faq=[('How much is a cinema camera rental per day?', 'Both the Sony FX6 Full Kit and the Blackmagic PYXIS 6K Full Kit are listed at ₱14,000 per 14-hour shoot day. Your quote is usually lower because package and multi-day discounts are applied.'),
            ('Does the camera come with a camera technician?', 'Our gear goes out with Arrowhead crew. Build your list and we work out a tentative crew from it; the final crew is confirmed in your quote.'),
@@ -431,11 +434,11 @@ LAND = [
       secs=['LIGHTING', 'LIGHT SHAPING'], also=['stands-and-grip', 'power'],
       lead='LED fixtures from small on-camera lights to 1200W-class heads, plus the softboxes, fresnels, flags and butterfly frames to shape them. One list, one pickup.',
       pts=[('Fixtures',
-            'Nanlux and Nanlite do most of the work here, from the 1200B and 1200C down to the 60B. Bi-color (B) and full-color (C) versions are listed separately, so you can choose between daylight and tungsten tones only, or full-color control. PavoTube tubes cover practical and accent work.'),
+            'Most of our lights are Nanlux and Nanlite, from the 1200B and 1200C down to the 60B. Bi-color (B) and full-color (C) versions are listed separately, so you can choose daylight-to-tungsten white light or full color. PavoTube tubes cover practical and accent work.'),
            ('Shaping and control',
             'Softboxes, domes, fresnels, spotlight projectors, reflectors and floppies are listed alongside the lights. Larger frames run from 8x8 up to 20x20 butterflies.'),
            ('Power',
-            'Bigger LED heads draw real power. Silent inverter generators in 4KVA and 12KVA, V-mount batteries and cable are on the <a href="gear.html#c=power">power list</a>. A generator operator is assigned when a generator is on your list.'),
+            'Large LED heads need a lot of power. Silent inverter generators in 4KVA and 12KVA, V-mount batteries and cable are on the <a href="gear.html#c=power">power list</a>. A generator operator is assigned when a generator is on your list.'),
            ('Stands and grip', 'You will need stands, arms and clamps for most of this. See <a href="grip-equipment-rental-philippines.html">grip equipment rental</a>.')],
       faq=[('How much does it cost to rent a light per day?', 'Day rates run from ₱500 for small fixtures to ₱7,000 for the 1200W-class Nanlux and Nanlite heads. Your quote is usually lower with package and multi-day discounts.'),
            ('Do you provide a gaffer or grips?', 'Our gear goes out with Arrowhead crew. We work out a tentative grip and lighting crew from your list; the final crew is confirmed in your quote.'),
@@ -530,7 +533,7 @@ for L in LAND:
 <div class="acts"><a class="btn" href="gear.html">Build my list</a><a class="btn ghost" href="%%MSG%%">Ask on Messenger</a></div></div>
 <div class="tips">''' + pts + '''</div>
 ''' + ''.join(cards) + '''
-<section class="sec2 faq2"><h2>Questions</h2>''' + faq + '''<p style="margin-top:14px">Day rates are per 14-hour shoot day in Philippine Peso. Students get 50% off equipment. See the <a href="terms.html">rental terms</a>.</p></section>
+''' + FULLUNIT.replace('%P%', '') + '''<section class="sec2 faq2"><h2>Questions</h2>''' + faq + '''<p style="margin-top:14px">Day rates are per 14-hour shoot day in Philippine Peso. Students get 50% off equipment. See the <a href="terms.html">rental terms</a>.</p></section>
 ''' + (f'<section class="sec2"><h2>Also on the rate card</h2><div class="chips3">{also}</div></section>' if also else '') + '''
 </main>
 %%FOOT%%
