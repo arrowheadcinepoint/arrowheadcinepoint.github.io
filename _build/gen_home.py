@@ -314,11 +314,19 @@ def together(n):
             for m in lst:
                 if m in byname and m != n and m not in out and byname[m]['kind'] != 'crew': out.append(m)
     return out[:4]
+def cph(nm, pre='', alt='', big=False):
+    # card photo: small and large versions, or a quiet placeholder (desktop only) so a row of cards stays even
+    ph = PH.get(nm)
+    if not ph: return '<span class="ph none" aria-hidden="true"></span>'
+    ss = ''
+    if ph.get('t2'):
+        b = webp_pair(PJ_IMG[nm]['img'], big=True) if big else None
+        ss = f' srcset="{esc(pre + ph["t"])} 256w, {esc(pre + ph["t2"])} 512w' + (f', {pre}{b[0]} {b[1]}w' if b and b[1] > 512 else '') + f'" sizes="(max-width:1099px) 45vw, {"520px" if big else "260px"}"'
+    return f'<span class="ph"><img src="{esc(pre + ph["t"])}"{ss} alt="{esc(alt)}" width=256 height=256 loading="lazy" decoding="async"></span>'
 def card_h(x):
     nm = x['name']
-    im = ('<img src="' + esc('../' + PH[nm]['t']) + '" alt="" loading=lazy>') if nm in PH else ''
-    return f'<a class="card" href="{slug(nm)}.html">{('<span class="ph">' + im + '</span>') if im else ''}<b>{esc(nm)}</b><span class="pr">{esc(rate_text(x).split(" · ")[0])}</span></a>'
-RV_JS = """<script>(function(){var c=%CUR%;try{var k='ah_rv',l=JSON.parse(localStorage.getItem(k)||'[]').filter(function(x){return x.s!==c.s}),show=l.slice(0,4);l.unshift(c);localStorage.setItem(k,JSON.stringify(l.slice(0,12)));if(!show.length)return;var E=function(t){return String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;')};document.getElementById('rvg').innerHTML=show.map(function(x){return '<a class="card" href="'+E(x.s)+'.html">'+(x.t?'<span class="ph"><img src="../'+E(x.t)+'" alt="" loading="lazy"></span>':'')+'<b>'+E(x.n)+'</b><span class="pr">'+E(x.p)+'</span></a>'}).join('');document.getElementById('rv').classList.remove('hide')}catch(e){}})()</script>"""
+    return f'<a class="card" href="{slug(nm)}.html">{cph(nm, "../")}<b>{esc(nm)}</b><span class="pr">{esc(rate_text(x).split(" · ")[0])}</span></a>'
+RV_JS = """<script>(function(){var c=%CUR%;try{var k='ah_rv',l=JSON.parse(localStorage.getItem(k)||'[]').filter(function(x){return x.s!==c.s}),show=l.slice(0,4);l.unshift(c);localStorage.setItem(k,JSON.stringify(l.slice(0,12)));if(!show.length)return;var E=function(t){return String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;')};document.getElementById('rvg').innerHTML=show.map(function(x){return '<a class="card" href="'+E(x.s)+'.html">'+(x.t?'<span class="ph"><img src="../'+E(x.t)+'" srcset="../'+E(x.t)+' 256w, ../'+E(x.t.replace('/w256/','/w512/'))+' 512w" sizes="(max-width:1099px) 45vw, 260px" alt="" loading="lazy"></span>':'<span class="ph none" aria-hidden="true"></span>')+'<b>'+E(x.n)+'</b><span class="pr">'+E(x.p)+'</span></a>'}).join('');document.getElementById('rv').classList.remove('hide')}catch(e){}})()</script>"""
 def rv_html(n, sl, it):
     cur = json.dumps({'n': n, 's': sl, 't': PH.get(n, {}).get('t', ''), 'p': rate_text(it).split(' · ')[0]}, ensure_ascii=False).replace('</', '<\\/')
     return '<section class="sec2 hide" id="rv"><h2>Recently viewed</h2><div class="grid" id="rvg"></div></section>' + RV_JS.replace('%CUR%', cur)
@@ -341,7 +349,7 @@ for it in ITEMS:
                      "url": SITE + 'gear/' + s + '.html', "seller": {"@type": "Organization", "name": "Arrowhead Cinepoint Audio Visual Rental"}}}
     if img: ld['image'] = SITE + img.replace('../', '').split('?')[0]
     sib = [x for x in ITEMS if x['sec'] == it['sec'] and x['name'] != n and x['kind'] != 'crew'][:4]
-    sibh = ''.join(f'<a class="card" href="{slug(x["name"])}.html">{("<span class=" + chr(34) + "ph" + chr(34) + "><img src=" + chr(34) + esc("../" + PH[x["name"]]["t"]) + chr(34) + " alt=" + chr(34) + chr(34) + " loading=lazy></span>") if x["name"] in PH else ""}<b>{esc(x["name"])}</b><span class="pr">{esc(rate_text(x).split(" · ")[0])}</span></a>' for x in sib)
+    sibh = ''.join(f'<a class="card" href="{slug(x["name"])}.html">{cph(x["name"], "../")}<b>{esc(x["name"])}</b><span class="pr">{esc(rate_text(x).split(" · ")[0])}</span></a>' for x in sib)
     rows = []
     if it['kind'] == 'matrix': rows += [(l, peso(p) + ' per day') for l, p in it['rates']]
     else: rows.append(('Rate', rate_text(it)))
@@ -349,7 +357,11 @@ for it in ITEMS:
     if it.get('qty'): rows.append(('Available', it['qty']))
     if it['inc']: rows.append(("What's included", it['inc']))
     if it['op']: rows.append(('Goes out with', it['op']))
-    tbl = ''.join(f'<tr><th>{esc(a)}</th><td>{esc(b)}</td></tr>' for a, b in rows)
+    _rt = rate_text(it).split(' · ')
+    big = f'From {peso(low_price(it))} per day' if it['kind'] == 'matrix' else _rt[0]
+    bm = re.match(r'^((?:From )?₱[\d,.]+)(.*)$', big)
+    price = '<p class="price">' + (f'<b>{esc(bm[1])}</b>{esc(bm[2])}' if bm else f'<b>{esc(big)}</b>') + (f' <span>{esc(" · ".join(_rt[1:]))}</span>' if it['kind'] != 'matrix' and _rt[1:] else '') + '</p>'
+    tbl = ''.join(f'<tr{" class=rate" if a == "Rate" else ""}><th>{esc(a)}</th><td>{esc(b)}</td></tr>' for a, b in rows)
     page = head(f'{n} rental · Arrowhead Cinepoint', desc, f'gear/{s}.html', depth=1,
                 extra='<script type="application/ld+json">' + json.dumps(ld, ensure_ascii=False) + '</script>') + COMMON_CSS + '''<style>
 .top{background:var(--plate);color:#fff}.top .wrap{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding-block:14px}.top a.home{display:flex;align-items:center;gap:10px;color:#fff;text-decoration:none;font-weight:600;font-size:14px}.top img{width:34px}.top .links{margin:0}
@@ -364,10 +376,10 @@ for it in ITEMS:
 <main class="wrap">
 <p class="crumb"><a href="../">Home</a> › <a href="../gear.html#c=''' + slug(secname) + '''">''' + esc(secname) + '''</a> › ''' + esc(n) + '''</p>
 <div class="item''' + ('' if img else ' nopic') + '''">''' + (f'<div class="pic"><img src="{esc(img)}" alt="{esc(n)}"></div>' if img else '') + '''
-<div><h1>''' + esc(n) + '''</h1>''' + (f'<p class="spec">{esc(it["spec"])}</p>' if it['spec'] else '') + '''
+<div class="info"><h1>''' + esc(n) + '''</h1>''' + (f'<p class="spec">{esc(it["spec"])}</p>' if it['spec'] else '') + price + '''
 <table>''' + tbl + '''</table>
 <div class="acts"><a class="btn" href="../gear.html#add=''' + hc(n) + '''">Add to my list</a><a class="btn ghost" href="%%MSG%%">Ask on Messenger</a></div>
-<p class="fine">Day rate per 14-hour shoot day in Philippine Peso. Package and multi-day discounts apply. Students get 50% off equipment. Product photo for reference.</p></div></div>
+<p class="fine">Day rate per 14-hour shoot day in Philippine Peso. Package and multi-day discounts apply. Students get 50% off equipment.''' + (' Product photo for reference.' if img else '') + '''</p></div></div>
 ''' + (('<section class="sec2"><h2>Rented together</h2><div class="grid">' + ''.join(card_h(byname[m]) for m in together(n)) + '</div></section>') if together(n) else '') + (f'<section class="sec2"><h2>More in {esc(secname)}</h2><div class="grid">{sibh}</div></section>' if sibh else '') + rv_html(n, s, it) + '''
 </main>
 %%FOOT%%
@@ -498,7 +510,7 @@ for L in LAND:
             n = it['name']; s2 = slug(n); ph = PH.get(n)
             im = f'<img src="{esc(ph["t"])}" alt="{esc(n)}" width=256 height=256 loading="lazy" decoding="async">' if ph else ''
             sub = esc(tr90(it['spec'] or it['inc'],110))
-            g += f'<a class="card" href="gear/{s2}.html">{('<span class="ph">' + im + '</span>') if im else ''}<b>{esc(n)}</b><small>{sub}</small><span class="pr">{esc(rate_text(it).split(" · ")[0])}</span></a>'
+            g += f'<a class="card" href="gear/{s2}.html">{cph(n, "", n, len(sec["items"]) < 3)}<b>{esc(n)}</b><small>{sub}</small><span class="pr">{esc(rate_text(it).split(" · ")[0])}</span></a>'
         cards.append(f'<section class="sec2"><h2>{esc(nice(sec["title"]))}</h2><div class="grid">{g}</div></section>')
     pts = ''.join(f'<div><b>{esc(h)}</b><p>{p}</p></div>' for h, p in L['pts'])
     faq = ''.join(f'<details><summary>{esc(q)}</summary><p>{esc(a)}</p></details>' for q, a in L['faq'])

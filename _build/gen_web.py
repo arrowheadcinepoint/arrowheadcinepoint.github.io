@@ -951,6 +951,8 @@ FAQS = [
  ("What if equipment fails or gets damaged?", 'All equipment is tested before release. If an item fails, we repair or replace it, or refund that item for the affected days. Loss or damage during the rental is charged to the renter. See the <a href="terms.html">rental terms</a> for details.'),
  ("Are expendables included?", "No. Expendables like tape and haze liquid are billed for what is used on the day."),
 ]
+FAQ_G = [('Quotes and rates', [0, 1, 2, 5, 9]), ('Shoot days and crew', [4, 3, 7, 8]), ('Booking and payment', [10, 11, 12]), ('Gear and pick-up', [6, 13, 14])]
+assert sorted(i for _, g in FAQ_G for i in g) == list(range(len(FAQS)))   # every question sits in one group
 FAQ_HTML = HEAD + """<style>
 .doc{max-width:1600px}.doc>*{max-width:648px}.back{display:inline-block;margin-top:24px;font-weight:500}
 .faq details{border-bottom:1px solid var(--line);padding:4px 0}.faq summary{cursor:pointer;font-weight:600;font-size:16px;padding:14px 28px 14px 0;list-style:none;position:relative}
@@ -959,8 +961,8 @@ FAQ_HTML = HEAD + """<style>
 </style></head><body>
 <header class="plate"><div class="wrap hd"><img src="%%LOGO%%" alt="Arrowhead Cinepoint logo"><div><h1>Frequently asked questions</h1><p>Arrowhead Cinepoint Audio Visual Rental · North Caloocan, Metro Manila</p></div></div></header>
 <main class="wrap doc"><a class="back" href="gear.html">← Back to gear &amp; rates</a>
-<div class="faq" style="margin-top:14px">""" + "".join(f"<details><summary>{q}</summary><p>{a}</p></details>" for q,a in FAQS) + """</div>
-<p style="margin-top:22px">Still have a question? <a href="%%MSG%%">Message us on Messenger</a>, or Viber / WhatsApp at 0916 687 6334.</p>
+<div class="faqg"><div class="faq">""" + "".join(f'<section><h2>{t}</h2>' + "".join(f"<details><summary>{FAQS[i][0]}</summary><p>{FAQS[i][1]}</p></details>" for i in g) + '</section>' for t, g in FAQ_G) + """</div>
+<aside class="ask"><h2>Still have a question?</h2><p>Message us, or reach us on Viber or WhatsApp at 0916 687 6334.</p><a class="btn" href="%%MSG%%">Message us on Messenger</a></aside></div>
 <a class="back" href="gear.html">← Back to gear &amp; rates</a></main>
 %%FOOT%%
 </body></html>"""
