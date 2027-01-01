@@ -321,3 +321,4 @@ main>section.tqs#tech-req{padding-block:24px 20px}
 .tqbox textarea{min-height:80px;height:80px}
 }
 @media(min-width:901px){.tqlive .sl{max-height:calc(100svh - 440px);min-height:170px}}
+.tqg.live .tqact{display:none}
