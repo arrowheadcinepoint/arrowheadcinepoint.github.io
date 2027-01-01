@@ -208,7 +208,7 @@ def _wk(n):
         med = img
     return (f'<article class="wk" style="--ar:{_ar(n):.3f}"><div class="shot">{med}</div><div class="meta"><h3 class="t3">{esc(t)}</h3><p class="t5 mut">{esc(sub)}</p>'
             + ''.join(f'<p class="t5 mut wcr">{lab} {esc(v)}</p>' for lab, v in (('Directed by', CREDITS[n][0]), ('Production:', CREDITS[n][1])) if v) +
-            f'<p class="t3 wby">Shot by {esc(cin)}</p><p class="t4 wfu">Full unit by Arrowhead</p><p class="t5 mut kline">{"Camera and lenses" if len(kits) > 1 else "Camera"}: {kh}</p></div></article>')
+            f'<p class="t3 wby">Shot by {esc(cin)}</p><p class="t4 wfu">Full unit by Arrowhead</p></div></article>')
 WFIRST_N, WMORE_N = (2, 1, 3), (6, 5, 7, 10, 9, 8)
 assert sorted(WFIRST_N + WMORE_N) == sorted(WORK2)
 _rows = lambda ns: ''.join('<div class="wrow">' + ''.join(_wk(n) for n in ns[i:i + 3]) + '</div>' for i in range(0, len(ns), 3))   # a row shares one height; widths follow each video's shape
