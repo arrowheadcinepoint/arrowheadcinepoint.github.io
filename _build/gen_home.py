@@ -175,20 +175,25 @@ if kit_names:
                    f'<span class="t5 mut" style="display:block">{esc(byname[n]["spec"] or "")}</span><span class="t4" style="display:block;margin-top:4px">{esc(r)} <span class="t5 mut">{esc(p)}</span></span></span></a>')
 
 # work: published credits supplied by the owner. Kit links go to the item page when the item is still on the rate card.
-IGN = 'Ian Guevara, LPS'
+IGN = 'Ian Guevarra, LPS & Choice Israel, LPS'
 FX6, PYX = 'Sony FX6 Full Kit', 'Blackmagic PYXIS 6K Full Kit'
 SHORT = lambda n: n.replace(' Full Kit', '').replace(' Prime Set', ' primes')
 WORK2 = {
  1: ('Na Para Bang', 'Mariah Deborah', 'Cesca Lee, LPS', [FX6, 'Canon FD SSC Legacy Prime Set'], '50% 30%', 1),
  2: ('San Ka Na', 'Moira ft. Parokya Ni Edgar', 'Theo Lozada, LPS', [FX6, 'NISI Athena Prime Set', 'Canon New FD Prime Set'], '50% 14%', 1),
- 3: ('Project Play', 'Penshoppe', IGN, [PYX, 'DZOFilm Arles Prime Set'], '50% 50%', 1),
+ 3: ('Project Play', 'Penshoppe Active Wear', IGN, [PYX, 'DZOFilm Arles Prime Set'], '50% 50%', 1),
  5: ('Busy', 'Dante & Amigo', 'Ardan Arcega', [PYX, 'Canon FD SSC Legacy Prime Set'], '50% 30%', 1),
  6: ('Sinigang', 'ALAMAT', 'Renz Gonzales', [FX6, 'Canon New FD Prime Set', 'Canon New FD Zoom Set'], '50% 40%', 1),
- 7: ('New Moon', 'Commercial', 'Lexter Laguinday', [PYX, 'DZOFilm Arles Prime Set'], '50% 50%', 1),
- 8: ("Dr. Wong's", 'TVC', 'Adam Dumaguin', [FX6, 'NISI Athena Prime Set'], '50% 50%', 1),
- 9: ('Home Credit', 'Campaign', 'Ardan Arcega', [PYX, 'DZOFilm Arles Prime Set'], '50% 50%', 1),
- 10: ('Inspector Lutong', 'Knorr', 'Marco Limjap', [PYX], '50% 50%', 1),
+ 7: ('New Moon', 'New Moon PH, Beauty is More', 'John Lexter Laguinday', [PYX, 'DZOFilm Arles Prime Set'], '50% 50%', 1),
+ 8: ("Dr. Wong's", 'Dr. S. Wong (IPI), Dapat Expert', 'Adam Dumaguin', [FX6, 'NISI Athena Prime Set'], '50% 50%', 1),
+ 9: ('Home Credit', 'Home Credit', 'Ardan Arcega', [PYX, 'DZOFilm Arles Prime Set'], '50% 50%', 1),
+ 10: ('Inspector Lutong', 'Knorr Professional, Unilever Food Solutions', 'Marco Limjap', [PYX], '50% 50%', 1),
 }
+# published credits: (director, production company); a blank stays off the card
+CREDITS = {1: ('Samantha Lee', ''), 2: ('', 'Equinox Manila'), 3: ('Judd Figuerres', 'FRAGMENT'),
+ 5: ('Gio Puyat', 'Unitel Straight Shooters Media Inc.'), 6: ('Kiko Magundayao & Tristan Ortega', '79th Film Production'),
+ 7: ('Daniel Roxas', 'Pizza Box Productions'), 8: ('Daniel Roxas', 'Pizza Box Productions'),
+ 9: ('Jai Reyes', 'This Side Up Manila'), 10: ('', 'Unitel Straight Shooters Media Inc.')}
 def _ar(n):   # each project keeps its own frame shape, nothing trimmed
     try: w, h = Image.open(os.path.join(ROOT_DIR, f'work/work-{n}.webp')).size; return w / h
     except Exception: return 16 / 9
@@ -202,6 +207,7 @@ def _wk(n):
     else:
         med = img
     return (f'<article class="wk" style="--ar:{_ar(n):.3f}"><div class="shot">{med}</div><div class="meta"><h3 class="t3">{esc(t)}</h3><p class="t5 mut">{esc(sub)}</p>'
+            + ''.join(f'<p class="t5 mut wcr">{lab} {esc(v)}</p>' for lab, v in (('Directed by', CREDITS[n][0]), ('Production:', CREDITS[n][1])) if v) +
             f'<p class="t3 wby">Shot by {esc(cin)}</p><p class="t4 wfu">Full unit by Arrowhead</p><p class="t5 mut kline">{"Camera and lenses" if len(kits) > 1 else "Camera"}: {kh}</p></div></article>')
 WFIRST_N, WMORE_N = (2, 1, 3), (6, 5, 7, 10, 9, 8)
 assert sorted(WFIRST_N + WMORE_N) == sorted(WORK2)

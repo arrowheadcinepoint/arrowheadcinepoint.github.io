@@ -216,6 +216,7 @@ html .tqsam .lnk.more{font-size:var(--t4)}
 .wh span{display:block}
 .wk .wby{margin:10px 0 0;font-weight:600;text-wrap:balance}
 .wk .wfu{margin:2px 0 0;font-weight:600}
+.wk .wcr{margin:4px 0 0}.wk .wcr+.wcr{margin:0}
 .wlps{margin:20px 0 0}
 .wk a.kl{white-space:nowrap}
 /* every project gets the same size card, and no frame is cropped: each video sits whole on a soft mat.
