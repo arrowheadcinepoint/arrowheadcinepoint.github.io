@@ -322,3 +322,4 @@ main>section.tqs#tech-req{padding-block:24px 20px}
 }
 @media(min-width:901px){.tqlive .sl{max-height:calc(100svh - 440px);min-height:170px}}
 .tqg.live .tqact{display:none}
+@media(max-width:760px){main>section.tqs#tech-req{padding-block:44px 44px}.tqs>.wrap>h2{margin-bottom:22px}.tqbox{gap:16px}.tqbox #tqhelp{margin-bottom:0}.tqbox textarea{min-height:132px;height:132px;padding:16px}.tqact{margin-top:4px}.tqg.live .tqbox{gap:14px}.tqlive{margin-top:8px}}
