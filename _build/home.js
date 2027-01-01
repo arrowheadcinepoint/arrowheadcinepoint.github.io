@@ -28,7 +28,7 @@ function say(m,err){s.textContent=m||'';s.className='pst'+(err?' perr':'');s.set
 var LP=null,pasted=false;function loadLive(){if(LP)return LP;LP=new Promise(function(ok,no){var x=document.createElement('script');x.src='tq-live.js?v=__LIVEV__';x.onload=ok;x.onerror=function(){LP=null;no()};document.head.appendChild(x)});return LP}
 ['focus','pointerdown','input','paste'].forEach(function(ev){t.addEventListener(ev,function(){loadLive().catch(function(){})},{once:true,passive:true})});
 t.addEventListener('paste',function(){pasted=true});
-var tqu=document.getElementById('tqu');if(tqu)tqu.onclick=function(){t.value=SAMPLE;say('');t.focus()};
+var tqu=document.getElementById('tqu');if(tqu)tqu.onclick=function(){t.value=SAMPLE;t.dataset.sample='1';say('');t.focus()};
 function legacy(v){try{sessionStorage.setItem('tq_handoff',v.slice(0,60000))}catch(x){say('Your browser would not carry the list over. Open Gear and rates and paste it there.',1);return}
 b.disabled=true;say('Opening the matcher...');location.href='gear.html'}
 f.onsubmit=function(e){e.preventDefault();var v=t.value;

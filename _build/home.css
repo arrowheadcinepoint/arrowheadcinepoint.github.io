@@ -324,3 +324,13 @@ main>section.tqs#tech-req{padding-block:24px 20px}
 .tqg.live #tqb{background:transparent;color:var(--ink);border:1px solid var(--ink)}
 @media(max-width:760px){main>section.tqs#tech-req{padding-block:44px 44px}.tqs>.wrap>h2{margin-bottom:22px}.tqbox{gap:16px}.tqbox #tqhelp{margin-bottom:0}.tqbox textarea{min-height:132px;height:132px;padding:16px}.tqact{margin-top:4px}.tqg.live .tqbox{gap:14px}.tqlive{margin-top:8px}}
 .tqlive .sr{grid-template-columns:minmax(0,1fr) auto;gap:2px 16px;padding-block:12px}.tqlive .sr .raw{grid-column:1/-1;grid-row:auto;line-height:1.4}.tqlive .sr .nm{grid-column:1;grid-row:auto}.tqlive .sr .rt{grid-column:2;grid-row:auto;text-align:right}.tqlive .sr .tg{grid-column:1/-1;grid-row:auto}
+
+.tk{display:inline-block;width:12px;height:12px;margin:0 5px -1px 0;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}.tk path{stroke-dasharray:1;stroke-dashoffset:0}
+@media(prefers-reduced-motion:no-preference){.tkg path{animation:tkd .2s var(--ease-out) var(--d,0ms) both}@keyframes tkd{from{stroke-dashoffset:1;opacity:0}to{stroke-dashoffset:0;opacity:1}}}
+@media(prefers-reduced-motion:reduce){.tkg path{animation:tkf .12s ease-out var(--d,0ms) both}@keyframes tkf{from{opacity:0}}}
+
+/* sample result: clearly an example, never something to send */
+.tqlive [hidden]{display:none!important}
+.tqsn{margin:0 0 10px;padding:9px 12px;background:rgba(22,22,20,.055);border-radius:3px;color:var(--ink,#161614);line-height:1.45}
+.tqlive.smp .sh b{letter-spacing:0}
+.tqlive.smp .sl{opacity:.92}

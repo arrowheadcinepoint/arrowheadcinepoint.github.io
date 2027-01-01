@@ -50,18 +50,23 @@ function lineTag(r){const k=kindOf(r),it=r.sel&&ITEMS[r.sel];
   let why=k==='chose'?'You changed this':(k==='ask'&&r.options.length&&/^not sure/i.test(r.why)?'We may not carry this exact item. Pick the closest we have, or leave it for Arrowhead to check.':(r.why||(k==='close'?'Closest item we carry':(k==='ask'?'Not on our list':''))));
   if(it&&it.max&&r.q>it.max)why=(why?why+'. ':'')+'You asked for '+r.q+'. We list '+it.max+', so we add '+it.max+' and note the rest for Arrowhead to confirm.';
   return {k,why}}
-function rowH(r,i){
+const tkH=d=>`<svg class="tk${d>=0?' tkg':''}"${d>0?` style="--d:${d}ms"`:''} viewBox="0 0 12 12" aria-hidden="true" focusable="false"><path pathLength="1" d="M2.4 6.4l2.4 2.4 4.8-5"/></svg>`;
+let SHOWN=false,TKF=false;
+function rowH(r,i,pos){
   if(r.inc)return `<li class="sr lv" data-k="incl"><span class="raw">${esc(r.raw)}</span><span class="nm">Included with ${esc(r.inc.w)}</span><span class="rt">no extra charge</span><span class="tg"><i></i><span>Included. We do not charge it twice.</span></span><span class="ra">${r.inc.n&&ITEMS[r.inc.n]?`<button type="button" class="lnk" data-a="incadd" data-i="${i}">I need extra</button>`:''}<button type="button" class="lnk" data-a="rm" data-i="${i}" aria-label="Remove ${esc(r.raw)}">Remove</button></span></li>`;
   const {k,why}=lineTag(r),it=r.sel&&ITEMS[r.sel],p=r.sel?rateOf(r.sel):0,cnt=it&&it.kind!=='exp'?Math.min(r.q,it.max||r.q):r.q;
   const parts=r.sel&&r.parts.some(x=>x.on)?`<ul class="pp">${r.parts.map((x,j)=>x.on&&ITEMS[x.name]?`<li><span>Also: ${partQ(r,x)} × ${esc(x.name)}</span><button type="button" class="lnk" data-a="rmpart" data-i="${i}" data-j="${j}" aria-label="Remove ${esc(x.name)}">Remove</button></li>`:'').join('')}</ul>`:'';
   const chips=r.options.filter(n=>n!==r.sel).map(n=>`<button type="button" class="alt" data-a="pick" data-i="${i}" data-n="${esc(n)}">${esc(n)}<small>${rateOf(n)?peso(rateOf(n)):''}</small></button>`).join('');
   const panel=r.open?`<div class="pnl">${chips?`<div class="alts"><span class="t5 mut">${k==='ask'?'Closest we have':'Other options'}</span>${chips}</div>`:''}<label class="srch"><span class="t5 mut">Search any item</span><input type="search" data-q="${i}" placeholder="Type an item name" autocomplete="off" enterkeyhint="search"></label><div class="res" id="tqr${i}"></div></div>`:'';
-  return `<li class="sr lv" data-k="${k}"><span class="raw">${esc(r.raw)}</span><span class="nm">${r.sel?esc(r.sel):'Arrowhead will check this line'}</span><span class="rt">${p?peso(p*cnt):''}</span><span class="tg"><i></i><span>${KLAB[k]}${why?' · '+esc(why):''}</span></span>${parts}
+  return `<li class="sr lv" data-k="${k}"><span class="raw">${esc(r.raw)}</span><span class="nm">${r.sel?esc(r.sel):'Arrowhead will check this line'}</span><span class="rt">${p?peso(p*cnt):''}</span><span class="tg"><i></i><span>${k==='exact'?tkH(TKF&&pos<6?pos*40:-1):''}${KLAB[k]}${why?' · '+esc(why):''}</span></span>${parts}
   <span class="ra"><span class="qs" role="group" aria-label="Quantity for ${esc(r.raw)}"><button type="button" data-a="dec" data-i="${i}" aria-label="One fewer"${r.q<=1?' disabled':''}>−</button><output>${r.q}</output><button type="button" data-a="inc" data-i="${i}" aria-label="One more"${r.q>=99?' disabled':''}>+</button></span><button type="button" class="lnk" data-a="chg" data-i="${i}" aria-expanded="${!!r.open}">${r.open?'Close':(r.sel?'Change':'Choose')}</button><button type="button" class="lnk" data-a="rm" data-i="${i}" aria-label="Remove ${esc(r.raw)}">Remove</button></span>${panel}</li>`}
 
 function draw(){
   const on=!!(TQ&&TQ.rows.length);LV.card.hidden=!on;LV.grid.classList.toggle('live',on);{const B=document.getElementById('tqb');if(B)B.textContent=on?'Match again':'Match my tech req'}
-  if(!on){LV.list.innerHTML='';LV.skip.innerHTML='';return}
+  const smp=on&&LV.t.dataset.sample==='1';
+  {const g=id=>document.getElementById(id);g('tqll').textContent=smp?'Sample result':'Your result';g('tqsn').hidden=!smp;g('tqown').hidden=!smp;g('tqgo').hidden=smp;g('tqhint').hidden=smp;LV.card.classList.toggle('smp',smp)}
+  if(!on){SHOWN=false;LV.list.innerHTML='';LV.skip.innerHTML='';return}
+  TKF=!SHOWN;SHOWN=true;
   const R=TQ.rows,cnt={exact:0,close:0,chose:0,ask:0,incl:0};let tot=0;
   for(const r of R){cnt[kindOf(r)]++;if(r.sel){const it=ITEMS[r.sel];if(it&&it.kind!=='exp')tot+=rateOf(r.sel)*Math.min(r.q,it.max||r.q);for(const p of r.parts)if(p.on&&ITEMS[p.name])tot+=rateOf(p.name)*partQ(r,p)}}
   const bits=[['exact','exact'],['close','closest'],['chose','your picks'],['incl','included'],['ask','need an answer']].filter(a=>cnt[a[0]]).map(a=>cnt[a[0]]+' '+a[1]);
@@ -69,7 +74,7 @@ function draw(){
   document.getElementById('tqls').textContent=bits.join(', ');
   document.getElementById('tqlt').textContent=peso(tot);
   const rank=r=>kindOf(r)==='ask'?0:kindOf(r)==='incl'?2:1,ord=R.map((r,i)=>i).sort((a,b)=>rank(R[a])-rank(R[b])||a-b);
-  LV.list.innerHTML=ord.map(i=>rowH(R[i],i)).join('');
+  LV.list.innerHTML=ord.map((i,pos)=>rowH(R[i],i,pos)).join('');TKF=false;
   const grp=(kinds,title,note,open)=>{const L=TQ.skipped.map((s,i)=>[s,i]).filter(a=>kinds.includes(a[0].kind));if(!L.length)return '';
     return `<details class="pgrp"${open?' open':''}><summary>${title} (${L.length})</summary>${note?`<p class="t5 mut">${note}</p>`:''}${L.map(([s,i])=>`<div class="psk"><span>${esc(s.raw)}<small>${esc(s.why)}</small></span><button type="button" class="lnk" data-a="back" data-i="${i}">${s.kind==='prod'?'Arrowhead supplies this':'Add back'}</button></div>`).join('')}</details>`};
   LV.skip.innerHTML=grp(['prod'],'From production (c/o production)','You said production brings these. We will not add them.',true)+grp(['note','no','gone','over'],'Left out','Nothing is deleted. Arrowhead gets these with your request.',false)
@@ -93,7 +98,8 @@ LV.list.addEventListener('input',e=>{const t=e.target;if(!TQ||t.dataset.q==null)
   box.innerHTML=searchItems(t.value).map(n=>`<button type="button" class="alt" data-a="pick" data-i="${i}" data-n="${esc(n)}">${esc(n)}<small>${rateOf(n)?peso(rateOf(n)):''}</small></button>`).join('')||(t.value.trim()?'<span class="t5 mut">Nothing like that on our list. Arrowhead can still look for it.</span>':'')});
 
 /* manual matching only: typing or pasting never matches; clearing the box clears the result */
-LV.t.addEventListener('input',()=>{if(!LV.t.value.trim())run('',false)});
+LV.t.addEventListener('input',()=>{if(!LV.t.value.trim()||LV.t.dataset.sample){delete LV.t.dataset.sample;run('',false)}});
+document.getElementById('tqown').addEventListener('click',()=>{LV.t.value='';delete LV.t.dataset.sample;run('',false);LV.t.focus();LV.t.scrollIntoView({block:'center',behavior:'auto'})});
 
 /* hand the checked list to the request step (this visit only) */
 function snap(){return {orig:TQ.orig,sheet:TQ.sheet,read:TQ.read,

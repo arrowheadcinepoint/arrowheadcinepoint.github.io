@@ -111,7 +111,9 @@ async function matchPaste(){
   TQ={orig:raw,sheet:sheet?sheet.url:'',read:sheet?sheetLines:'',rows,skipped,crew:ask,ai:false};
   drawPaste();askAI(TQ)}
 
-function rowHtml(r,i){
+const tkH=d=>`<svg class="tk${d>=0?' tkg':''}"${d>0?` style="--d:${d}ms"`:''} viewBox="0 0 12 12" aria-hidden="true" focusable="false"><path pathLength="1" d="M2.4 6.4l2.4 2.4 4.8-5"/></svg>`;
+let PSEEN=false,PTKF=false;
+function rowHtml(r,i,pos){
   if(r.inc)return `<div class="pr2 k-incl"><div class="praw">${esc(r.raw)}</div><div class="ptop"><span class="bdg b-incl">Included</span><b class="pname">Included with ${esc(r.inc.w)}</b><span class="ppr">no extra charge</span></div><div class="pwhy">This comes with the ${esc(r.inc.w)}, so we do not charge it twice.</div><div class="pact">${r.inc.n&&ITEMS[r.inc.n]?`<button type="button" class="pbt" data-act="incadd" data-i="${i}">I need extra</button>`:''}<button type="button" class="pbt" data-act="rm" data-i="${i}">Remove</button></div></div>`;
   const k=kindOf(r),it=r.sel&&ITEMS[r.sel],p=r.sel?rateOf(r.sel):0;
   const why=k==='chose'?'You changed this':(k==='ask'&&r.options.length&&/^not sure/i.test(r.why)?'We may not carry this exact item. Pick the closest we have, or leave it for Arrowhead to check.':(r.why||(k==='close'?'Closest item we carry':(k==='ask'?'Not on our list':''))));
@@ -119,10 +121,11 @@ function rowHtml(r,i){
   const parts=r.sel&&r.parts.some(p=>p.on)?`<ul class="pparts">${r.parts.map((p,j)=>p.on&&ITEMS[p.name]?`<li><span class="pplus">${p.role==='addon'?'Add-on':'Also'}</span><span class="pptn">${partQ(r,p)} × ${esc(p.name)}</span><span class="ppr">${ptag(rateOf(p.name),partQ(r,p))}</span><button type="button" class="plink" data-act="rmpart" data-i="${i}" data-j="${j}" aria-label="Remove ${esc(p.name)}">Remove</button></li>`:'').join('')}</ul>`:'';
   const chips=r.options.filter(n=>n!==r.sel).map(n=>`<button type="button" class="pab" data-act="pick" data-i="${i}" data-n="${esc(n)}">${esc(n)}<small>${rateOf(n)?peso(rateOf(n)):''}</small></button>`).join('');
   const panel=r.open?`<div class="ppanel">${chips?`<div class="palt"><span>${k==='ask'?'Closest we have':'Other options'}:</span>${chips}</div>`:''}<label class="psl"><span>Search any item</span><input type="search" data-psrch="${i}" placeholder="Type an item name" autocomplete="off"></label><div class="psr" id="psr${i}"></div></div>`:'';
-  return `<div class="pr2 k-${k}"><div class="praw">${esc(r.raw)}</div><div class="ptop"><span class="bdg b-${k}">${KLAB[k]}</span><b class="pname">${r.sel?esc(r.sel):'Arrowhead will check this line'}</b>${p?`<span class="ppr">${ptag(p,it&&it.kind!=='exp'?Math.min(r.q,it.max||r.q):r.q)}</span>`:''}</div>${why?`<div class="pwhy">${esc(why)}</div>`:''}${parts}${warn}
+  return `<div class="pr2 k-${k}"><div class="praw">${esc(r.raw)}</div><div class="ptop"><span class="bdg b-${k}">${k==='exact'?tkH(PTKF&&pos<6?pos*40:-1):''}${KLAB[k]}</span><b class="pname">${r.sel?esc(r.sel):'Arrowhead will check this line'}</b>${p?`<span class="ppr">${ptag(p,it&&it.kind!=='exp'?Math.min(r.q,it.max||r.q):r.q)}</span>`:''}</div>${why?`<div class="pwhy">${esc(why)}</div>`:''}${parts}${warn}
   <div class="pact"><label class="pq">Qty <input type="number" inputmode="numeric" min="1" max="99" value="${r.q}" data-pq="${i}" aria-label="Quantity for ${esc(r.raw)}"></label><button type="button" class="pbt" data-act="chg" data-i="${i}" aria-expanded="${!!r.open}">${r.open?'Close':(r.sel?'Change':'Choose')}</button><button type="button" class="pbt" data-act="rm" data-i="${i}">Remove</button></div>${panel}</div>`}
 function drawPaste(){
-  if(!TQ){$('#pres').innerHTML='';$('#padd').classList.add('hide');return}
+  if(!TQ){PSEEN=false;$('#pres').innerHTML='';$('#padd').classList.add('hide');return}
+  PTKF=!PSEEN;PSEEN=true;
   const R=TQ.rows,cnt={exact:0,close:0,chose:0,ask:0,incl:0};let tot=0;
   for(const r of R){cnt[kindOf(r)]++;if(r.sel){const it=ITEMS[r.sel];if(it&&it.kind!=='exp')tot+=rateOf(r.sel)*Math.min(r.q,it.max||r.q);for(const p of r.parts)if(p.on&&ITEMS[p.name])tot+=rateOf(p.name)*partQ(r,p)}}
   const sum=[['ask','need your answer'],['exact','exact'],['close','closest'],['chose','your picks'],['incl','included']].filter(a=>cnt[a[0]]).map(a=>`<div><b>${cnt[a[0]]}</b> ${a[1]}</div>`).join('');
@@ -131,7 +134,7 @@ function drawPaste(){
   if(TQ.ai)h+=`<p class="lead" id="pai">Checking the lines we could not match with our helper…</p>`;
   const rank=r=>kindOf(r)==='ask'?0:kindOf(r)==='incl'?2:1,ord=R.map((r,i)=>i).sort((a,b)=>rank(R[a])-rank(R[b])||a-b);
   let lastRank=-1;
-  for(const i of ord){const rk=rank(R[i]);if(rk!==lastRank&&cnt.ask&&rk<2)h+=`<h3 class="psec">${rk===0?'Needs your answer ('+cnt.ask+')':'Ready'}</h3>`;if(rk===2&&lastRank!==2)h+=`<h3 class="psec">Included at no extra charge (${cnt.incl})</h3>`;lastRank=rk;h+=rowHtml(R[i],i)}
+  for(const i of ord){const rk=rank(R[i]);if(rk!==lastRank&&cnt.ask&&rk<2)h+=`<h3 class="psec">${rk===0?'Needs your answer ('+cnt.ask+')':'Ready'}</h3>`;if(rk===2&&lastRank!==2)h+=`<h3 class="psec">Included at no extra charge (${cnt.incl})</h3>`;lastRank=rk;h+=rowHtml(R[i],i,ord.indexOf(i))}
   const grp=(kind,title,note)=>{const L=TQ.skipped.map((s,i)=>[s,i]).filter(a=>kind.includes(a[0].kind));if(!L.length)return '';
     return `<details class="pgrp"${kind.length===1&&kind[0]==='prod'?' open':''}><summary>${title} (${L.length})</summary>${note?`<p class="lead">${note}</p>`:''}${L.map(([s,i])=>`<div class="psk"><span>${esc(s.raw)}<small>${esc(s.why)}</small></span><button type="button" class="pbt" data-act="back" data-i="${i}">${s.kind==='prod'?'Arrowhead supplies this':'Add back'}</button></div>`).join('')}</details>`};
   h+=grp(['prod'],'From production (c/o production)','You said production brings these. We will not add them. Tap to have Arrowhead supply one instead.');
