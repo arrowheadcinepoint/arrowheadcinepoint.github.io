@@ -1,3 +1,4 @@
+/*@live:a*/
 /* ---------- paste a tech req, copy cells from Excel/Sheets, or paste a Google Sheets link ---------- */
 const AIURL='https://match.arrowheadcinepoint.com/';/* optional helper, used only for lines the matcher is unsure about. If it is down or out of its daily limit the page works without it */
 const PMSG={
@@ -83,6 +84,7 @@ const skipKind=w=>/production/i.test(w)?'prod':/marked .no/i.test(w)?'no':'note'
 const kindOf=r=>r.inc?'incl':!r.sel?'ask':(r.sel===r.auto.sel&&r.mark==='exact'?'exact':(r.sel===r.auto.sel&&r.mark==='swap'?'close':'chose'));
 const KLAB={exact:'Exact match',close:'Closest we have',chose:'Your pick',ask:'Ask Arrowhead',incl:'Included'};
 const rateOf=n=>{const it=ITEMS[n];return it&&it.opts&&it.opts[0]?it.opts[0].p:0};
+/*@/live:a*/
 const setPst=(msg,err)=>{const e=$('#pst');e.textContent=msg||'';e.className='pst'+(err?' perr':'');e.setAttribute('role',err?'alert':'status')};
 
 async function matchPaste(){
@@ -138,9 +140,11 @@ function drawPaste(){
   $('#pres').innerHTML=h;$('#padd').classList.remove('hide');
   const f=TQ.focus;TQ.focus=null;if(f!=null){const el=document.querySelector(`[data-psrch="${f}"]`);if(el)el.focus()}}
 
+/*@live:b*/
 function searchItems(q){const t=q.toLowerCase().split(/[^a-z0-9]+/).filter(Boolean);if(!t.length)return [];
   return Object.values(ITEMS).filter(it=>it.kind!=='crew'&&t.every(w=>it.name.toLowerCase().includes(w))).slice(0,6).map(it=>it.name)}
 function setPick(i,n){const r=TQ.rows[i];if(!r||!ITEMS[n])return;r.sel=n;r.open=false;r.touched=true;if(!r.options.includes(n))r.options.unshift(n);r.options=r.options.slice(0,4)}
+/*@/live:b*/
 $('#pres').addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b||!TQ)return;const i=+b.dataset.i,a=b.dataset.act;
   if(a==='chg'){const r=TQ.rows[i];r.open=!r.open;if(r.open)TQ.focus=i;drawPaste()}
   else if(a==='pick'){setPick(i,b.dataset.n);drawPaste()}
@@ -157,6 +161,7 @@ $('#pres').addEventListener('input',e=>{const t=e.target;if(!TQ||t.dataset.psrch
   box.innerHTML=searchItems(t.value).map(n=>`<button type="button" class="pab" data-act="pick" data-i="${i}" data-n="${esc(n)}">${esc(n)}<small>${rateOf(n)?peso(rateOf(n)):''}</small></button>`).join('')||(t.value.trim()?'<span class="pnone">Nothing like that on our list. Arrowhead can still look for it.</span>':'')});
 
 /* optional helper: only for lines the matcher could not place AND gave no choices for (a line with choices keeps the shared matcher's answer, same as Dispatch). Never blocks the page */
+/*@live:c*/
 async function askAI(tq){
   if(!AIURL)return;
   const idx=[];tq.rows.forEach((r,i)=>{if(!r.sel&&!r.inc&&r.mark!=='cons'&&!r.touched&&!r.options.length)idx.push(i)});const take0=idx.slice(0,40);if(!take0.length)return;
@@ -175,6 +180,7 @@ async function askAI(tq){
       }catch(e){}finally{clearTimeout(to)}})())}
   await Promise.all(jobs);tq.ai=false;if(tq===TQ)drawPaste()}
 
+/*@/live:c*/
 function openPaste(){RUN++;TQ=null;setPst('');$('#pmatch').disabled=false;$('#pres').innerHTML='';$('#padd').classList.add('hide');openDlg($('#paste'));setTimeout(()=>$('#pastet').focus(),50)}
 for(const id of ['pasteb','pasteb2','pasteb3']){const b=document.getElementById(id);if(b)b.addEventListener('click',()=>{if($('#cart').open)$('#cart').close();openPaste()})}
 $('#pmatch').addEventListener('click',()=>matchPaste());
@@ -210,3 +216,18 @@ $('#padd').addEventListener('click',()=>{if(!TQ)return;let n=0;const close=[],as
   TQLOG.push(snapText(TQ));TQLOG=TQLOG.slice(-3);
   save();$('#paste').close();$('#pastet').value='';TQ=null;RUN++;drawCart();openDlg($('#cart'));
   toast(`Added ${n} ${n===1?'item':'items'}`+(ask.length?`. ${ask.length} for Arrowhead to check`:''))});
+
+/* the home page hands over a list the client already checked: rebuild it, with every value checked again */
+function restoreTQ(s){
+  if(!s||typeof s!=='object'||!Array.isArray(s.rows))return null;
+  const str=(v,n)=>clean(typeof v==='string'?v:'').slice(0,n),nm=v=>typeof v==='string'&&ITEMS[v]?v:null,int=(v,d)=>{v=Math.round(+v);return v>=1&&v<=99?v:d};
+  const rows=s.rows.slice(0,400).map(r=>{if(!r||typeof r!=='object')return null;const raw=str(r.raw,300).trim();if(!raw)return null;
+    const q=int(r.q,1),a=r.auto&&typeof r.auto==='object'?r.auto:{},inc=r.inc&&typeof r.inc==='object'?{w:str(r.inc.w,80),n:nm(r.inc.n)}:null;
+    return {raw,q,q0:int(r.q0,q),mark:str(r.mark,12)||'unsure',why:str(r.why,200),options:(Array.isArray(r.options)?r.options:[]).map(nm).filter(Boolean).slice(0,4),sel:nm(r.sel),
+      auto:{sel:nm(a.sel),mark:str(a.mark,12)||'unsure',name:nm(a.name)},open:false,touched:!!r.touched,
+      parts:(Array.isArray(r.parts)?r.parts:[]).slice(0,12).map(p=>p&&typeof p==='object'&&nm(p.name)?{name:p.name,q:int(p.q,1),role:str(p.role,12),on:!!p.on}:null).filter(Boolean),inc}}).filter(Boolean);
+  if(!rows.length)return null;
+  const sheet=/^https:\/\/docs\.google\.com\/spreadsheets\/d\/[A-Za-z0-9_-]{20,100}\/edit(#gid=\d{1,12})?$/.test(s.sheet||'')?s.sheet:'';
+  return {orig:str(s.orig,60000),sheet,read:sheet?str(s.read,60000):'',rows,
+    skipped:(Array.isArray(s.skipped)?s.skipped:[]).slice(0,400).map(x=>x&&typeof x==='object'?{raw:str(x.raw,300).trim(),why:str(x.why,160),kind:['prod','no','note','gone','over'].includes(x.kind)?x.kind:'note'}:null).filter(x=>x&&x.raw),
+    crew:(Array.isArray(s.crew)?s.crew:[]).slice(0,100).map(c=>str(c,300).trim()).filter(Boolean),ai:false}}

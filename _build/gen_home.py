@@ -256,17 +256,31 @@ if sample_ok:
     cnt = ', '.join([f"{sum(1 for r in srows if r['kind'] == 'exact')} exact", f"{sum(1 for r in srows if r['kind'] == 'close')} close", f"{sum(1 for r in srows if r['kind'] == 'ask')} needs an answer"])
     sample_h = (f'<div class="tqsam" id="tqsam" role="group" aria-labelledby="tqsl"><div class="sh"><b class="t5" id="tqsl">Sample result</b><span class="t5 mut">{len(srows)} lines read</span></div>'
                 f'<ol class="sl" id="tqsl2">{rows}</ol><button type="button" class="lnk more" id="tqmore" aria-expanded="false" aria-controls="tqsl2">See full sample</button>'
-                f'<div class="sum"><span class="t4">All {len(srows)} lines: {cnt}</span><b>{peso(tot)}</b></div><p class="t5 mut fine">List rate per day. Your quote is usually lower.</p></div>')
+                f'<div class="sum"><span class="t4"><span class="sl-lg">All {len(srows)} lines: {cnt}</span><span class="sl-sm">All {len(srows)} lines</span></span><b>{peso(tot)}</b></div><p class="t5 mut fine">List rate per day. Your quote is usually lower.</p></div>')
 sample_text = '\n'.join(r['raw'] for r in srows)
 tq_h = ('<section class="tqs dk" id="tech-req" aria-labelledby="tqh"><div class="wrap"><h2 class="t1" id="tqh"><span>Paste your tech req.</span> <span>See your kit.</span></h2>'
         f'<div class="tqg{"" if sample_ok else " solo"}"><form class="tqbox" id="tqf" novalidate><label class="t4" for="tqt">Your tech req</label>'
         '<p class="t5 mut" id="tqhelp" style="margin:0">Paste your list, cells from Excel or Google Sheets, or a Google Sheets link.</p>'
         '<textarea id="tqt" autocomplete="off" spellcheck="false" aria-describedby="tqhelp tqs" placeholder="2 x Sony FX6&#10;Nanlite 1200C&#10;C-stands x4"></textarea>'
+        '<div class="tqchips" id="tqchips" role="group" aria-label="Quick add"><button type="button" data-add="Sony FX6">+ Sony FX6</button><button type="button" data-add="Nanlite 1200C">+ Nanlite 1200C</button><button type="button" data-add="C-stands x4">+ C-stands</button><button type="button" data-add="Sandbags x6">+ Sandbags</button><button type="button" data-add="Wireless video">+ Wireless video</button></div>'
         '<div class="tqact"><button class="btn" type="submit" id="tqb">Match my tech req</button>' + ('<button type="button" class="lnk" id="tqu">Use the sample list</button>' if sample_ok else '') + '</div>'
-        '<p class="pst" id="tqs" role="status"></p></form>' + sample_h + '</div></div></section>')
+        '<p class="pst" id="tqs" role="status"></p></form>' + sample_h + '<div class="tqsam open tqlive" id="tqlive" role="group" aria-labelledby="tqll" hidden><div class="sh"><b class="t5" id="tqll">Your result</b><span class="t5 mut" id="tqlc"></span></div><ol class="sl" id="tql"></ol><div id="tqsk"></div><div class="sum"><span class="t4" id="tqls"></span><b id="tqlt"></b></div><p class="t5 mut fine">List rate per day. Arrowhead will confirm availability and your final quote.</p><div class="tqsend"><button type="button" class="btn" id="tqgo">Continue</button><span class="t5 mut">Next: your dates and contact details. Nothing is sent yet.</span></div></div></div></div></section>')
 
+
+# the matching engine for the home page loads only when someone taps the box: one file, built from the same sources as the gear page
+import hashlib
+def _live_chunk():
+    idx = G['INDEX']; a = idx.index("const $=s=>document.querySelector(s);"); b = idx.index("const ITEMS={};")
+    pw = open(D + 'paste_web.js').read()
+    blocks = ''.join(re.findall(r'/\*@live:\w\*/\n(.*?)/\*@/live:\w\*/\n', pw, flags=re.S))
+    store = "const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};\n"
+    return ("(function(){\nconst ROWS=" + json.dumps(G['ROWS'], ensure_ascii=False) + ";\n" + idx[a:b] + "const ITEMS={};\n" + store
+            + open(D + 'matcher_web.js').read() + "\n" + blocks + "\n" + open(D + 'tq_live_rt.js').read() + "\n})();\n")
+LIVE_JS = _live_chunk()
+LIVE_V = hashlib.md5(LIVE_JS.encode()).hexdigest()[:8]
+open(D + 'web/tq-live.js', 'w').write(LIVE_JS)
 HOME_CSS = open(D + 'home.css').read()
-HOME_JS = open(D + 'home.js').read().replace('__SAMPLE__', json.dumps(sample_text, ensure_ascii=False).replace('</', '<\\/'))
+HOME_JS = open(D + 'home.js').read().replace('__SAMPLE__', json.dumps(sample_text, ensure_ascii=False).replace('</', '<\\/')).replace('__LIVEV__', LIVE_V)
 HOME_TITLE = 'Arrowhead Cinepoint · Camera, lighting and grip rental in Metro Manila'
 HOME_DESC = 'Full unit rental in Metro Manila: camera, cinema lenses, lighting, grip, car rigs and crew. Live day rates, paste your tech req (gear list), and get a quote on Messenger. North Caloocan.'
 RET_JS = """<script>(function(){try{var g=function(k){try{return JSON.parse(localStorage.getItem(k)||'[]')}catch(e){return[]}},E=function(t){return String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;')};

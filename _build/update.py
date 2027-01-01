@@ -80,7 +80,7 @@ for dp, dn, fn in os.walk(web):
     dn[:] = [d for d in dn if not os.path.islink(os.path.join(dp, d))]
     for f in fn:
         src = os.path.join(dp, f); rel = os.path.relpath(src, web)
-        if f.endswith(('.html', '.xml', '.txt')):
+        if f.endswith(('.html', '.xml', '.txt')) or f == 'tq-live.js':
             dst = os.path.join(ROOT, rel); os.makedirs(os.path.dirname(dst), exist_ok=True); shutil.copy(src, dst); n += 1
 # remove gear pages for items no longer on the rate card
 gone = set(os.listdir(os.path.join(ROOT, 'gear'))) - set(os.listdir(os.path.join(web, 'gear')))

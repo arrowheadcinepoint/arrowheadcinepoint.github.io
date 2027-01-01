@@ -271,3 +271,53 @@ main>section.tqs#tech-req{padding-block:28px 24px}
 .tqbox #tqhelp{line-height:1.4}
 main>section.tqs#tech-req{padding-block:24px 20px}
 }
+
+/* tech req: quick-add chips and the result you can change */
+.tqchips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 -2px;padding:2px;-webkit-overflow-scrolling:touch}
+.tqchips::-webkit-scrollbar{display:none}
+.tqchips button{flex:none;min-height:44px;padding:0 16px;border:1px solid var(--line);border-radius:22px;background:transparent;color:inherit;font-family:inherit;font-size:var(--t5);cursor:pointer;white-space:nowrap;transition:background-color .15s var(--ease-out),transform .12s var(--ease-out)}
+.tqchips button:active{transform:scale(.97)}
+@media(hover:hover) and (pointer:fine){.tqchips button:hover{background:var(--sheet)}}
+.tqchips button:focus-visible,.tqlive button:focus-visible,.tqlive input:focus-visible,.tqlive summary:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.tqg.live #tqsam{display:none}
+.tqlive[hidden]{display:none}
+.tqlive{display:flex;flex-direction:column}
+.tqlive .sl{max-height:min(46svh,340px);overflow-y:auto;overscroll-behavior:contain;margin-inline:-4px;padding-inline:4px}
+.tqlive .sr{grid-template-columns:minmax(0,1fr) auto}
+.tqlive .sr .ra{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:0 6px;margin-top:4px}
+.tqlive .lnk{background:none;border:0;padding:0 8px;min-height:44px;font-family:inherit;font-size:var(--t5);color:inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.qs{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:22px;margin-right:4px}
+.qs button{width:44px;height:44px;background:none;border:0;border-radius:22px;font-family:inherit;font-size:20px;line-height:1;color:inherit;cursor:pointer}
+.qs button:disabled{opacity:.35;cursor:default}
+.qs button:active:not(:disabled){transform:scale(.92)}
+.qs output{min-width:28px;text-align:center;font-weight:600;font-variant-numeric:tabular-nums}
+.tqlive .sr[data-k=chose] .tg i{background:var(--ink)}
+.tqlive .sr[data-k=incl] .tg i{background:transparent;box-shadow:inset 0 0 0 1.5px var(--ink)}
+.tqlive .pp{grid-column:1/-1;list-style:none;margin:2px 0 0;padding:0;font-size:var(--t5);color:var(--mute)}
+.tqlive .pp li{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.tqlive .pnl{grid-column:1/-1;display:flex;flex-direction:column;gap:8px;padding:8px 0 4px}
+.tqlive .alts{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.tqlive .alt{display:inline-flex;flex-direction:column;align-items:flex-start;gap:1px;min-height:44px;padding:6px 12px;border:1px solid var(--line);border-radius:4px;background:transparent;color:inherit;font-family:inherit;font-size:var(--t5);text-align:left;cursor:pointer}
+.tqlive .alt small{color:var(--mute);font-size:13px}
+.tqlive .srch{display:flex;flex-direction:column;gap:4px}
+.tqlive .srch input{min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:2px;background:var(--sheet);font-family:inherit;font-size:16px;color:inherit}
+.tqlive .res{display:flex;flex-wrap:wrap;gap:8px}
+.tqlive .pgrp{border-top:1px solid var(--line);padding:0}
+.tqlive .pgrp summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-size:var(--t5)}
+.tqlive .psk{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:4px 0;font-size:var(--t5)}
+.tqlive .psk small{display:block;color:var(--mute)}
+.tqsend{display:flex;flex-direction:column;gap:6px;margin-top:12px}
+.tqsend .btn{min-height:52px;width:100%}
+.tqlive .sum{margin-top:4px}
+@media(prefers-reduced-motion:no-preference){.tqlive .sr.lv{animation:lvIn .18s var(--ease-out)}@keyframes lvIn{from{opacity:0;transform:translateY(4px)}}}
+@media(min-width:901px){.tqlive .sl{max-height:calc(100svh - 330px);min-height:180px}.tqsend{flex-direction:row;align-items:center;gap:16px}.tqsend .btn{width:auto;min-width:220px}}
+@media(max-width:760px){
+.tqchips{margin-top:0}
+.tqlive{padding:12px 16px 14px;margin-top:6px}
+}
+.sl-sm{display:none}
+@media(max-width:760px){
+.tqsam:not(.open) .sl-lg{display:none}.tqsam:not(.open) .sl-sm{display:inline}
+.tqbox textarea{min-height:80px;height:80px}
+}
+@media(min-width:901px){.tqlive .sl{max-height:calc(100svh - 440px);min-height:170px}}

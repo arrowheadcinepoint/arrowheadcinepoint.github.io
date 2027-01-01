@@ -25,15 +25,21 @@ pz.onclick=function(){paused=!paused;pz.textContent=paused?'Play clips':'Pause c
 <script>(function(){try{sessionStorage.removeItem('tq_handoff')}catch(e){}
 var f=document.getElementById('tqf'),t=document.getElementById('tqt'),s=document.getElementById('tqs'),b=document.getElementById('tqb'),sam=document.getElementById('tqsam'),SAMPLE=__SAMPLE__;
 function say(m,err){s.textContent=m||'';s.className='pst'+(err?' perr':'');s.setAttribute('role',err?'alert':'status')}
-var tqu=document.getElementById('tqu');if(tqu)tqu.onclick=function(){t.value=SAMPLE;say('');t.focus()};
+var LP=null,pasted=false;function loadLive(){if(LP)return LP;LP=new Promise(function(ok,no){var x=document.createElement('script');x.src='tq-live.js?v=__LIVEV__';x.onload=ok;x.onerror=function(){LP=null;no()};document.head.appendChild(x)});return LP}
+['focus','pointerdown','input','paste'].forEach(function(ev){t.addEventListener(ev,function(){if(window.TQL)return;loadLive().then(function(){if(ev==='paste'||ev==='input'){if(pasted){pasted=false;TQL.paste()}else if(ev==='input')TQL.input()}}).catch(function(){})},{once:true,passive:true})});
+t.addEventListener('paste',function(){pasted=true});
+function reread(){loadLive().then(function(){TQL.input()}).catch(function(){})}
+var tqu=document.getElementById('tqu');if(tqu)tqu.onclick=function(){t.value=SAMPLE;say('');t.focus();reread()};
+var ch=document.getElementById('tqchips');if(ch)ch.addEventListener('click',function(e){var c=e.target.closest('[data-add]');if(!c)return;var v=t.value.replace(/\s+$/,'');t.value=(v?v+'\n':'')+c.getAttribute('data-add')+'\n';say('');reread()});
+function legacy(v){try{sessionStorage.setItem('tq_handoff',v.slice(0,60000))}catch(x){say('Your browser would not carry the list over. Open Gear and rates and paste it there.',1);return}
+b.disabled=true;say('Opening the matcher...');location.href='gear.html'}
 f.onsubmit=function(e){e.preventDefault();var v=t.value;
 if(!v.trim()){say('Paste your tech req first, or a Google Sheets link.',1);t.focus();return}
 var urls=v.match(/https?:\/\/[^\s<>"'`]+/gi)||[],rest=v.replace(/https?:\/\/\S+/gi,' ').replace(/\s+/g,' ').trim();
 var ok=urls.some(function(u){return /^https:\/\/docs\.google\.com\/spreadsheets\/d\/[A-Za-z0-9_-]{20,100}(\/|$)/.test(u)});
 if(urls.length&&!ok&&rest.length<3){say('We can only read Google Sheets links. Copy the cells from your list and paste them here.',1);t.focus();return}
 if(navigator.onLine===false){say("You're offline. Reconnect and try again, or message us your list.",1);return}
-try{sessionStorage.setItem('tq_handoff',v.slice(0,60000))}catch(x){say('Your browser would not carry the list over. Open Gear and rates and paste it there.',1);return}
-b.disabled=true;say('Opening the matcher...');location.href='gear.html'};
+say('Reading your list...');loadLive().then(function(){return TQL.submit()}).catch(function(){legacy(v)})};
 addEventListener('pageshow',function(e){if(e.persisted){b.disabled=false;say('')}});
 var rm=matchMedia('(prefers-reduced-motion: reduce)').matches;
 document.getElementById('hbtn').onclick=function(e){e.preventDefault();document.getElementById('tech-req').scrollIntoView({behavior:rm?'auto':'smooth',block:'start'});setTimeout(function(){t.focus({preventScroll:true})},rm?0:450)};
