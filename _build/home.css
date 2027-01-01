@@ -323,3 +323,4 @@ main>section.tqs#tech-req{padding-block:24px 20px}
 @media(min-width:901px){.tqlive .sl{max-height:calc(100svh - 440px);min-height:170px}}
 .tqg.live #tqb{background:transparent;color:var(--ink);border:1px solid var(--ink)}
 @media(max-width:760px){main>section.tqs#tech-req{padding-block:44px 44px}.tqs>.wrap>h2{margin-bottom:22px}.tqbox{gap:16px}.tqbox #tqhelp{margin-bottom:0}.tqbox textarea{min-height:132px;height:132px;padding:16px}.tqact{margin-top:4px}.tqg.live .tqbox{gap:14px}.tqlive{margin-top:8px}}
+.tqlive .sr{grid-template-columns:minmax(0,1fr) auto;gap:2px 16px;padding-block:12px}.tqlive .sr .raw{grid-column:1/-1;grid-row:auto;line-height:1.4}.tqlive .sr .nm{grid-column:1;grid-row:auto}.tqlive .sr .rt{grid-column:2;grid-row:auto;text-align:right}.tqlive .sr .tg{grid-column:1/-1;grid-row:auto}
