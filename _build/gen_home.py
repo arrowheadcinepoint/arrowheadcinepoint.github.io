@@ -114,8 +114,8 @@ n_crew = len([i for i in ITEMS if i['kind'] == 'crew'])
 LD = {"@context": "https://schema.org", "@type": "LocalBusiness", "name": "Arrowhead Cinepoint Audio Visual Rental",
       "description": "Camera, lens, lighting, grip, car rig and crew rental for film, TV commercials and music videos in Metro Manila.",
       "url": SITE, "image": SITE + "og.png", "priceRange": "₱₱",
-      "address": {"@type": "PostalAddress", "addressLocality": "Caloocan City", "addressRegion": "Metro Manila", "addressCountry": "PH"},
-      "telephone": "+639166876334", "areaServed": "Metro Manila", "sameAs": [CONTACT['facebook']]}
+      "address": {"@type": "PostalAddress", "streetAddress": "B7 L30, Topaz Street, Soldier Hills III", "addressLocality": "Caloocan City", "addressRegion": "Metro Manila", "addressCountry": "PH"},
+      "telephone": "+639166876334", "email": "adam@arrowheadcinepoint.com", "areaServed": "Metro Manila", "sameAs": [CONTACT['facebook']]}
 CL = json.load(open(D + 'clients.json'))
 CL_ORDER = ['Pizzabox Productions', 'Arcade', 'FR:GM:NT', 'Ilaya Ilaya', 'This Side Up', 'Pocket Media Productions', 'TBA Studios', 'Tatler Philippines', 'Eccholine', 'Equinox Manila']
 MSG = CONTACT['messenger']
@@ -374,13 +374,13 @@ HOME = head(HOME_TITLE, HOME_DESC, '', extra='<link rel="preload" as="image" hre
 <section class="sx nt dk"><div class="wrap"><h2 class="t2">Popular kits</h2><div class="kits">{kits_h}</div></div></section>
 
 <section class="sx nt dk" id="info"><div class="wrap"><div class="info">
-<div><h3 class="t3">How booking works</h3><ol><li>Build your list, or paste your tech req.</li><li>Add your shoot details and send your request.</li><li>We confirm and send your quote.</li><li>Pick up in North Caloocan, operator included.</li></ol></div>
+<div><h3 class="t3">How booking works</h3><ol><li>Build your list, or paste your tech req.</li><li>Add your shoot details and send your request.</li><li>We confirm and send your quote.</li><li>Pick up in North Caloocan. Operators and crew are billed at their day rates.</li></ol></div>
 <div><h3 class="t3">For production companies</h3><ul><li>Company documents and BIR-registered invoices on request.</li><li>Rental agreement and billing statement per job.</li><li>Payment by BPI bank transfer.</li><li>Multi-day and package rates.</li></ul><a class="lnk" href="{MSG}">Request our company documents</a></div>
 <div><h3 class="t3">Students</h3><p>50% off equipment with a valid school ID.</p><a class="lnk" href="terms.html#students">Student rates</a></div></div></div></section>
 
 <section class="treq dk" id="treq" aria-label="Paste your tech req"><div class="wrap"><p class="t3 treqh">Have a list? We'll match it.</p><div class="acts"><a class="btn" href="gear.html#paste">Paste your tech req</a><a class="lnk" href="{MSG}">Or message us</a></div><p class="treqc t4">Call or text <a href="tel:+639166876334">0916 687 6334</a></p><p class="t5 mut treqp">Pick-up only, North Caloocan. You can book your own courier.</p></div></section>
 </main>
-''' + G['foot_html']('', 'Arrowhead Cinepoint Audio Visual Rental · Pick-up in North Caloocan, Metro Manila · <a href="tel:+639166876334">Call or text 0916 687 6334</a>') + '''
+''' + G['foot_html']('', 'Pick-up only.') + '''
 ''' + RET_JS + HOME_JS + '</body></html>'
 open(D + 'web/index.html', 'w').write(fill(HOME, HOME_TITLE, HOME_DESC, '', motion=False))
 

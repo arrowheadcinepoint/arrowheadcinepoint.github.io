@@ -453,10 +453,10 @@ body.compact .fast:not(#hist){margin-top:6px;padding:6px 10px}body.compact .fast
 <p class="privn">We use your details only to prepare and manage your rental. See our <a href="terms.html#privacy" target="_blank" rel="noopener">privacy notice</a>.</p>
 <button type="button" class="btn submitb" id="submitb">Send request</button>
 <button type="button" class="btn ghost submitb hide" id="newproj">Start new project</button>
-<div class="sendopts hide" id="sendopts"><h4 id="sendh">Last step: how do you want to send it?</h4><p class="lead hide" id="sentnote">Arrowhead has your request and will confirm availability and your quote. Want a faster reply? Message us too.</p>
-<div class="optg"><button class="btn" id="sendm">Send to Arrowhead Messenger page</button>%%XSEND%%<button class="btn ghost" id="copyl">Copy list</button><button class="btn ghost" id="estb">Download estimate (PDF)</button></div>
+<div class="sendopts hide" id="sendopts"><h4 id="sendh">Last step: how do you want to send it?</h4><p class="lead hide" id="sentnote">Your request is in. We will confirm availability and send your quote. This is not a confirmed booking yet. Want a faster reply? Message us on Messenger (optional).</p>
+<div class="optg"><button class="btn" id="sendm">Also message us on Messenger (optional)</button>%%XSEND%%<button class="btn ghost" id="copyl">Copy list</button><button class="btn ghost" id="estb">Download estimate (PDF)</button></div>
 <p class="sendst" id="sendst" role="status" aria-live="polite"></p>
-<p class="lead">Messenger: we open our page with your list already typed in the chat box. Just tap send. If the box is empty, paste it (we copy it for you too). Copy list includes a short link that opens this same list, handy for sending to your team.</p></div>
+<p class="lead">Messenger is optional. We open our page with your list already typed in the chat box. Just tap send. If the box is empty, paste it (we copy it for you too). Copy list includes a short link that opens this same list, handy for sending to your team.</p></div>
 </div>
 </div></dialog>
 <dialog id="paste" aria-label="Send us your tech req"><button class="x" data-close aria-label="Close">×</button><div class="cb">
@@ -531,7 +531,6 @@ function render(m){
     out.push(`<section class="sec" style="--n:${(tabs.match(/<tr class="i[ "]/g)||[]).length}" id="${sid(s.title)}" data-t="${esc(nice(s.title))}"><h2>${esc(nice(s.title))}</h2>${tabs}${s.notes.map(n=>`<p class="note">${esc(n)}</p>`).join('')}</section>`);
   }
   $('#secs').innerHTML=out.join('');
-  if(m.footer)$('#foot').textContent=m.footer.replace(/\\s+·\\s+/,' · ')+'. Rates in Philippine Peso.';
   const PREF={CAMERAS:'Sony FX6 Full Kit',LENSES:'DZOFilm Arles Prime Set','LENS ADAPTERS':'Sigma MC-11 E to EF Adapter','FOCUS, MATTEBOXES AND FILTERS':'Tilta Nucleus M II','CAMERA SUPPORT':'Sachtler Video 20P Tripod','GIMBALS AND STABILIZERS':'DJI Ronin 2 Full Kit','VEHICLE RIGS':'MotoCrane Radical Camera Car Package','VIDEO VILLAGE':'SWIT FM215 HDR Quad Monitor',LIGHTING:'Nanlite 1200C','LIGHT SHAPING':'Nanlite Rapid 90 Parabolic Softbox',POWER:'Toyohama 12KVA Generator','SOUND AND COMMUNICATION':'Sennheiser MKH 416','STANDS AND GRIP':'C-stand','SET UTILITIES':'Jojen 1200W Water Haze Machine'};
   const TILE={CREW:'photos/crew-icon.jpg?v=6'};
   $('#cgrid').innerHTML=m.sections.map(s=>{const rows=s.blocks.flatMap(b=>b.rows.filter(r=>r.c));let n=PREF[s.title];if(!n||!PH[n])n=(rows.find(r=>PH[r.c[0]])||{c:[]}).c[0];const ph=TILE[s.title]?{t:TILE[s.title]}:(n&&PH[n]);const t=nice(s.title);
@@ -1020,13 +1019,14 @@ TERMS = HEAD + '''<style>
 <h2 id="privacy">Privacy notice</h2>
 <p>Arrowhead Cinepoint Audio Visual Rental follows the Data Privacy Act of 2012 (Republic Act No. 10173).</p>
 <ul>
-<li><b>What we collect.</b> When you send a list from this site: your name, contact number, email, production, shoot dates and location, your gear list and notes. For students, your school. We do not collect payment card details on this site.</li>
-<li><b>Later, once you confirm a booking.</b> We send a short form for your billing name, address and TIN, and your payment method. We do not ask for these when you request a quote.</li>
+<li><b>What we collect.</b> When you send a list from this site: your name, contact number, email, production, shoot dates and location, your gear list and notes. For students, your school. If you ask for a BIR sales invoice, we also collect your company name, company address and TIN. We do not collect payment card details on this site.</li>
+<li><b>Once you confirm a booking.</b> We ask for your payment method and any billing details we still need.</li>
+<li><b>Saved on your device.</b> Your gear list and the details you type are saved in your browser so you can reorder faster. Clear this site's data in your browser to remove them.</li>
 <li><b>Why.</b> To prepare your quote, rental agreement and billing statement, check gear availability, assign crew, contact you about your booking, and issue official receipts and BIR forms.</li>
 <li><b>Visit statistics.</b> We count page views with Cloudflare Web Analytics. It sets no cookies and does not track you across sites.</li>\n<li><b>Who sees it.</b> Only the Arrowhead team handling your booking (owner, operations and equipment custodian). It is stored in our Google Workspace files and email. We do not sell or share it with anyone else, except our accountant or the government when the law requires it.</li>
 <li><b>How long.</b> For as long as your booking and billing are open, then only as long as tax and accounting rules require.</li>
 <li><b>Your rights.</b> You can ask what we hold about you, ask us to correct it, or ask us to delete it when we no longer need it for your booking or the law. You can also file a complaint with the National Privacy Commission.</li>
-<li><b>Contact.</b> Our data protection contact is Adam Dumaguin, owner. Message us on <a href="%%MSG%%">Messenger</a>, Viber or WhatsApp at 0916 687 6334.</li>
+<li><b>Contact.</b> Our data protection contact is Adam Dumaguin, owner, at Arrowhead Cinepoint Audio Visual Rental, B7 L30, Topaz Street, Soldier Hills III, Caloocan City, Philippines. Email <a href="mailto:adam@arrowheadcinepoint.com">adam@arrowheadcinepoint.com</a>, or message us on <a href="%%MSG%%">Messenger</a>, Viber or WhatsApp at 0916 687 6334.</li>
 </ul>
 
 <h2>Questions</h2>
@@ -1067,7 +1067,7 @@ STUDENTS = HEAD + '''<style>
 
 FAQS = [
  ("What is a tech req, and how do I send mine?", 'A tech req (technical requirements) is the gear list your DP, gaffer or producer prepares for a shoot. Send yours as it is: tap <b>Paste tech req</b> on the <a href="gear.html">gear &amp; rates page</a>, paste it from Messenger, Viber, email or a doc, and we match each line to our gear and rates. You can edit the list before you send it.'),
- ("How do I get a quote?", 'Add the gear you need on the <a href="gear.html">gear &amp; rates page</a> with the + Add button, open <b>My list</b>, fill in your details, then tap <b>Send request</b>. You can also send the list on Messenger. We reply with your quote.'),
+ ("How do I get a quote?", 'Add the gear you need on the <a href="gear.html">gear &amp; rates page</a> with the + Add button, open <b>My list</b>, fill in your details, then tap <b>Send request</b>. Send your request on the site. You can also message us on Messenger. We reply with your quote.'),
  ("Why is my quote lower than the list rate?", "The rate card shows our list rates. Your quote applies package and multi-day discounts, so it usually comes in lower."),
  ("Does the equipment come with an operator?", "Yes. All equipment goes out with an Arrowhead operator, unless agreed otherwise for special shoot cases. Operator and crew day rates are in the Crew section of the rate card."),
  ("What counts as a shoot day?", "A shoot day is 14 hours, from call time to wrap, including setup and pack-up. Overtime beyond 14 hours is ₱200 per person per hour, billed per started hour."),
@@ -1139,7 +1139,10 @@ def foot_html(path, note=''):
     p = '../' * path.count('/')
     g = ''.join(f'<a href="{p}{u}">{t}</a>' for u, t in GUIDES)
     fb = html.escape(CONTACT['facebook'], quote=True)
-    return (f'<footer class="af"><div class="wrap"><span class="m" style="flex-basis:100%"><span id="foot">{note or "Arrowhead Cinepoint Audio Visual Rental · Caloocan City, Metro Manila"}</span></span>'
+    biz = ('<address class="biz" style="flex-basis:100%"><b>Arrowhead Cinepoint Audio Visual Rental</b><br>B7 L30, Topaz Street, Soldier Hills III, Caloocan City, Philippines<br>'
+           'Call or text <a href="tel:+639166876334">0916 687 6334</a><br><a href="mailto:adam@arrowheadcinepoint.com">adam@arrowheadcinepoint.com</a>'
+           + (f'<br><span id="foot" class="m">{note}</span>' if note else '') + '</address>')
+    return (f'<footer class="af"><div class="wrap">{biz}'
             f'<nav class="fr" aria-label="Rental guides"><span class="m">Rental guides</span>{g}</nav>'
             f'<nav class="fr" aria-label="Site"><a href="{p}gear.html">Gear and rates</a><a href="{p}terms.html">Rental terms</a><a href="{p}terms.html#privacy">Privacy</a><a href="{p}faq.html">FAQ</a>'
             f'<a href="%%MSG%%">Messenger</a><a href="{fb}" target="_blank" rel="noopener">Facebook</a><a href="https://www.instagram.com/arrowhead.cinepoint/" target="_blank" rel="noopener">Instagram</a></nav>'
@@ -1148,7 +1151,7 @@ MOTION_JS = "<script>(function(){\nvar rm=window.matchMedia&&matchMedia('(prefer
 DEF_DESC = 'Camera, lens, lighting, grip and crew rental in Metro Manila. See day rates, build your gear list and get a quote from Arrowhead Cinepoint, North Caloocan.'
 def fill(t, title, desc=DEF_DESC, path='', motion=True):
     if 'class="ah"' not in t: t = t.replace('<body>', '<body>' + nav_html(path), 1)
-    t = t.replace('%%FOOTG%%', foot_html(path, 'Arrowhead Cinepoint Audio Visual Rental · Caloocan City. Rates in Philippine Peso.')).replace('%%FOOT%%', foot_html(path)).replace('%%SKIN%%', open(D + 'skin.css').read())
+    t = t.replace('%%FOOTG%%', foot_html(path, 'Rates in Philippine Peso.')).replace('%%FOOT%%', foot_html(path)).replace('%%SKIN%%', open(D + 'skin.css').read())
     i = t.rfind('</body>')
     if i >= 0 and motion and MOTION_JS not in t: t = t[:i] + MOTION_JS + t[i:]
     desc, title = (html.escape(html.unescape(x), quote=False).replace('"', '&quot;') for x in (desc, title))   # names can hold quote marks
