@@ -182,7 +182,7 @@ WORK2 = {
  1: ('Na Para Bang', 'Mariah Deborah', 'Cesca Lee, LPS', [FX6, 'Canon FD SSC Legacy Prime Set'], '50% 30%', 1),
  2: ('San Ka Na', 'Moira ft. Parokya Ni Edgar', 'Theo Lozada, LPS', [FX6, 'NISI Athena Prime Set', 'Canon New FD Prime Set'], '50% 14%', 1),
  3: ('Project Play', 'Penshoppe Active Wear', IGN, [PYX, 'DZOFilm Arles Prime Set'], '50% 50%', 1),
- 5: ('Busy', 'Dante & Amigo', 'Ardan Arcega', [PYX, 'Canon FD SSC Legacy Prime Set'], '50% 30%', 1),
+ 5: ('Personal', 'Nadine Lustre', 'Ian Alexander Guevara, LPS', [], '50% 40%', 1),
  6: ('Sinigang', 'ALAMAT', 'Renz Gonzales', [FX6, 'Canon New FD Prime Set', 'Canon New FD Zoom Set'], '50% 40%', 1),
  7: ('New Moon', 'New Moon PH, Beauty is More', 'John Lexter Laguinday', [PYX, 'DZOFilm Arles Prime Set'], '50% 50%', 1),
  8: ("Dr. Wong's", 'Dr. S. Wong (IPI), Dapat Expert', 'Adam Dumaguin', [FX6, 'NISI Athena Prime Set'], '50% 50%', 1),
@@ -191,7 +191,7 @@ WORK2 = {
 }
 # published credits: (director, production company); a blank stays off the card
 CREDITS = {1: ('Samantha Lee', ''), 2: ('ER Alviz', 'Equinox Manila'), 3: ('Judd Figuerres', 'FRAGMENT'),
- 5: ('Gio Puyat', ''), 6: ('Kiko Magundayao & Tristan Ortega', '79th Film Production'),
+ 5: ('Nadine Lustre', 'Nadine Lustre'), 6: ('Kiko Magundayao & Tristan Ortega', '79th Film Production'),
  7: ('Daniel Roxas', 'Pizza Box Productions'), 8: ('Daniel Roxas', 'Pizza Box Productions'),
  9: ('Jai Reyes', 'This Side Up Manila'), 10: ('Gio Puyat', 'Unitel Straight Shooters Media Inc.')}
 def _ar(n):   # each project keeps its own frame shape, nothing trimmed
