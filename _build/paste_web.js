@@ -201,20 +201,18 @@ function tqReset(){TQ=null;TQLOG=[];RUN++;$('#pastet').value='';$('#pres').inner
 function techReqLog(){return TQLOG.length?('\n\n'+TQLOG.join('\n\n')).slice(0,7000):''}
 $('#padd').addEventListener('click',()=>{if(!TQ)return;let n=0;const close=[],ask=[],prod=[],short=[],incl=[];
   for(const r of TQ.rows){
-    if(!r.sel){ask.push(r.raw);continue}
+    if(!r.sel){ask.push(r.raw);chkAdd(r.raw,r.why||'Not matched');continue}
     const nm=r.sel,it=ITEMS[nm];if(!it)continue;
     if(kindOf(r)==='close')close.push(`${r.raw} → ${nm}`);
-    if(it.max&&r.q>it.max)short.push(`${nm}: asked ${r.q}, we list ${it.max}`);
+    if(it.max&&r.q>it.max){short.push(`${nm}: asked ${r.q}, we list ${it.max}`);chkAdd(`${nm}: ${r.q-it.max} more than we list`,`Asked ${r.q}, we list ${it.max}`)}
     const f=cart.find(x=>x.n===nm);if(f)f.q+=r.q;else cart.push({n:nm,o:0,q:r.q});n++;
     for(const p of r.parts){if(!p.on||!ITEMS[p.name])continue;const pq=partQ(r,p),g=cart.find(x=>x.n===p.name);if(g)g.q+=pq;else cart.push({n:p.name,o:0,q:pq})}}
   for(const r of TQ.rows)if(r.inc)incl.push(`${r.raw} (with ${r.inc.w})`);
   for(const s of TQ.skipped)if(s.kind==='prod')prod.push(s.raw);
-  clamp();
+  clamp();chkSave();
   if(TQ.sheet)addNote('Gear list sheet: '+TQ.sheet);
   if(close.length)addNote('Closest-we-have picks: '+capList(close,500));
-  if(short.length)addNote('Needs more than we list: '+capList(short,300));
-  if(TQ.crew.length)addNote('Crew requested: '+capList(TQ.crew,200));
-  if(ask.length)addNote('Not matched, please advise: '+capList(ask,600));
+    if(TQ.crew.length)addNote('Crew requested: '+capList(TQ.crew,200));
   if(prod.length)addNote('From production: '+capList(prod,300));
   if(incl.length)addNote('Included with a kit, not charged: '+capList(incl,400));
   TQLOG.push(snapText(TQ));TQLOG=TQLOG.slice(-3);
