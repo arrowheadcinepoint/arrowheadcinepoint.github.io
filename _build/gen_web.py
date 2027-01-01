@@ -313,6 +313,7 @@ dialog{border:0;padding:0;border-radius:12px;background:var(--bg);color:var(--in
 .fm{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}.fm label{display:grid;gap:4px;font-size:12.5px;font-weight:500;color:var(--mute)}.fm .full{grid-column:1/-1}
 .fm input,.fm textarea,.fm select{font:inherit;font-size:16px;padding:9px 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);font-weight:400}
 .fm textarea{min-height:64px;resize:vertical}
+.sumb{margin:14px 0 6px}.sm{margin:0;padding:10px 12px;background:var(--sand);border-radius:6px;font-size:14px}.sm>div{display:flex;justify-content:space-between;gap:12px;padding:3px 0}.sm dt{flex:1;color:var(--ink)}.sm dd{margin:0;flex:none;white-space:nowrap;font-variant-numeric:tabular-nums}.sm .tt{font-weight:700;border-top:1px solid var(--line);margin-top:5px;padding-top:8px;font-size:15px}.smn{margin:6px 2px 0;font-size:12px;line-height:1.4;color:var(--mute)}
 .tot{display:flex;justify-content:space-between;gap:10px;font-weight:600;padding:10px 12px;background:var(--sand);border-radius:6px;font-size:14px}
 .tot>span:first-child{flex:1}.tot>span:last-child{flex:none;white-space:nowrap}.tot small{display:block;font-weight:500;color:var(--mute);font-size:12px;margin-top:2px}
 .sendrow{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
@@ -415,10 +416,11 @@ body.compact .fast:not(#hist){margin-top:6px;padding:6px 10px}body.compact .fast
 <div class="ccard"><ul class="cl" id="cl"></ul></div><p class="empty hide" id="cempty">Your list is empty. Tap + Add next to any item, or <button type="button" class="linkb" id="pasteb3">paste your tech req</button>.</p>
 <div class="crewb hide" id="crewb"><h4>Tentative crew <small>We assign the crew. Final crew is confirmed in your quote.</small></h4>
 <ul class="cl crl" id="crl"></ul><p class="crn" id="crn"></p></div>
+<div class="sumb" id="sumb1"></div>
 <div class="sug chkb hide" id="chk"><h4>Before you send</h4><div id="chkl"></div></div>
 <div class="sug hide" id="sug"><h4>Usually rented with</h4><div id="sugl"></div></div>
 </div>
-<div class="cbar" id="cbar"><div class="cbt"><small>Total per day</small><b id="cbtot">₱0</b><small class="cbn">List rate. Your quote is usually lower.</small></div><button type="button" class="btn" id="cnext">Continue</button></div>
+<div class="cbar" id="cbar"><div class="cbt"><small id="cbl">Total per day</small><b id="cbtot">₱0</b><small class="cbn">List rate. Your quote is usually lower.</small></div><button type="button" class="btn" id="cnext">Continue</button></div>
 <div id="cs2" hidden>
 <p class="lead">Tell us about your shoot and we will reply with your quote.</p>
 <div class="fm">
@@ -445,7 +447,7 @@ body.compact .fast:not(#hist){margin-top:6px;padding:6px 10px}body.compact .fast
 </div>
 <input id="f_hp" class="hide" tabindex="-1" autocomplete="off" aria-hidden="true">
 </div>
-<div class="tot"><span>List rate per day<small id="totnote">Your quote is usually lower: package and multi-day discounts are applied.</small></span><span id="ctot">₱0</span></div>
+<div class="sumb" id="sumb2" aria-live="polite"></div>
 <label class="agree"><input type="checkbox" id="f_terms"> I have read and agree to the <a href="terms.html" target="_blank" rel="noopener">rental terms</a>.</label>
 <p class="privn">We use your details only to prepare and manage your rental. See our <a href="terms.html#privacy" target="_blank" rel="noopener">privacy notice</a>.</p>
 <button type="button" class="btn submitb" id="submitb">Send request</button>
@@ -620,7 +622,7 @@ function refreshAdds(){
   const qty={};for(const x of cart)qty[x.n]=(qty[x.n]||0)+x.q;
   for(const w of document.querySelectorAll('.adw')){const q=qty[w.dataset.k]||0,it=ITEMS[w.dataset.k];w.querySelector('.ab').classList.toggle('hide',q>0);const st=w.querySelector('.stp');const was=st.classList.contains('hide');st.classList.toggle('hide',!q);if(q&&was&&refreshAdds.ready){st.classList.remove('pop');void st.offsetWidth;st.classList.add('pop')}if(q){st.querySelector('.q').textContent=q;st.querySelector('[data-plus]').disabled=!!(it&&it.max&&q>=it.max)}}
   for(const b of document.querySelectorAll('#sugl [data-add],#pda')){}
-  const n=listed().reduce((a,x)=>a+x.q,0);const fn=$('#fabn');if(refreshAdds.ready&&String(n)!==fn.textContent&&n){fn.classList.remove('bump');void fn.offsetWidth;fn.classList.add('bump')}fn.textContent=n;{const nm=[...new Set(listed().map(x=>x.n))].slice(-3).reverse(),nw=nm[0];$('#fth').innerHTML=nm.map((q,i)=>{const p=PH[q];return p?`<img class="${i===0&&refreshAdds.ready&&nw!==refreshAdds.prev?'nw':''}" ${IA(p)} alt="">`:''}).join('');refreshAdds.prev=nw}refreshAdds.ready=true;{let eq=0;for(const x of cart){const it=ITEMS[x.n];if(!it||it.kind==='exp'||it.kind==='crew')continue;const o=it.opts[x.o]||it.opts[0];eq+=o.p*x.q}$('#fabt').textContent=eq?' · '+peso(eq)+' / day':''}$('#fab').classList.toggle('hide',!n);
+  const n=listed().reduce((a,x)=>a+x.q,0);const fn=$('#fabn');if(refreshAdds.ready&&String(n)!==fn.textContent&&n){fn.classList.remove('bump');void fn.offsetWidth;fn.classList.add('bump')}fn.textContent=n;{const nm=[...new Set(listed().map(x=>x.n))].slice(-3).reverse(),nw=nm[0];$('#fth').innerHTML=nm.map((q,i)=>{const p=PH[q];return p?`<img class="${i===0&&refreshAdds.ready&&nw!==refreshAdds.prev?'nw':''}" ${IA(p)} alt="">`:''}).join('');refreshAdds.prev=nw}refreshAdds.ready=true;{const c=calc();$('#fabt').textContent=c.day?' · '+peso(c.day)+' / day'+(c.cr?' with crew':''):''}$('#fab').classList.toggle('hide',!n);
   if($('#cart').open)drawCart();
 }
 const POP=['Sony FX6 Full Kit','Blackmagic PYXIS 6K Full Kit','DZOFilm Arles Prime Set','DZOFilm Arcana Anamorphic Set','Nanlux 1200B','Nanlite 1200C','DJI Ronin 2 Full Kit','MotoCrane Radical Camera Car Package'];
@@ -628,6 +630,12 @@ function drawPop(){const el=$('#popl');if(!el)return;const h=POP.filter(n=>ITEMS
 document.addEventListener('click',e=>{const b=e.target.closest('[data-pop]');if(b)add(b.dataset.pop)});
 function days(){return Math.max(1,parseInt($('#f_days').value)||1)}
 let TOTAL='';
+/* one set of numbers for the floating button, the list, the form, the estimate and the sent request */
+function calc(){let eq=0;const ex=[],chk=[];for(const x of cart){const it=ITEMS[x.n];if(!it||it.kind==='crew')continue;const o=it.opts[x.o]||it.opts[0];if(it.kind==='exp'){ex.push(x);continue}eq+=o.p*x.q;if(!o.p)chk.push(x)}
+  const stu=$('#f_student').checked,disc=stu?eq/2:0,cw=cart.length?computeCrew(CREWMODE||'gear'):[];let cr=0;for(const c of cw)cr+=((ITEMS[c.n].opts[0]||{}).p||0)*c.q;
+  const day=eq-disc+cr,d=days();return {eq,disc,cr,day,d,est:day*d,ex,chk,stu,onreq:!!chk.length&&!eq}}
+function sumRows(c){const r=[['Gear',peso(c.eq)]];if(c.stu)r.push(['Student discount','−'+peso(c.disc)]);if(c.cr)r.push(['Tentative crew',peso(c.cr)]);r.push(['Total per day'+(c.cr?', with crew':''),c.onreq?'Rate on request':peso(c.day),1]);if(c.d>1&&!c.onreq)r.push(['Estimated total for '+c.d+' days',peso(c.est)]);return r}
+function sumHtml(c){const n=c.ex.reduce((a,x)=>a+x.q,0);return '<dl class="sm">'+sumRows(c).map(r=>`<div${r[2]?' class="tt"':''}><dt>${r[0]}</dt><dd>${r[1]}</dd></div>`).join('')+'</dl><p class="smn">List rate'+(c.d>1?', per day and for '+c.d+' days':'')+'. Your quote is usually lower: package and multi-day discounts are applied.'+(c.stu?' Student rate: 50% off equipment. Bring a valid school ID.':'')+'</p>'+(c.ex.length?`<p class="smn">Expendables (${n} ${n===1?'item':'items'}): billed as used, not in total.</p>`:'')}
 function drawCart(){
   cart=cart.filter(x=>ITEMS[x.n]&&ITEMS[x.n].kind!=='crew');clamp();
   $('#cempty').classList.toggle('hide',cart.length>0);
@@ -640,8 +648,9 @@ function drawCart(){
         :`<div class="cnote"><button type="button" class="nadd" data-ne="${i}">+ Add a note</button></div>`)+`</div></div><button type="button" class="cdel" data-r="${i}">Delete</button></li>`}).join('');
   tot+=drawCrew();
   const stu=$('#f_student').checked;let eq=0;for(const x of cart){const it=ITEMS[x.n],o=it.opts[x.o]||it.opts[0];if(it.kind!=='exp'&&it.kind!=='crew')eq+=o.p*x.q}
-  {const open=cart.filter(x=>{const it=ITEMS[x.n];return it.kind!=='exp'&&!(it.opts[x.o]||it.opts[0]).p}).length;TOTAL=peso(stu?tot-eq/2:tot);const tx=open&&!eq?'Rate on request':TOTAL;for(const e of [$('#ctot'),$('#cbtot')]){tw(e,tx);e.classList.toggle('onreq',tx!==TOTAL)}$('.cbn').textContent=open?(eq?'Plus '+open+(open===1?' item':' items')+' with rate on request.':'We will send you the rate.'):'List rate. Your quote is usually lower.'}{const nq=cart.reduce((a,x)=>a+x.q,0);$('#cnum').textContent=nq?'('+nq+')':'';$('#cnext').disabled=!cart.length;$('#cedit').hidden=!cart.length||$('#cs1').hidden;if(!cart.length)$('#cs1').classList.remove('editing')}
-  $('#totnote').textContent=stu?'Student rate: 50% off equipment shown. Bring a valid school ID.':'Your quote is usually lower: package and multi-day discounts are applied.';
+  {const c=calc(),open=c.chk.length;TOTAL=peso(c.day);const tx=c.onreq?'Rate on request':TOTAL;const bt=$('#cbtot');tw(bt,tx);bt.classList.toggle('onreq',c.onreq);$('#cbl').textContent='Total per day'+(c.cr?', with crew':'');$('#fabt').textContent=c.day?' · '+peso(c.day)+' / day'+(c.cr?' with crew':''):'';$('.cbn').textContent=open?(c.eq?'Plus '+open+(open===1?' item':' items')+' with rate on request.':'We will send you the rate.'):'List rate. Your quote is usually lower.';
+   for(const id of ['sumb1','sumb2']){const e=document.getElementById(id);if(e)e.innerHTML=cart.length?sumHtml(c):''}
+   {const nq=cart.reduce((a,x)=>a+x.q,0);$('#cnum').textContent=nq?'('+nq+')':'';$('#cnext').disabled=!cart.length;$('#cedit').hidden=!cart.length||$('#cs1').hidden;if(!cart.length)$('#cs1').classList.remove('editing')}}
   drawSug();drawCheck();
 }
 const SUG=[
@@ -683,6 +692,7 @@ function listText(){
   add('Payment method','#f_pay');
   if(g.length)L.push('','Gear:',...g.map(x=>'- '+x));if(cr.length)L.push('','Tentative crew (Arrowhead to confirm):',...cr.map(x=>'- '+x));if(ex.length)L.push('','Expendables:',...ex.map(x=>'- '+x));
   if(v('#f_note'))L.push('','Notes: '+v('#f_note'));
+  {const c=calc();L.push('','Estimate at list rate (Arrowhead will send your final quote):',...sumRows(c).map(r=>'- '+r[0]+': '+r[1]));if(c.ex.length)L.push('- Expendables: billed as used, not in total')}
   L.push('','Reference: '+refCode(),'Open this list on our site: '+shareURL(),'(Sent from arrowheadcinepoint.com)');
   return L.join('\\n');
 }
@@ -692,7 +702,7 @@ function logReq(via){
   const done=Promise.resolve(true);if(!REQ){saveHist();return done}const t=listText();let h=0;for(const ch of t)h=(h*31+ch.charCodeAt(0))|0;
   if(store.get('ah_last',0)===h){saveHist();return done}
   const sig0=sigNow(),{g,cr,ex}=parts();
-  const d={hp:$('#f_hp').value,name:v('#f_name'),tel:v('#f_tel'),email:v('#f_email'),student:v('#f_student'),school:v('#f_school'),prod:v('#f_prod'),code:v('#f_code'),bill:$('#f_inv').checked?v('#f_bill'):'',baddr:$('#f_inv').checked?v('#f_baddr'):'',tin:$('#f_inv').checked?v('#f_tin'):'',date:v('#f_date'),days:days(),loc:v('#f_loc'),mode:'',addr:'',pay:v('#f_pay'),gear:g.join('\\n'),crew:cr.join('\\n'),exp:ex.join('\\n'),total:TOTAL,note:v('#f_note'),terms:$('#f_terms').checked,items:cart.map(x=>{const it=ITEMS[x.n],o=it.opts[x.o]||it.opts[0];return {n:x.n+(it.kind==='matrix'?' ('+o.l+')':''),q:x.q,k:it.kind,m:it.max||0,t:(x.t||'').trim()}}).concat((CREW||[]).map(c=>({n:c.n,q:c.q,k:'crew'}))),crewmode:CREWMODE,ranges:(Array.isArray(form.f_ranges)?form.f_ranges:[]).filter(r=>r[0]||r[1]),via,text:t+(typeof techReqLog==='function'?techReqLog():'')};
+  const d={hp:$('#f_hp').value,name:v('#f_name'),tel:v('#f_tel'),email:v('#f_email'),student:v('#f_student'),school:v('#f_school'),prod:v('#f_prod'),code:v('#f_code'),bill:$('#f_inv').checked?v('#f_bill'):'',baddr:$('#f_inv').checked?v('#f_baddr'):'',tin:$('#f_inv').checked?v('#f_tin'):'',date:v('#f_date'),days:days(),loc:v('#f_loc'),mode:'',addr:'',pay:v('#f_pay'),gear:g.join('\\n'),crew:cr.join('\\n'),exp:ex.join('\\n'),total:peso(calc().day),note:v('#f_note'),terms:$('#f_terms').checked,items:cart.map(x=>{const it=ITEMS[x.n],o=it.opts[x.o]||it.opts[0];return {n:x.n+(it.kind==='matrix'?' ('+o.l+')':''),q:x.q,k:it.kind,m:it.max||0,t:(x.t||'').trim()}}).concat((CREW||[]).map(c=>({n:c.n,q:c.q,k:'crew'}))),crewmode:CREWMODE,ranges:(Array.isArray(form.f_ranges)?form.f_ranges:[]).filter(r=>r[0]||r[1]),via,text:t+(typeof techReqLog==='function'?techReqLog():'')};
   /* browsers refuse to finish requests over 64 KB after leaving the page, so a big one is sent normally and we wait for it */
   const body=JSON.stringify(d),big=new Blob([body]).size>60000;
   /* a normal CORS request: the answer is read, so "sent" means the server said so (200 with a body that does not say error) */
@@ -802,7 +812,7 @@ function estimate(){const w=window.open('','_blank');if(!w)return toast('Allow p
     if(it.kind==='crew')cr+=line;else if(it.kind==='exp')ex+=line;else eq+=line;
     rows+=`<tr><td>${esc(nm)}${x.t&&x.t.trim()?`<br><span class=mute>Note: ${esc(x.t.trim())}</span>`:''}</td><td class=n>${x.q}</td><td class=n>${o.p?peso(o.p):'On request'}</td><td class=n>${o.p?peso(line):''}</td></tr>`}
   drawCrew();if(CREW.length){rows+=`<tr class=grp><td colspan=4><b>Tentative crew</b> <span class=mute>(we assign the crew; final crew is confirmed in your quote)</span></td></tr>`;for(const c of CREW){const p=(ITEMS[c.n].opts[0]||{}).p||0;cr+=p*c.q;rows+=`<tr><td>${esc(c.n)}</td><td class=n>${c.q}</td><td class=n>${peso(p)}</td><td class=n>${peso(p*c.q)}</td></tr>`}}
-  const eqd=stu?eq/2:eq;const day=eqd+cr;
+  const C=calc();
   const lg=(document.querySelector('.plate img')||{}).src||'',ref=cart.length?refCode():'',dt=new Date().toLocaleDateString('en-PH',{year:'numeric',month:'long',day:'numeric'});
   const meta=[[ 'Prepared for',esc(v('#f_name'))],['Production',esc(v('#f_prod'))],['Shoot date',esc(v('#f_date'))],['Shoot days',String(d)]].filter(m=>m[1]).map(m=>`<div><span>${m[0]}</span><b>${m[1]}</b></div>`).join('');
   w.document.write(`<!doctype html><html lang=en><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Arrowhead estimate${ref?' '+ref:''}</title><style>
@@ -817,7 +827,7 @@ table.items{width:100%;border-collapse:collapse;margin-top:6px}table.items thead
 .items td{padding:9px 6px;border-bottom:1px solid #e6e4de;vertical-align:top}.items tr{break-inside:avoid}.items tr.grp td{background:#f3f2ee;border-bottom:1px solid #e6e4de;padding:8px 6px;font-size:12px}
 .n{text-align:right;white-space:nowrap}.mute{color:#66655f}.items td .mute{font-size:11.5px}
 .sum{margin:22px 0 0 auto;width:min(330px,100%);break-inside:avoid}.sum div{display:flex;justify-content:space-between;gap:16px;padding:6px 0;border-bottom:1px solid #e6e4de}
-.sum .tot{border-bottom:0;border-top:2px solid #161614;margin-top:6px;padding-top:12px;font-size:17px;font-weight:700}
+.sum .exn{font-size:12px;color:#66655f}.sum .tot{border-bottom:0;border-top:2px solid #161614;margin-top:6px;padding-top:12px;font-size:17px;font-weight:700}
 .note{margin-top:26px;padding:14px 16px;background:#f3f2ee;border-radius:4px;color:#3d3c38;font-size:12px;break-inside:avoid}.note b{color:#161614}
 .foot{margin-top:28px;padding-top:12px;border-top:1px solid #d8d6cf;color:#66655f;font-size:11.5px;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
 .pb{margin:24px 0 0;padding:12px 22px;font:inherit;font-weight:600;background:#161614;color:#fff;border:0;border-radius:3px;cursor:pointer}
@@ -826,7 +836,7 @@ table.items{width:100%;border-collapse:collapse;margin-top:6px}table.items thead
   <div class=doc><h1>Rental estimate</h1><span>${dt}</span>${ref?`<span>Reference ${ref}</span>`:''}</div></div>
   ${meta?`<div class=meta>${meta}</div>`:''}
   <table class=items><thead><tr><th>Item</th><th class=n>Qty</th><th class=n>Rate per day</th><th class=n>Amount per day</th></tr></thead><tbody>${rows}</tbody></table>
-  <div class=sum><div><span>Equipment${stu?' (student 50% off)':''}</span><span>${peso(eqd)}</span></div><div><span>Tentative crew</span><span>${peso(cr)}</span></div>${ex?`<div><span>Expendables, billed as used</span><span>${peso(ex)}</span></div>`:''}<div class=tot><span>List rate per day</span><span>${peso(day)}</span></div></div>
+  <div class=sum>${sumRows(C).map(r=>`<div${r[2]?' class=tot':''}><span>${r[0]}</span><span>${r[1]}</span></div>`).join('')}${C.ex.length?`<div class=exn><span>Expendables, billed as used</span><span>not in total</span></div>`:''}</div>
   <div class=note><b>This is an estimate, not a quote.</b> It shows list rates per 14-hour shoot day, in Philippine Peso, so you can plan a budget. Arrowhead will confirm availability and send your final quote, which is usually lower because package and multi-day discounts are applied. Subject to our rental terms.</div>
   <div class=foot><span>Arrowhead Cinepoint Audio Visual Rental</span><span>arrowheadcinepoint.com</span></div>
   <button class=pb onclick="print()">Save as PDF / Print</button><script>setTimeout(()=>print(),500)<\\/script></body></html>`);w.document.close()}
