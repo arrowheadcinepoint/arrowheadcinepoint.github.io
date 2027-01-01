@@ -16,15 +16,18 @@ document.addEventListener('click',e=>{const g=e.target.closest('[data-goto]');if
 
 /* ---------- last lists (reorder) ---------- */
 function saveHist(){if(!cart.length)return;const h=store.get('ah_hist',[]);const sig=JSON.stringify(cart.map(x=>[x.n,x.o,x.q]));
-  const rec={d:Date.now(),p:$('#f_prod').value.trim(),c:cart.map(x=>[x.n,x.o,x.q])};const k=h.findIndex(r=>JSON.stringify(r.c)===sig);if(k>=0)h.splice(k,1);h.unshift(rec);store.set('ah_hist',h.slice(0,5));drawHist()}
+  const rec={d:Date.now(),p:$('#f_prod').value.trim(),c:cart.map(x=>x.t&&x.t.trim()?[x.n,x.o,x.q,x.t.trim().slice(0,200)]:[x.n,x.o,x.q])};const k=h.findIndex(r=>JSON.stringify(r.c)===sig);if(k>=0)h.splice(k,1);h.unshift(rec);store.set('ah_hist',h.slice(0,5));drawHist()}
 function drawHist(){const h=store.get('ah_hist',[]).filter(r=>r.c.some(x=>ITEMS[x[0]]));
   const fmt=r=>{const n=r.c.reduce((a,x)=>a+x[2],0);return `${r.p?esc(r.p)+' · ':''}${new Date(r.d).toLocaleDateString('en-PH',{month:'short',day:'numeric'})} · ${n} ${n===1?'item':'items'}`};
   $('#hist').classList.toggle('hide',!h.length);
   $('#histl').innerHTML=h.slice(0,3).map((r,i)=>`<span class="hitem"><button type="button" class="ab" data-hist="${i}">Reorder: ${fmt(r)}</button><button type="button" class="hx" data-histx="${i}" aria-label="Remove this list from history">×</button></span>`).join('')+'<button type="button" class="linkb hclr" data-histclr>Clear history</button>'}
 document.addEventListener('click',e=>{const x=e.target.closest('[data-histx]');if(x){const h=store.get('ah_hist',[]).filter(r=>r.c.some(y=>ITEMS[y[0]]));const r=h[+x.dataset.histx];store.set('ah_hist',store.get('ah_hist',[]).filter(q=>q!==r&&JSON.stringify(q)!==JSON.stringify(r)));drawHist();toast('Removed from history');return}
   if(e.target.closest('[data-histclr]')){store.set('ah_hist',[]);drawHist();toast('History cleared')}});
+let histArm=0;
 document.addEventListener('click',e=>{const b=e.target.closest('[data-hist]');if(!b)return;const r=store.get('ah_hist',[]).filter(r=>r.c.some(x=>ITEMS[x[0]]))[+b.dataset.hist];if(!r)return;
-  cart=cleanCart(r.c.filter(x=>ITEMS[x[0]]).map(x=>({n:x[0],o:x[1],q:x[2]})));save();drawCart();openDlg($('#cart'));toast('Last list loaded. Update your dates, then send')});
+  if(had()&&!b.dataset.armed){b.dataset.armed='1';const old=b.textContent;b.textContent='Replace your current list? Tap again';clearTimeout(histArm);histArm=setTimeout(()=>{delete b.dataset.armed;b.textContent=old},4500);return}
+  clearTimeout(histArm);const prevCart=cart.map(({ne,...x})=>({...x}));
+  cart=cleanCart(r.c.filter(x=>ITEMS[x[0]]).map(x=>({n:x[0],o:x[1],q:x[2],t:typeof x[3]==='string'?x[3]:''})));resetSendUI();clearDatesBilling();store.set('ah_form',form);save();drawCart();openDlg($('#cart'));toast('Last list loaded. Add your dates, then send')});
 
 /* ---------- compact view ---------- */
 function setView(m){document.body.classList.toggle('compact',m==='compact');document.body.classList.toggle('tiles',m==='tiles');[['vphoto','photo'],['vcompact','compact'],['vtiles','tiles']].forEach(p=>$('#'+p[0]).setAttribute('aria-pressed',m===p[1]));store.set('ah_view',m);if(window._vs){const s=document.getElementById('secs');s.classList.remove('vsw');void s.offsetWidth;s.classList.add('vsw');setTimeout(()=>s.classList.remove('vsw'),700)}var cv=$('#vcyc');if(cv){cv.dataset.m=m;var vn=({photo:'List',compact:'Compact',tiles:'Tiles'})[m];cv.setAttribute('aria-label','Change view, now '+vn);cv.title='View: '+vn+'. Tap to change.';var vl=cv.querySelector('.vl');if(vl)vl.textContent=vn}window._vs=1}

@@ -449,6 +449,7 @@ body.compact .fast:not(#hist){margin-top:6px;padding:6px 10px}body.compact .fast
 <label class="agree"><input type="checkbox" id="f_terms"> I have read and agree to the <a href="terms.html" target="_blank" rel="noopener">rental terms</a>.</label>
 <p class="privn">We use your details only to prepare and manage your rental. See our <a href="terms.html#privacy" target="_blank" rel="noopener">privacy notice</a>.</p>
 <button type="button" class="btn submitb" id="submitb">Send request</button>
+<button type="button" class="btn ghost submitb hide" id="newproj">Start new project</button>
 <div class="sendopts hide" id="sendopts"><h4 id="sendh">Last step: how do you want to send it?</h4><p class="lead hide" id="sentnote">Arrowhead has your request and will confirm availability and your quote. Want a faster reply? Message us too.</p>
 <div class="optg"><button class="btn" id="sendm">Send to Arrowhead Messenger page</button>%%XSEND%%<button class="btn ghost" id="copyl">Copy list</button><button class="btn ghost" id="estb">Download estimate (PDF)</button></div>
 <p class="sendst" id="sendst" role="status" aria-live="polite"></p>
@@ -610,7 +611,7 @@ let cart=cleanCart(store.get('ah_cart',[]));let form=store.get('ah_form',{});if(
 {const h=store.get('ah_hist',[]),ok=(Array.isArray(h)?h:[]).filter(r=>r&&Array.isArray(r.c)&&r.c.every(x=>Array.isArray(x)&&typeof x[0]==='string'));if(!Array.isArray(h)||ok.length!==h.length)store.set('ah_hist',ok)}
 const listed=()=>cart.filter(x=>ITEMS[x.n]&&ITEMS[x.n].kind!=='crew');
 const keyOf=(n,o)=>n+'|'+(o||0);
-function save(){store.set('ah_cart',cart.map(({ne,...x})=>x));refreshAdds()}
+function save(){store.set('ah_cart',cart.map(({ne,...x})=>x));refreshAdds();if(typeof syncSend==='function'&&typeof SENT!=='undefined')syncSend()}
 let toasted=0;try{toasted=sessionStorage.getItem('ah_t')?1:0}catch(e){}function add(n){const it=ITEMS[n];if(!it||it.kind==='crew')return;const f=cart.find(x=>x.n===n);if(f){if(it.max&&f.q>=it.max)return toast(it.max===1?`${n} is already in your list`:`We have ${it.max} of these. All ${it.max} are in your list`);f.q++}else cart.push({n,o:0,q:1});save();if(!toasted){toasted=1;try{sessionStorage.setItem('ah_t','1')}catch(e){}toast(`Added ${n}`)}}
 function clamp(){for(const x of cart){const it=ITEMS[x.n];if(it&&it.max&&x.q>it.max)x.q=it.max;if(x.q>999)x.q=999}}
 function refreshAdds(){
@@ -667,10 +668,13 @@ function drawSug(){
 }
 function parts(notes){const g=[],cr=[],ex=[];for(const x of cart){const it=ITEMS[x.n];if(!it)continue;const o=it.opts[x.o]||it.opts[0];const l=`${x.q}x ${x.n}${it.kind==='matrix'?' ('+o.l+')':''}`+(notes&&x.t&&x.t.trim()?` (note: ${x.t.trim()})`:'');if(it.kind==='crew')continue;(it.kind==='exp'?ex:g).push(l)}for(const c of (CREW||[]))cr.push(`${c.q}x ${c.n}`);return {g,cr,ex}}
 const v=id=>{const e=$(id);return e.type==='checkbox'?e.checked:e.value.trim()};
-function refCode(){let h=7;for(const ch of (cart.map(x=>x.n+x.q).join('|')+v('#f_name')+v('#f_tel')))h=(h*33+ch.charCodeAt(0))>>>0;return 'AH-'+h.toString(36).toUpperCase().slice(-5).padStart(5,'0')}
+let SENT=store.get('ah_sent',null);if(!SENT||typeof SENT!=='object'||!SENT.ref)SENT=null;
+const sigNow=()=>JSON.stringify([cart.map(x=>[x.n,x.o,x.q,(x.t||'').trim()]),['f_name','f_tel','f_email','f_student','f_school','f_prod','f_code','f_inv','f_bill','f_baddr','f_tin','f_date','f_days','f_loc','f_note'].map(f=>{const e=document.getElementById(f);return e?(e.type==='checkbox'?e.checked:e.value):''})]);
+const revTxt=()=>{if(!SENT)return '';const ch=sigNow()!==SENT.sig,n=ch?SENT.rev+1:SENT.rev;return n>1?'REVISION '+n+' of '+SENT.ref:''};
+function refCode(){if(SENT)return SENT.ref;let h=7;for(const ch of (cart.map(x=>x.n+x.q).join('|')+v('#f_name')+v('#f_tel')))h=(h*33+ch.charCodeAt(0))>>>0;return 'AH-'+h.toString(36).toUpperCase().slice(-5).padStart(5,'0')}
 function listText(){
   const {g,cr,ex}=parts(true);
-  const L=['Hi Arrowhead! I would like a quote for this list.',''];
+  const RV=revTxt(),L=[...(RV?[RV,'']:[]),'Hi Arrowhead! I would like a quote for this list.',''];
   const add=(l,id)=>{if(v(id))L.push(l+': '+v(id))};
   add('Rentee name','#f_name');add('Contact number','#f_tel');add('Email','#f_email');
   if(v('#f_student'))L.push('Student: Yes'+(v('#f_school')?' ('+v('#f_school')+')':'')+', will show school ID');
@@ -687,7 +691,7 @@ const REQ=C.requests||'';
 function logReq(via){
   const done=Promise.resolve(true);if(!REQ){saveHist();return done}const t=listText();let h=0;for(const ch of t)h=(h*31+ch.charCodeAt(0))|0;
   if(store.get('ah_last',0)===h){saveHist();return done}
-  const {g,cr,ex}=parts();
+  const sig0=sigNow(),{g,cr,ex}=parts();
   const d={hp:$('#f_hp').value,name:v('#f_name'),tel:v('#f_tel'),email:v('#f_email'),student:v('#f_student'),school:v('#f_school'),prod:v('#f_prod'),code:v('#f_code'),bill:$('#f_inv').checked?v('#f_bill'):'',baddr:$('#f_inv').checked?v('#f_baddr'):'',tin:$('#f_inv').checked?v('#f_tin'):'',date:v('#f_date'),days:days(),loc:v('#f_loc'),mode:'',addr:'',pay:v('#f_pay'),gear:g.join('\\n'),crew:cr.join('\\n'),exp:ex.join('\\n'),total:TOTAL,note:v('#f_note'),terms:$('#f_terms').checked,items:cart.map(x=>{const it=ITEMS[x.n],o=it.opts[x.o]||it.opts[0];return {n:x.n+(it.kind==='matrix'?' ('+o.l+')':''),q:x.q,k:it.kind,m:it.max||0,t:(x.t||'').trim()}}).concat((CREW||[]).map(c=>({n:c.n,q:c.q,k:'crew'}))),crewmode:CREWMODE,ranges:(Array.isArray(form.f_ranges)?form.f_ranges:[]).filter(r=>r[0]||r[1]),via,text:t+(typeof techReqLog==='function'?techReqLog():'')};
   /* browsers refuse to finish requests over 64 KB after leaving the page, so a big one is sent normally and we wait for it */
   const body=JSON.stringify(d),big=new Blob([body]).size>60000;
@@ -696,7 +700,7 @@ function logReq(via){
   const post=fetch('https://ops.arrowheadcinepoint.com/api/request',{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body,keepalive:!big,signal:ctl?ctl.signal:undefined})
     .then(async r=>{if(r.status!==200)return false;const t=(await r.text().catch(()=>'')).trim();if(!t)return false;let j=null;try{j=JSON.parse(t)}catch(_){}return j&&typeof j==='object'?(j.ok!==false&&!j.error):true},()=>false);
   const p=Promise.race([post,wait(25000).then(()=>{if(ctl)try{ctl.abort()}catch(_){}return false})])
-    .then(ok=>{if(ok){store.set('ah_last',h);saveHist()}else sendFail(via);return ok});
+    .then(ok=>{if(ok){store.set('ah_last',h);saveHist();const ch=SENT&&sig0!==SENT.sig;SENT=SENT?{ref:SENT.ref,rev:ch?SENT.rev+1:SENT.rev,sig:sig0}:{ref:refCode(),rev:1,sig:sig0};store.set('ah_sent',SENT);syncSend()}else sendFail(via);return ok});
   p.big=big;return p;
 }
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
@@ -827,12 +831,27 @@ table.items{width:100%;border-collapse:collapse;margin-top:6px}table.items thead
   <div class=foot><span>Arrowhead Cinepoint Audio Visual Rental</span><span>arrowheadcinepoint.com</span></div>
   <button class=pb onclick="print()">Save as PDF / Print</button><script>setTimeout(()=>print(),500)<\\/script></body></html>`);w.document.close()}
 $('#estb').addEventListener('click',()=>{if(!cart.length)return toast('Add some gear first');estimate()});
-function markSent(){$('#sendh').textContent='Request sent';$('#sendopts').classList.add('ok');$('#sendm').classList.add('ghost');$('#sentnote').classList.remove('hide');const B=$('#submitb');B.textContent='Request sent';B.classList.add('sent');B.disabled=true;const o=$('#sendopts');o.classList.remove('hide');o.scrollIntoView({behavior:'smooth',block:'nearest'})}
+function syncSend(){const B=$('#submitb');if(!B)return;const np=$('#newproj');if(np)np.classList.toggle('hide',!SENT);if(!SENT)return;const ch=sigNow()!==SENT.sig;
+  if(ch){B.disabled=false;B.classList.remove('sent');B.textContent='Send updated request';$('#sendh').textContent='Your list changed. Send the update?';$('#sentnote').classList.add('hide')}
+  else{B.disabled=true;B.classList.add('sent');B.textContent=SENT.rev>1?'Updated request sent':'Request sent';$('#sendh').textContent=B.textContent;$('#sentnote').classList.remove('hide');$('#sendopts').classList.remove('hide')}}
+function resetSendUI(){SENT=null;try{localStorage.removeItem('ah_sent')}catch(e){}const B=$('#submitb');B.disabled=false;B.classList.remove('sent');B.textContent='Send request';$('#sendopts').classList.add('hide');$('#sendopts').classList.remove('ok');$('#sendm').classList.remove('ghost');$('#sentnote').classList.add('hide');$('#sendh').textContent='Last step: how do you want to send it?';$('#sendst').textContent='';$('#sendst').className='sendst';const np=$('#newproj');if(np)np.classList.add('hide')}
+/* clear the dates (and optionally billing) so a new project never inherits the last one */
+function clearDatesBilling(){for(const f of ['f_inv','f_bill','f_baddr','f_tin']){const e=document.getElementById(f);if(e.type==='checkbox')e.checked=false;else e.value='';form[f]=e.type==='checkbox'?false:''}
+  form.f_ranges=[];form.f_date='';form.f_days='1';$('#f_date').value='';$('#f_days').value=1;$('#drs').innerHTML='';drRow();drSync();toggles()}
+function newProject(){const prev={cart:cart.map(({ne,...x})=>({...x})),form:JSON.parse(JSON.stringify(form)),sent:SENT,terms:$('#f_terms').checked};
+  const keep={};for(const f of ['f_name','f_tel','f_email'])keep[f]=document.getElementById(f).value;
+  cart=[];save();for(const f of fields){const e=document.getElementById(f);if(e.type==='checkbox')e.checked=false;else if(!(f in keep))e.value=''}
+  for(const f of fields)form[f]=f in keep?keep[f]:(document.getElementById(f).type==='checkbox'?false:'');delete form.f_ranges;
+  $('#f_terms').checked=false;$('#f_hp').value='';clearDatesBilling();if(typeof tqReset==='function')tqReset();store.set('ah_form',form);toggles();resetSendUI();drawCart();
+  offerRestore('New project started. Your contact details are kept','Undo: bring back the last project',()=>{cart=cleanCart(prev.cart);form=prev.form;for(const f of fields){const e=document.getElementById(f);if(e.type==='checkbox')e.checked=!!form[f];else e.value=form[f]==null?'':form[f]}store.set('ah_form',form);$('#drs').innerHTML='';const R=Array.isArray(form.f_ranges)?form.f_ranges:[];if(R.length)R.forEach(x=>drRow(x[0],x[1]));else drRow();drSync();$('#f_terms').checked=prev.terms;SENT=prev.sent;if(SENT)store.set('ah_sent',SENT);save();toggles();drawCart();syncSend()})}
+document.addEventListener('click',e=>{if(e.target.closest('#newproj'))newProject()});
+$('#cart').addEventListener('input',()=>syncSend());$('#cart').addEventListener('change',()=>syncSend());syncSend();
+function markSent(){$('#sendh').textContent=SENT&&SENT.rev>1?'Updated request sent':'Request sent';$('#sendopts').classList.add('ok');$('#sendm').classList.add('ghost');$('#sentnote').classList.remove('hide');const B=$('#submitb');B.textContent=SENT&&SENT.rev>1?'Updated request sent':'Request sent';B.classList.add('sent');B.disabled=true;$('#newproj').classList.remove('hide');const o=$('#sendopts');o.classList.remove('hide');o.scrollIntoView({behavior:'smooth',block:'nearest'})}
 $('#submitb').addEventListener('click',async()=>{if(!ready())return;const B=$('#submitb'),o=$('#sendopts');
   if(!REQ){o.classList.remove('hide');o.scrollIntoView({behavior:'smooth',block:'nearest'});return}
   B.disabled=true;B.textContent='Sending\u2026';$('#sendst').className='sendst';$('#sendst').textContent='';
   const ok=await logReq('Website');
-  if(ok===false){B.disabled=false;B.textContent='Send request';o.classList.remove('hide');$('#sendh').textContent='Not sent yet';return}
+  if(ok===false){B.disabled=false;B.textContent=SENT?'Send updated request':'Send request';o.classList.remove('hide');$('#sendh').textContent='Not sent yet';return}
   setStatus(true,'Request sent');markSent()});
 if($('#linkl'))$('#linkl').addEventListener('click',async e=>{const b=e.currentTarget;if(!cart.length)return toast('Add some gear first');const u=shareURL();if(navigator.share&&/Mobi/i.test(navigator.userAgent)){try{await navigator.share({title:'Arrowhead gear list',url:u});return}catch(e){}}{const ok=await copy(u);flash(b,ok,ok?'Share link copied':'Could not copy the link')}});
 const BADLINK='This list link did not work. Please ask for a new one',had=()=>listed().length>0;

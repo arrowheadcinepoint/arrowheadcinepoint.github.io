@@ -197,6 +197,7 @@ function snapText(tq){
   for(const s of tq.skipped)L.push(`SKIPPED (${s.why}): ${s.raw}`);
   for(const c of tq.crew)L.push('CREW ASKED: '+c);
   return L.join('\n')}
+function tqReset(){TQ=null;TQLOG=[];RUN++;$('#pastet').value='';$('#pres').innerHTML='';$('#padd').classList.add('hide')}
 function techReqLog(){return TQLOG.length?('\n\n'+TQLOG.join('\n\n')).slice(0,7000):''}
 $('#padd').addEventListener('click',()=>{if(!TQ)return;let n=0;const close=[],ask=[],prod=[],short=[],incl=[];
   for(const r of TQ.rows){
