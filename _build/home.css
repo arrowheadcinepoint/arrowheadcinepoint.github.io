@@ -247,3 +247,27 @@ html .tqsam .lnk.more{font-size:var(--t4)}
 @media(min-width:901px) and (max-width:1199px),(min-width:901px) and (max-height:690px){.tqsam .more{display:inline-flex}.tqsam:not(.open) .sr.xs{display:none}}
 /* the home page has no sticky bar, so links land exactly on the section */
 html:has(#tech-req){scroll-padding-top:0}.tqs{scroll-margin-top:0}
+
+/* tech req on a phone: the whole section fits one screen; the full sample is one tap away */
+@media(max-width:760px){
+main>section.tqs#tech-req{padding-block:28px 24px}
+.tqs>.wrap>h2{margin-bottom:14px}
+.tqbox{gap:8px}
+.tqbox .pst:empty{display:none}
+.tqbox textarea{min-height:88px;height:88px;padding:12px 14px}
+.tqact{gap:0 24px;flex-wrap:nowrap;justify-content:space-between}
+.tqact .btn{min-height:48px;padding-inline:20px;flex:none}
+.tqsam{margin-top:6px;padding:12px 16px 14px}
+.tqsam .sh{padding-bottom:4px}
+.sr{padding-block:8px}
+.tqsam:not(.open) .sr:not(:first-child):not(:last-child){display:none}
+.tqsam:not(.open) .sr .tg span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.tqsam:not(.open) .fine{display:none}
+.tqsam .more{margin:0 0 4px;min-height:44px;align-items:center}
+.sum{padding-top:10px}
+}
+@media(max-width:760px){
+.tqbox label[for=tqt]{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.tqbox #tqhelp{line-height:1.4}
+main>section.tqs#tech-req{padding-block:24px 20px}
+}
