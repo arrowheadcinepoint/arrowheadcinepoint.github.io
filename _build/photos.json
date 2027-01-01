@@ -13,11 +13,11 @@
  },
  "DJI Ronin RS3 Pro Full Kit": {
   "link": "https://www.dji.com/support/product/rs-3-pro",
-  "img": ""
+  "img": "photos/dji-ronin-rs3-pro.jpg"
  },
  "DJI Ronin RS3 Pro": {
   "link": "https://www.dji.com/support/product/rs-3-pro",
-  "img": ""
+  "img": "photos/dji-ronin-rs3-pro.jpg"
  },
  "Blackmagic PYXIS 6K Full Kit": {
   "link": "https://dvt.co.nz/Blackmagic-Design-PYXIS-6K/",
@@ -324,7 +324,7 @@
  },
  "Speed Stretch": {
   "link": "https://shopee.ph/Super-Speed-Prism-Filter-Special-Effects-Ghost-Photography-Video-Enhancement-100mm-i.1252238843.42178058935",
-  "img": "photos/speed-stretch-clean.jpg"
+  "img": "photos/speed-stretch-handheld.jpg"
  },
  "DFoto Ronin Ring Grip": {
   "link": "https://www.bhphotovideo.com/c/product/1666164-REG/digitalfoto_solution_limited_ring_rs2_basic_ring_grip_for.html",
@@ -336,7 +336,7 @@
  },
  "Digitalfoto Thanos SE": {
   "link": "https://digitalfoto.store/products/thanos-se-compact-tiltable-universal-single-handle-gimbal-supporting-vest-systemany-single-handle-gimbal",
-  "img": "photos/digitalfoto-thanos-se-clean.jpg"
+  "img": "photos/digitalfoto-thanos-se-kit.jpg"
  },
  "Digitalfoto Easyrig": {
   "link": "https://digitalfoto.store/products/easyrig-hook-gimbal-vest-damping-arm-serene-for-dji-ronin-2-ronin-4d-universal-cinema-cameragimbal",
@@ -570,22 +570,22 @@
   "img": "photos/glimmer-shimmer-1-1.jpg"
  },
  "Effects Kit": {
-  "img": "photos/effects-kit.jpg"
+  "img": "photos/effects-kit-handheld.jpg"
  },
  "Prism Set": {
-  "img": "photos/prism-set.jpg"
+  "img": "photos/prism-set-handheld.jpg"
  },
  "Diopter Set": {
-  "img": "photos/diopter-set.jpg"
+  "img": "photos/diopter-set-handheld.jpg"
  },
  "Split Diopter Set": {
-  "img": "photos/split-diopter-set.jpg"
+  "img": "photos/split-diopter-set-handheld.jpg"
  },
  "Split Diopter": {
-  "img": "photos/split-diopter.jpg"
+  "img": "photos/split-diopter-handheld.jpg"
  },
  "Split Kaleidoscope": {
-  "img": "photos/split-kaleidoscope.jpg"
+  "img": "photos/split-kaleidoscope-handheld.jpg"
  },
  "Baby Tripod (100mm bowl)": {
   "img": "photos/baby-tripod-100mm-bowl.jpg"
@@ -669,10 +669,10 @@
   "img": "photos/8x8-butterfly.jpg"
  },
  "12x12 Tubular Frame": {
-  "img": "photos/12x12-tubular-frame.jpg"
+  "img": "photos/tubular-frame-and-pipe-kit.jpg"
  },
  "20x20 Tubular Frame": {
-  "img": "photos/12x12-tubular-frame.jpg"
+  "img": "photos/tubular-frame-and-pipe-kit.jpg"
  },
  "12x12 Blackbacking": {
   "img": "photos/12x12-blackbacking.jpg"
@@ -832,5 +832,11 @@
  },
  "Haze Liquid (Water)": {
   "img": "photos/haze-liquid-oil.jpg"
+ },
+ "Kupo Menace Arm Rig": {
+  "img": "photos/kupo-menace-arm-rig-and-parts.jpg"
+ },
+ "Kupo Kupole Polecat": {
+  "img": "photos/kupo-kupole-polecat.jpg"
  }
 }
