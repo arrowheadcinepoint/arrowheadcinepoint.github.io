@@ -721,8 +721,8 @@ $('#cl').addEventListener('input',e=>{const i=e.target.dataset.nt;if(i!=null){ca
 $('#cl').addEventListener('keydown',e=>{const i=e.target.dataset.nt;if(i!=null&&e.key==='Enter'&&!e.shiftKey){e.preventDefault();delete cart[i].ne;cart[i].t=(cart[i].t||'').trim();save();drawCart()}});
 $('#cl').addEventListener('focusout',e=>{const i=e.target.dataset.nt;if(i!=null&&!(e.relatedTarget&&e.relatedTarget.dataset&&e.relatedTarget.dataset.nd!=null)){setTimeout(()=>{if(cart[i]&&cart[i].ne&&document.activeElement!==e.target){delete cart[i].ne;cart[i].t=(cart[i].t||'').trim();save();drawCart()}},150)}});
 $('#cl').addEventListener('change',e=>{const i=e.target.dataset.o;if(i!=null){cart[i].o=+e.target.value;save();drawCart()}});
-function flash(b,ok,msg){const t=b.dataset.t||(b.dataset.t=b.textContent);b.textContent=(ok?'\u2713 ':'')+msg;b.classList.toggle('done',ok);b.classList.toggle('fail',!ok);setStatus(ok,msg);clearTimeout(b._t);b._t=setTimeout(()=>{b.textContent=t;b.classList.remove('done','fail')},2600)}
-function setStatus(ok,msg){const e=$('#sendst');e.textContent=(ok?'\u2713 ':'')+msg+(ok&&cart.length&&!/share link/i.test(msg)?' · Your reference: '+refCode():'');e.className='sendst '+(ok?'ok':'bad')}
+function flash(b,ok,msg){const t=b.dataset.t||(b.dataset.t=b.textContent);b.textContent=''+msg;b.classList.toggle('done',ok);b.classList.toggle('fail',!ok);setStatus(ok,msg);clearTimeout(b._t);b._t=setTimeout(()=>{b.textContent=t;b.classList.remove('done','fail')},2600)}
+function setStatus(ok,msg){const e=$('#sendst');e.textContent=''+msg+(ok&&cart.length&&!/share link/i.test(msg)?' · Your reference: '+refCode():'');e.className='sendst '+(ok?'ok':'bad')}
 $('#copyl').addEventListener('click',async e=>{const B=e.currentTarget;if(!ready())return;logReq('Copy list');const ok=await copy(listText());flash(B,ok,ok?'List and link copied':'Could not copy')});
 function msgURL(){const base=C.messenger+(C.messenger.includes('?')?'&':'?')+'text=';let t=listText();
   if((base+encodeURIComponent(t)).length>2000){const {g,cr,ex}=parts();t=['Hi Arrowhead! Quote request from '+v('#f_name')+' ('+v('#f_tel')+')'+(v('#f_date')?', '+v('#f_date'):'')+', '+days()+' day(s).',...g,...cr,...ex].join('\\n');
@@ -747,7 +747,7 @@ function estimate(){const w=window.open('','_blank');if(!w)return toast('Allow p
   <p class=mute>This is a list-rate estimate for budgeting, not a quote. Your actual quote is usually lower: package and multi-day discounts are applied. Rates are in Philippine Peso, per 14-hour shoot day. Subject to availability and our rental terms.</p>
   <button onclick="print()">Save as PDF / Print</button><script>setTimeout(()=>print(),400)<\\/script></body></html>`);w.document.close()}
 $('#estb').addEventListener('click',()=>{if(!cart.length)return toast('Add some gear first');estimate()});
-function markSent(){$('#sendh').textContent='\u2713 Request sent';$('#sendopts').classList.add('ok');$('#sendm').classList.add('ghost');$('#sentnote').classList.remove('hide');const B=$('#submitb');B.textContent='\u2713 Request sent';B.classList.add('sent');B.disabled=true;const o=$('#sendopts');o.classList.remove('hide');o.scrollIntoView({behavior:'smooth',block:'nearest'})}
+function markSent(){$('#sendh').textContent='Request sent';$('#sendopts').classList.add('ok');$('#sendm').classList.add('ghost');$('#sentnote').classList.remove('hide');const B=$('#submitb');B.textContent='Request sent';B.classList.add('sent');B.disabled=true;const o=$('#sendopts');o.classList.remove('hide');o.scrollIntoView({behavior:'smooth',block:'nearest'})}
 $('#submitb').addEventListener('click',async()=>{if(!ready())return;const B=$('#submitb'),o=$('#sendopts');
   if(!REQ){o.classList.remove('hide');o.scrollIntoView({behavior:'smooth',block:'nearest'});return}
   B.disabled=true;B.textContent='Sending\u2026';$('#sendst').className='sendst';$('#sendst').textContent='';
