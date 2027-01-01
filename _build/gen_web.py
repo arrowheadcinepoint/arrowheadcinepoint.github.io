@@ -985,8 +985,7 @@ def xlinks(cls):
     if CONTACT['phone']: o += f'<a class="{cls}" href="tel:{CONTACT["phone"].replace(" ", "")}">Call {CONTACT["phone"]}</a>'
     return o
 xsend = ''
-if CONTACT['viber']: xsend += '<button class="btn ghost" id="sendv">Send on Viber</button>'
-if CONTACT['whatsapp']: xsend += '<button class="btn ghost" id="sendw">Send on WhatsApp</button>'
+# Viber and WhatsApp stay as contact links only; checkout focuses on the Messenger page.
 
 def _menu_cats():
     out = []
