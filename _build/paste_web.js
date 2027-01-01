@@ -74,12 +74,12 @@ function mkRow(r){
   const main=!inc&&its[0]&&its[0].role!=='included'?its[0].name:(!inc&&r.name&&ITEMS[r.name]?r.name:null);
   const options=(r.options||[]).filter(n=>ITEMS[n]);
   if(main&&!options.includes(main))options.unshift(main);
-  const sel=(r.mark==='exact'||r.mark==='swap')?main:null,q=Math.max(1,Math.min(99,r.q||1));
+  const sel=(r.mark==='exact'||r.mark==='swap')?main:null,q=Math.max(1,Math.min(999,r.q||1));
   const parts=sel?its.slice(1).filter(x=>x.role!=='included').map(x=>({name:x.name,q:x.q,role:x.role,on:true})):[];
   return {raw:clean(r.raw).trim(),q,q0:q,mark:inc?'included':r.mark,why:r.why||'',options:options.slice(0,4),sel,auto:{sel,mark:inc?'included':r.mark,name:main},open:!inc&&!sel&&!!options.length,parts,
     inc:inc?{w:r.includedWith||'',n:its[0]?its[0].name:null}:null}}
 const ptag=(rate,q)=>rate?(q>1?`${peso(rate)} each \u00b7 ${peso(rate*q)} total`:`${peso(rate)} per day`):'';
-const partQ=(r,p)=>Math.max(1,Math.min(99,Math.ceil(p.q*r.q/(r.q0||1))));
+const partQ=(r,p)=>Math.max(1,Math.min(999,Math.ceil(p.q*r.q/(r.q0||1))));
 const skipKind=w=>/production/i.test(w)?'prod':/marked .no/i.test(w)?'no':'note';
 const kindOf=r=>r.inc?'incl':!r.sel?'ask':(r.sel===r.auto.sel&&r.mark==='exact'?'exact':(r.sel===r.auto.sel&&r.mark==='swap'?'close':'chose'));
 const KLAB={exact:'Exact match',close:'Closest we have',chose:'Your pick',ask:'Ask Arrowhead',incl:'Included'};
@@ -122,7 +122,7 @@ function rowHtml(r,i,pos){
   const chips=r.options.filter(n=>n!==r.sel).map(n=>`<button type="button" class="pab" data-act="pick" data-i="${i}" data-n="${esc(n)}">${esc(n)}<small>${rateOf(n)?peso(rateOf(n)):''}</small></button>`).join('');
   const panel=r.open?`<div class="ppanel">${chips?`<div class="palt"><span>${k==='ask'?'Closest we have':'Other options'}:</span>${chips}</div>`:''}<label class="psl"><span>Search any item</span><input type="search" data-psrch="${i}" placeholder="Type an item name" autocomplete="off"></label><div class="psr" id="psr${i}"></div></div>`:'';
   return `<div class="pr2 k-${k}"><div class="praw">${esc(r.raw)}</div><div class="ptop"><span class="bdg b-${k}">${k==='exact'?tkH(PTKF&&pos<6?pos*40:-1):''}${KLAB[k]}</span><b class="pname">${r.sel?esc(r.sel):'Arrowhead will check this line'}</b>${p?`<span class="ppr">${ptag(p,it&&it.kind!=='exp'?Math.min(r.q,it.max||r.q):r.q)}</span>`:''}</div>${why?`<div class="pwhy">${esc(why)}</div>`:''}${parts}${warn}
-  <div class="pact"><label class="pq">Qty <input type="number" inputmode="numeric" min="1" max="99" value="${r.q}" data-pq="${i}" aria-label="Quantity for ${esc(r.raw)}"></label><button type="button" class="pbt" data-act="chg" data-i="${i}" aria-expanded="${!!r.open}">${r.open?'Close':(r.sel?'Change':'Choose')}</button><button type="button" class="pbt" data-act="rm" data-i="${i}">Remove</button></div>${panel}</div>`}
+  <div class="pact"><label class="pq">Qty <input type="number" inputmode="numeric" min="1" max="999" value="${r.q}" data-pq="${i}" aria-label="Quantity for ${esc(r.raw)}"></label><button type="button" class="pbt" data-act="chg" data-i="${i}" aria-expanded="${!!r.open}">${r.open?'Close':(r.sel?'Change':'Choose')}</button><button type="button" class="pbt" data-act="rm" data-i="${i}">Remove</button></div>${panel}</div>`}
 function drawPaste(){
   if(!TQ){PSEEN=false;$('#pres').innerHTML='';$('#padd').classList.add('hide');return}
   PTKF=!PSEEN;PSEEN=true;
@@ -159,7 +159,7 @@ $('#pres').addEventListener('click',e=>{const b=e.target.closest('[data-act]');i
     else{const M=makeMatcher(ITEMS),t=s.raw.replace(/^[\s\-*•·]*\(?\s*(x\s*no|no|none|wala)\s*\)\s*/i,'');let o=null;try{o=readLine(M,t,{})}catch(x){}
       const row=o?mkRow(o):mkRow({raw:t,q:1,mark:'unsure',name:null,why:'Not on our list',options:[]});row.raw=clean(s.raw).trim();row.touched=true;TQ.rows.push(row)}
     drawPaste()}});
-$('#pres').addEventListener('change',e=>{const t=e.target;if(TQ&&t.dataset.pq!=null){TQ.rows[+t.dataset.pq].q=Math.max(1,Math.min(99,+t.value||1));drawPaste()}});
+$('#pres').addEventListener('change',e=>{const t=e.target;if(TQ&&t.dataset.pq!=null){TQ.rows[+t.dataset.pq].q=Math.max(1,Math.min(999,+t.value||1));drawPaste()}});
 $('#pres').addEventListener('input',e=>{const t=e.target;if(!TQ||t.dataset.psrch==null)return;const i=+t.dataset.psrch,box=document.getElementById('psr'+i);
   box.innerHTML=searchItems(t.value).map(n=>`<button type="button" class="pab" data-act="pick" data-i="${i}" data-n="${esc(n)}">${esc(n)}<small>${rateOf(n)?peso(rateOf(n)):''}</small></button>`).join('')||(t.value.trim()?'<span class="pnone">Nothing like that on our list. Arrowhead can still look for it.</span>':'')});
 

@@ -393,7 +393,7 @@ const EQUIV = [
   [/\bhi[\s-]?light\b/i, '12x12 Grid Cloth', 'Closest we have: our 12x12 grid cloth'],
 ];
 // things we never supply (consumables, client's own): shown as Not sure, left out
-const NOT_CARRIED = /\b(wind\s+machines?|magic\s+arms?|light\s+control|dmx|sidus|drone|scaffold\w*|gi\s+pipe|pipe\s+clamp|bungy|bungee|ratchet|furniture\s+clamp|wheels\s+and\s+jack|nauticam|pro\s?foto|profoto|broncolor|elinchrom|pro-?11|scrims?|pipe\s?corner|pipes?|big\s?ben|cee\s?\d+\s?a?|distributor\s+box)\b/i;
+const NOT_CARRIED = /\b(wind\s+machines?|magic\s+arms?|light\s+control|dmx|sidus|drone|scaffold\w*|gi\s+pipe|pipe\s+clamp|bungy|bungee|ratchet|furniture\s+clamp|wheels\s+and\s+jack|nauticam|pro\s?foto|profoto|broncolor|elinchrom|pro-?11|scrims?|pipe\s?corner|pipes?|big\s?ben|cee\s?\d+\s?a?|distributor\s+box|red\s+(?:komodo|v-?raptor|raptor|dragon|epic|scarlet|gemini|monstro|helium|ranger|weapon)|komodo|arri\s*(?:alexa|amira|mini)\w*|alexa\s*(?:35|mini|lf|classic|65)?|venice|burano)\b/i;
 const NOT_OURS = /\b(styro\w*|depron|cartolina|gels?|tape|black\s?wrap|ropes?|alambre|wire|candy|masking|cinefoil|clips|paper|ct[ob])\b/i;
 // sizes written the client's way: "120cm softbox" is our Parabolic Softbox 120
 const SIZED = [[/\b(\d{2,3})\s?cm\s+(?:parabolic\s+|para\s+)?softbox|\bsoftbox\s+(\d{2,3})\s?cm\b|\bparabolic\s+(?:softbox\s+)?(\d{2,3})\b/i, m => 'Parabolic Softbox ' + (m[1] || m[2] || m[3])],
@@ -436,7 +436,7 @@ function rowOut(M, r, learned, parts) {
   if (text.replace(/[^a-z]/gi, '').length < 2 && !/\b\d{3,4}[a-z]\b/i.test(text)) return null;   // "+2" split off "Diopter +1, +2"
   const key = normPhrase(r.sub || r.raw);
   const out = { raw: String(r.raw).trim(), q: r.q || 1, key };
-  { const m = out.raw.match(/^\s*[-*•·]?\s*([1-9]\d?)\s+(?=[a-z(]|\d+x\d)/i); if (m && out.q === 1) out.q = +m[1]; }   // "2 C stands", "10 C-stands"
+  { const m = out.raw.match(/^\s*[-*•·]?\s*([1-9]\d?)\s+(?!(?:ft|feet|foot|inch|inches|in|mm|cm|m|k|w|wh|kg|lbs?)\b)(?=[a-z(]|\d+x\d)/i); if (m && out.q === 1) out.q = +m[1]; }   // "2 C stands", "10 C-stands"
 
   if (learned[key] && M.items[learned[key]]) return Object.assign(out, { mark: 'exact', name: learned[key], why: 'You matched this before', options: [learned[key]], learned: true });
   if (NOT_CARRIED.test(text.replace(/\(.*?\)/g, ' ').replace(/\b(w\/|with)\b.*$/i, ''))) return Object.assign(out, { mark: 'unsure', name: null, why: 'Not on our list', options: [] });
@@ -491,6 +491,7 @@ function nonGear(body, qm) {
   if (!qm && NG_DATE.test(t)) return 'Date (not gear)';
   if (!qm && (NG_TITLE.test(t) || NG_NAME_TITLE.test(t))) return 'Name or job title (not gear)';
   if (/^((please|kindly|thanks?|thank you|hello|dear|regards|good (morning|afternoon|evening)|attached|fyi)\b|hi\s*[,!])/i.test(t)) return 'Message text (not gear)';
+  if (/^\W*(?:(?:boss|sir|ma'?am|maam|kuya|ate|po)\b[\s,]*)?pa\s+(?:quote|confirm|send|check|reply|update|advise|pls|please)\b/i.test(t) || /\b(?:boss|sir|ma'?am|maam|kuya|ate)\b.*\bpa\s+(?:quote|confirm|send|check|reply|update)\b/i.test(t)) return 'Greeting (not gear)';
   return null;
 }
 const WVIDEO = /\b(pyro|mars\s?(?:m1|4k|\d{3}\w*)|cosmo|bolt)\b/i;
@@ -589,6 +590,17 @@ const ALL_EACH = /[\s,(–-]+(?:tig[\s–-]*(\d{1,3})|(\d{1,3})\s*(?:each|ea)\.?
 const SECTION = /^\W*(?:camera|cameras|lens|lenses|lights?|lighting|grip|g\s?&\s?e|electrics?|electrical|power|sound|audio|support|monitors?|monitoring|video|gear|equipments?|others?|misc|add|plus|stands?|clamps?)\s*:\s*(?=\S*[a-z0-9])(?!\d+\s*(?:pcs?|units?|x)?\s*$)/i;
 const NOT_COUNT = /^\W*(day|date|total|sub-?total|pax|page|budget|time|call\s?time|unit|scene|episode|ep|part|option|phase|week|channels?|iso|fps)\b/i;
 // "sandbag: 20", "Tatlong sandbag", "clamp 6 each" -> "20 x sandbag" ... a line that already starts with its count is left alone
+let ITEM_TEXT = '';
+const BARE_SKIP = /^(day|days|camera|cam|unit|scene|ep|episode|option|part|page|set|phase|week|channel|channels|cam a|cam b|take|shot|no|number|item|rev|revision|v|version|size|type|model|f|t|iso|fps|k|mm|cm|ft|feet|foot|inch|inches|in|w|wh|kg)$/i;
+const MONTH_W = /^(jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)[a-z]*\.?$/i;
+function bareTailOk(prefix, n, mga) {   // "apple box 3", "sandbag mga 10": a bare count after the name. Not "Nanlite 60", "Sigma 35", "Ronin 2" (model numbers), not a date
+  const lw = prefix.trim().split(/\s+/).pop().replace(/[^a-z-]/gi, '').toLowerCase();
+  if (!/^[a-z][a-z-]{2,}$/.test(lw) || BARE_SKIP.test(lw) || MONTH_W.test(lw)) return false;
+  if (mga) return true;
+  if (ITEM_TEXT && new RegExp('\\b' + lw.replace(/[^a-z]/g, '') + '[\\s-]*' + n + '(?![.\\d])').test(ITEM_TEXT.replace(/-/g, ''))) return false;
+  if (+n >= 10 && ITEM_TEXT && new RegExp('(?<![\\w.])' + n + '(?:mm)?(?![\\w.])').test(ITEM_TEXT)) return false;
+  return true;
+}
 function leadCount(line) {
   const raw = String(line), b = raw.replace(/^\s*[-*•·–]+\s*/, '').trim(); let m;
   if (!b || b.startsWith(PROD_MARK.trim()) || b.includes('|') || NOT_COUNT.test(b) || nonGear(b, null)) return raw;
@@ -597,6 +609,7 @@ function leadCount(line) {
   if ((m = b.match(C_LEAD))) return (m[1] ? 6 : m[2] ? 12 * m[2] : COUNT_W[m[3].toLowerCase()]) + ' x ' + b.slice(m[0].length);
   if (/^\(?\s*\d{1,3}\s*\)?\s*(x|×|pcs?|units?|sets?)?\s+(?!(inch|inches|in|ft|feet|foot|mm|cm|m|k|w|kva|wh)\b)(?=[a-z(])/i.test(b) || /^(x|×)\s*\d/i.test(b) || /^\d{1,3}\s*(x|pcs?|units?|sets?)\s+\S/i.test(b)) return raw;
   if (/\bapple\s?box/i.test(b) && /\b(full|half|quarter|pancake)\b/i.test(b)) return raw;   // "4 full, 4 half": read by the apple box rule
+  if ((m = b.match(/^(.*?[a-z)])\s+(mga\s+)?(\d{1,2})$/i)) && +m[3] > 0 && bareTailOk(m[1], m[3], !!m[2])) return +m[3] + ' x ' + m[1].trim();
   for (const re of C_TAIL) if ((m = b.match(re)) && +m[1] > 0 && /[a-z]{2}|[a-z]\d/i.test(b.slice(0, m.index))) return +m[1] + ' x ' + b.slice(0, m.index).trim();
   if ((m = b.match(C_TAILW)) && /[a-z]{3}/i.test(b.slice(0, m.index))) return COUNT_W[m[1].toLowerCase()] + ' x ' + b.slice(0, m.index).trim();
   if ((m = b.match(C_XMID))) return +m[2] + ' x ' + m[1] + ' ' + m[3];
@@ -657,8 +670,9 @@ function piecesToSets(M, o, typed) {
 function planOne(M, raw, ctx) {
   const { opt, learned } = ctx, on = from => !(opt.hold && from.length && from.every(f => f === opt.hold));
   let line = String(raw).replace(/\s+/g, ' ').trim();
+  { const dm = line.match(new RegExp('^(.*?[a-z0-9)])[\\s,(–-]+(?:on\\s+)?(?:' + NG_MONTH + '\\s+\\d{1,2}(?:\\s*(?:-|–|to|&|,|and)\\s*\\d{1,2})*(?:,?\\s*\\d{4})?|\\d{1,2}\\s+' + NG_MONTH + ')\\)?\\s*$', 'i')); if (dm && !NG_DATE.test(line) && /[a-z]{3}/i.test(dm[1])) line = dm[1].trim(); }
   const prod = line.startsWith(PROD_MARK); if (prod) line = line.slice(PROD_MARK.length).trim();
-  const qm = line.match(/^[-*•·]?\s*(\d{1,3})\s*(?:x|pcs?|sets?)?\s+(?!kva\b)(?=\S)/i);   // "125 KVA Genet": 125 is the size, not how many
+  const qm = line.match(/^[-*•·]?\s*(\d{1,3})\s*(?:x|pcs?|sets?)?\s+(?!(?:kva|ft|feet|foot|inch|inches|in|mm|cm|m|k|w|wh|kg|lbs?)\b)(?=\S)/i);   // "125 KVA Genet": 125 is the size, not how many
   const q0 = qm ? +qm[1] : 1; let body = qm ? line.slice(qm[0].length) : line;
   const base = { raw: line, q: q0, key: normPhrase(line), options: [] };
   if (!prod && learned[base.key] && M.items[learned[base.key]]) { const n = learned[base.key]; return mkOut(base, [{ name: n, q: q0, role: 'main', charged: true }], 'exact', 'You matched this before', [n], { learned: true }); }   // Adam's own answer comes first
@@ -967,14 +981,44 @@ function expandRows(lines) {
     return [q + ' x ' + name];
   });
 }
+// "Exact match" only when brand, model and mount agree; a number in the line that was not used asks for a quick check
+const PL_SETS = ['DZOFilm Arles Prime Set', 'NISI Athena Prime Set', 'DZOFilm Vespid Prime Set'];
+const LENS_BRANDS = ['arri', 'zeiss', 'cooke', 'angenieux', 'fujinon', 'leica', 'panasonic', 'canon', 'sony', 'sigma', 'blackmagic', 'dji', 'nikon', 'samyang', 'tokina', 'tamron', 'nisi', 'dzofilm', 'vaxis', 'tilta', 'sachtler', 'aputure', 'nanlite', 'nanlux'];
+const NUM_UNIT = /^\s*(?:lbs?|kg|g|ft|feet|foot|inch|inches|in|mm|cm|m|k|w|wh|kw|kva|v|a|amps?|hz|fps|x|°|%|th|st|nd|rd)\b/i;
+function guardExact(M, o, rawLine) {
+  if (!o || o.mark !== 'exact' || !o.items || !o.items.length || o.learned) return o;
+  const main = o.items[0].name; if (!main || !M.items[main]) return o;
+  const nm = main.toLowerCase(), line = String(rawLine || o.raw || '').toLowerCase();
+  // mount: a PL line is not answered with an EF / FD lens
+  if (/\b(?:l?pl)\b/.test(line) && /^(sigma|canon|samyang|lomography|nikon)\b/.test(nm) && !/\bpl\b/.test(nm)) {
+    const opts = PL_SETS.filter(n => M.items[n]).concat([main]);
+    return Object.assign(o, { mark: 'unsure', why: 'PL mount asked. This one is EF: pick the closest we have', options: opts.slice(0, 4) });
+  }
+  // brand: a maker typed in the line that the chosen item does not carry
+  const typed = LENS_BRANDS.filter(b => new RegExp('(?<![a-z])' + b + '(?![a-z])').test(line));
+  const wrong = typed.filter(b => !nm.includes(b) && !(b === 'dji' && /ronin/.test(nm)));
+  if (typed.length && wrong.length && typed.every(b => wrong.includes(b))) return Object.assign(o, { mark: 'swap', why: 'Closest we have (different brand from your line)' });
+  // numbers in the line that were not used for the quantity or the model
+  const used = new Set((main.match(/\d+/g) || []).concat(String(o.q || 1)));
+  const left = []; const re = /(?<![\w.#\/-])(\d{1,4})(?![\w.\/-])/g; let m;
+  while ((m = re.exec(line))) {
+    if (used.has(m[1])) continue;
+    if (NUM_UNIT.test(line.slice(m.index + m[1].length))) continue;
+    if (/(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?\s*$/.test(line.slice(0, m.index))) continue;
+    left.push(m[1]);
+  }
+  if (left.length) o.why = (o.why ? o.why + '. ' : '') + 'Check quantity: your line also says ' + left.join(', ');
+  return o;
+}
 function planList(M, lines, { learned = {}, hold = null } = {}) {
+  ITEM_TEXT = Object.keys(M.items).join('\n').toLowerCase();
   const opt = { hold }; opt0 = opt; const ctx = { opt, learned };
   // every item typed becomes its own result; src = which pasted line it came from
   const use = lines.flatMap((l, src) => expandRows([l]).flatMap(x => splitItems(M, x, ctx)).map(t => ({ t, src })));
   const outs = use.map(({ t, src }) => {
     const c = leadCount(t), o = planOne(M, c, ctx); if (!o) return o;
     if (!/\|/.test(t) && !String(t).startsWith(PROD_MARK)) { o.raw = String(t).replace(/^\s*[-*•·–]+\s*/, '').trim(); if (o.items.length || o.options.length) o.key = normPhrase(c); }   // the whole line, the way the client typed it
-    Object.defineProperty(o, 'src', { value: src, enumerable: false }); return piecesToSets(M, o, t);
+    Object.defineProperty(o, 'src', { value: src, enumerable: false }); return guardExact(M, piecesToSets(M, o, t), t);
   });
   includeCheck(M, outs); opt0 = null; return outs;
 }
@@ -1195,12 +1239,12 @@ function mkRow(r){
   const main=!inc&&its[0]&&its[0].role!=='included'?its[0].name:(!inc&&r.name&&ITEMS[r.name]?r.name:null);
   const options=(r.options||[]).filter(n=>ITEMS[n]);
   if(main&&!options.includes(main))options.unshift(main);
-  const sel=(r.mark==='exact'||r.mark==='swap')?main:null,q=Math.max(1,Math.min(99,r.q||1));
+  const sel=(r.mark==='exact'||r.mark==='swap')?main:null,q=Math.max(1,Math.min(999,r.q||1));
   const parts=sel?its.slice(1).filter(x=>x.role!=='included').map(x=>({name:x.name,q:x.q,role:x.role,on:true})):[];
   return {raw:clean(r.raw).trim(),q,q0:q,mark:inc?'included':r.mark,why:r.why||'',options:options.slice(0,4),sel,auto:{sel,mark:inc?'included':r.mark,name:main},open:!inc&&!sel&&!!options.length,parts,
     inc:inc?{w:r.includedWith||'',n:its[0]?its[0].name:null}:null}}
 const ptag=(rate,q)=>rate?(q>1?`${peso(rate)} each \u00b7 ${peso(rate*q)} total`:`${peso(rate)} per day`):'';
-const partQ=(r,p)=>Math.max(1,Math.min(99,Math.ceil(p.q*r.q/(r.q0||1))));
+const partQ=(r,p)=>Math.max(1,Math.min(999,Math.ceil(p.q*r.q/(r.q0||1))));
 const skipKind=w=>/production/i.test(w)?'prod':/marked .no/i.test(w)?'no':'note';
 const kindOf=r=>r.inc?'incl':!r.sel?'ask':(r.sel===r.auto.sel&&r.mark==='exact'?'exact':(r.sel===r.auto.sel&&r.mark==='swap'?'close':'chose'));
 const KLAB={exact:'Exact match',close:'Closest we have',chose:'Your pick',ask:'Ask Arrowhead',incl:'Included'};
