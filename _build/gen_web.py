@@ -737,15 +737,35 @@ function estimate(){const w=window.open('','_blank');if(!w)return toast('Allow p
   for(const x of cart){const it=ITEMS[x.n];if(!it)continue;const o=it.opts[x.o]||it.opts[0];const nm=x.n+(it.kind==='matrix'?' ('+o.l+')':'');const line=o.p*x.q;
     if(it.kind==='crew')cr+=line;else if(it.kind==='exp')ex+=line;else eq+=line;
     rows+=`<tr><td>${esc(nm)}${x.t&&x.t.trim()?`<br><span class=mute>Note: ${esc(x.t.trim())}</span>`:''}</td><td class=n>${x.q}</td><td class=n>${o.p?peso(o.p):'On request'}</td><td class=n>${o.p?peso(line):''}</td></tr>`}
-  drawCrew();if(CREW.length){rows+=`<tr><td colspan=4><b>Tentative crew</b> <span class=mute>(we assign the crew; final crew is confirmed in your quote)</span></td></tr>`;for(const c of CREW){const p=(ITEMS[c.n].opts[0]||{}).p||0;cr+=p*c.q;rows+=`<tr><td>${esc(c.n)}</td><td class=n>${c.q}</td><td class=n>${peso(p)}</td><td class=n>${peso(p*c.q)}</td></tr>`}}
+  drawCrew();if(CREW.length){rows+=`<tr class=grp><td colspan=4><b>Tentative crew</b> <span class=mute>(we assign the crew; final crew is confirmed in your quote)</span></td></tr>`;for(const c of CREW){const p=(ITEMS[c.n].opts[0]||{}).p||0;cr+=p*c.q;rows+=`<tr><td>${esc(c.n)}</td><td class=n>${c.q}</td><td class=n>${peso(p)}</td><td class=n>${peso(p*c.q)}</td></tr>`}}
   const eqd=stu?eq/2:eq;const day=eqd+cr;
-  w.document.write(`<!doctype html><html><head><meta charset=utf-8><title>Arrowhead estimate</title><style>body{font-family:Arial,sans-serif;color:#111;max-width:760px;margin:30px auto;padding:0 20px;font-size:13px}h1{font-size:20px;margin:0}table{width:100%;border-collapse:collapse;margin:14px 0}td,th{border-bottom:1px solid #ddd;padding:6px 4px;text-align:left}.n{text-align:right;white-space:nowrap}.tot td{font-weight:600;border:0}.mute{color:#666}@media print{button{display:none}}</style></head><body>
-  <h1>Arrowhead Cinepoint Audio Visual Rental</h1><p class=mute>List rate estimate · ${new Date().toLocaleDateString('en-PH',{year:'numeric',month:'long',day:'numeric'})} · arrowheadcinepoint.com</p>
-  <p>${[esc(v('#f_prod')),v('#f_date')?'Shoot: '+esc(v('#f_date')):'',d+' shoot day'+(d>1?'s':'')].filter(Boolean).join(' · ')}${v('#f_name')?'<br>Prepared for '+esc(v('#f_name')):''}</p>
-  <table><tr><th>Item</th><th class=n>Qty</th><th class=n>Rate</th><th class=n>Per day</th></tr>${rows}</table>
-  <table><tr class=tot><td>Equipment per day${stu?' (student 50% off)':''}</td><td class=n>${peso(eqd)}</td></tr><tr class=tot><td>Tentative crew per day</td><td class=n>${peso(cr)}</td></tr>${ex?`<tr class=tot><td>Expendables (billed as used)</td><td class=n>${peso(ex)}</td></tr>`:''}<tr class=tot><td>List rate per day</td><td class=n>${peso(day)}</td></tr></table>
-  <p class=mute>This is a list-rate estimate for budgeting, not a quote. Your actual quote is usually lower: package and multi-day discounts are applied. Rates are in Philippine Peso, per 14-hour shoot day. Subject to availability and our rental terms.</p>
-  <button onclick="print()">Save as PDF / Print</button><script>setTimeout(()=>print(),400)<\\/script></body></html>`);w.document.close()}
+  const lg=(document.querySelector('.plate img')||{}).src||'',ref=cart.length?refCode():'',dt=new Date().toLocaleDateString('en-PH',{year:'numeric',month:'long',day:'numeric'});
+  const meta=[[ 'Prepared for',esc(v('#f_name'))],['Production',esc(v('#f_prod'))],['Shoot date',esc(v('#f_date'))],['Shoot days',String(d)]].filter(m=>m[1]).map(m=>`<div><span>${m[0]}</span><b>${m[1]}</b></div>`).join('');
+  w.document.write(`<!doctype html><html lang=en><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Arrowhead estimate${ref?' '+ref:''}</title><style>
+@page{size:A4;margin:16mm 14mm}*{box-sizing:border-box}
+body{font:13px/1.5 "Avenir Next",Avenir,"Helvetica Neue",Arial,sans-serif;color:#161614;max-width:780px;margin:32px auto;padding:0 24px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:24px;padding-bottom:18px;border-bottom:2px solid #161614}
+.brand{display:flex;gap:14px;align-items:center}.brand img{width:56px;height:56px;object-fit:contain;background:#0d0d0c;border-radius:6px;padding:7px}.brand b{display:block;font-size:15px;line-height:1.25}.brand span{color:#66655f;font-size:12px}
+.doc{text-align:right}.doc h1{margin:0;font-size:22px;font-weight:600;letter-spacing:-.01em}.doc span{display:block;color:#66655f;font-size:12px;margin-top:2px}
+.meta{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px 24px;padding:18px 0;border-bottom:1px solid #d8d6cf}.meta span{display:block;color:#66655f;font-size:11.5px}.meta b{font-weight:600;font-size:13.5px}
+table.items{width:100%;border-collapse:collapse;margin-top:6px}table.items thead{display:table-header-group}
+.items th{font-size:11.5px;font-weight:600;color:#66655f;text-align:left;padding:14px 6px 8px;border-bottom:1px solid #161614}
+.items td{padding:9px 6px;border-bottom:1px solid #e6e4de;vertical-align:top}.items tr{break-inside:avoid}.items tr.grp td{background:#f3f2ee;border-bottom:1px solid #e6e4de;padding:8px 6px;font-size:12px}
+.n{text-align:right;white-space:nowrap}.mute{color:#66655f}.items td .mute{font-size:11.5px}
+.sum{margin:22px 0 0 auto;width:min(330px,100%);break-inside:avoid}.sum div{display:flex;justify-content:space-between;gap:16px;padding:6px 0;border-bottom:1px solid #e6e4de}
+.sum .tot{border-bottom:0;border-top:2px solid #161614;margin-top:6px;padding-top:12px;font-size:17px;font-weight:700}
+.note{margin-top:26px;padding:14px 16px;background:#f3f2ee;border-radius:4px;color:#3d3c38;font-size:12px;break-inside:avoid}.note b{color:#161614}
+.foot{margin-top:28px;padding-top:12px;border-top:1px solid #d8d6cf;color:#66655f;font-size:11.5px;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.pb{margin:24px 0 0;padding:12px 22px;font:inherit;font-weight:600;background:#161614;color:#fff;border:0;border-radius:3px;cursor:pointer}
+@media print{.pb{display:none}body{margin:0;padding:0;max-width:none}}</style></head><body>
+  <div class=top><div class=brand>${lg?`<img src="${lg}" alt="">`:''}<div><b>Arrowhead Cinepoint</b><span>Audio Visual Rental · North Caloocan, Metro Manila</span></div></div>
+  <div class=doc><h1>Rental estimate</h1><span>${dt}</span>${ref?`<span>Reference ${ref}</span>`:''}</div></div>
+  ${meta?`<div class=meta>${meta}</div>`:''}
+  <table class=items><thead><tr><th>Item</th><th class=n>Qty</th><th class=n>Rate per day</th><th class=n>Amount per day</th></tr></thead><tbody>${rows}</tbody></table>
+  <div class=sum><div><span>Equipment${stu?' (student 50% off)':''}</span><span>${peso(eqd)}</span></div><div><span>Tentative crew</span><span>${peso(cr)}</span></div>${ex?`<div><span>Expendables, billed as used</span><span>${peso(ex)}</span></div>`:''}<div class=tot><span>List rate per day</span><span>${peso(day)}</span></div></div>
+  <div class=note><b>This is an estimate, not a quote.</b> It shows list rates per 14-hour shoot day, in Philippine Peso, so you can plan a budget. Arrowhead will confirm availability and send your final quote, which is usually lower because package and multi-day discounts are applied. Subject to our rental terms.</div>
+  <div class=foot><span>Arrowhead Cinepoint Audio Visual Rental</span><span>arrowheadcinepoint.com</span></div>
+  <button class=pb onclick="print()">Save as PDF / Print</button><script>setTimeout(()=>print(),500)<\\/script></body></html>`);w.document.close()}
 $('#estb').addEventListener('click',()=>{if(!cart.length)return toast('Add some gear first');estimate()});
 function markSent(){$('#sendh').textContent='Request sent';$('#sendopts').classList.add('ok');$('#sendm').classList.add('ghost');$('#sentnote').classList.remove('hide');const B=$('#submitb');B.textContent='Request sent';B.classList.add('sent');B.disabled=true;const o=$('#sendopts');o.classList.remove('hide');o.scrollIntoView({behavior:'smooth',block:'nearest'})}
 $('#submitb').addEventListener('click',async()=>{if(!ready())return;const B=$('#submitb'),o=$('#sendopts');
