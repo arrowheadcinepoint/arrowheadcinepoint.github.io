@@ -261,7 +261,7 @@ tr.has .th,tr.has .nm b{cursor:pointer}
 .contact h2{margin:0 0 6px;font-size:20px;font-weight:600}.contact p{margin:0 0 12px;color:var(--mute);font-size:14px}
 .contact .row{display:flex;flex-wrap:wrap;gap:10px}
 </style>
-<section class="contact" id="contact"><h2>Talk to us</h2><p>Viber / WhatsApp: 0916 687 6334<br>Based in North Caloocan, at the northern edge of Metro Manila. Pick up from us or ask about delivery.</p><div class="row"><a class="btn" href="%%MSG%%">Message us on Messenger</a>%%XBTNS%%<a class="btn ghost" href="terms.html">Rental terms &amp; student rates</a><a class="btn ghost" href="faq.html">FAQ</a></div></section>
+<section class="contact" id="contact"><h2>Talk to us</h2><p>Viber / WhatsApp: 0916 687 6334<br>Based in North Caloocan, at the northern edge of Metro Manila. Pick up from us, or book your own courier.</p><div class="row"><a class="btn" href="%%MSG%%">Message us on Messenger</a>%%XBTNS%%<a class="btn ghost" href="terms.html">Rental terms &amp; student rates</a><a class="btn ghost" href="faq.html">FAQ</a></div></section>
 </main>
 </div>
 %%FOOTG%%
@@ -882,9 +882,9 @@ TERMS = HEAD + '''<style>
 <li>The discount is on equipment. Crew, overtime and expendables are at regular rates.</li>
 </ul>
 
-<h2>Pick-up, delivery and expendables</h2>
+<h2>Pick-up and expendables</h2>
 <ul>
-<li>We are based in North Caloocan, at the northern edge of Metro Manila. Please allow extra travel time for pick-up and return. Delivery can be arranged.</li>
+<li>We are based in North Caloocan, at the northern edge of Metro Manila. Please allow extra travel time for pick-up and return. We are pick-up only. You can book your own courier to collect and return the gear. Transport is not included in our rates.</li>
 <li>Expendables such as tape and haze liquid are billed for what is used on the day.</li>
 </ul>
 
@@ -943,7 +943,7 @@ FAQS = [
  ("Does the equipment come with an operator?", "Yes. All equipment goes out with an Arrowhead operator, unless agreed otherwise for special shoot cases. Operator and crew day rates are in the Crew section of the rate card."),
  ("What counts as a shoot day?", "A shoot day is 14 hours, from call time to wrap, including setup and pack-up. Overtime beyond 14 hours is ₱200 per person per hour, billed per started hour."),
  ("Does the quantity on the rate card mean it is free on my date?", "No. The quantity is how many we have in total. We confirm availability for your dates when we reply to your list."),
- ("Where are you, and do you deliver?", "We are based in North Caloocan, at the northern edge of Metro Manila. You can pick up from us, or ask for delivery when you send your list."),
+ ("Where are you, and do you deliver?", "We are based in North Caloocan, at the northern edge of Metro Manila. We are pick-up only. You can pick up from us, or book your own courier to collect and return the gear."),
  ("Do I choose the crew?", "No. We assign the crew from your gear list. Your list shows a tentative crew so you can see the cost, and we confirm the final crew in your quote. Gear like the Ronin 2, car mounts, playback, Maxi stand, jib, dolly and generators always goes out with its operator."),
  ("Do you work outside Metro Manila?", "Yes. Jobs outside Metro Manila add ₱500 per crew member per day."),
  ("Do students get a discount?", 'Yes. Students from any school get 50% off equipment rental with a valid school ID. Tick <b>"I\'m a student"</b> in your list. <a href="terms.html#students">More on student rates</a>.'),
