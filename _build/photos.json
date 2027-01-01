@@ -248,7 +248,7 @@
  },
  "Neewer 4x5.65 ND Filter Kit": {
   "link": "https://neewer.com/products/neewer-nd0-62-stops-square-nd-filter-for-camera-lens-66601583",
-  "img": "photos/neewer-4x5-65-nd-filter-kit.jpg"
+  "img": "photos/neewer-4x5-65-nd-filter-kit-clean.jpg"
  },
  "Vaxis Black Mist Set": {
   "link": "https://store.vaxisglobal.com/Vaxis-95mm-Black-Mist-1-2%E3%80%811-4%E3%80%811-8-Filter-for-Tilta-Mirage-Matte-Box-p10304754.html",
@@ -312,11 +312,11 @@
  },
  "Black Mist Diffusion Set": {
   "link": "https://shopee.ph/K-F-NANO-C-Black-Mist-Diffusion-Special-Effects-Filter-1-1-1-2-1-4-1-8-49-82mm-i.365946180.20377591531",
-  "img": "photos/black-mist-diffusion-set.jpg"
+  "img": "photos/black-mist-diffusion-set-clean.jpg"
  },
  "Close-up Diopter Set": {
   "link": "https://shopee.ph/Zomei-Macro-Close-Up-Lens-Filter-1-2-3-4-8-10-Optical-Glass-Camera-Filter-52-55-58-62-67-72-77-82mm-for-DSLR-SLR-Camera-Lens-i.426424056.16896589421",
-  "img": "photos/close-up-diopter-set.jpg"
+  "img": "photos/close-up-diopter-set-clean.jpg"
  },
  "Ghost Filter Set": {
   "link": "https://shopee.ph/Handheld-80mm-100mm-Single-Ghost-Motion-Blur-Filter%E2%80%94Lens-Prism-Creates-Dynamic-Speed-Stretch-Effects-(Long-Shaped)-i.290990382.56954377456",
@@ -324,11 +324,11 @@
  },
  "Speed Stretch": {
   "link": "https://shopee.ph/Super-Speed-Prism-Filter-Special-Effects-Ghost-Photography-Video-Enhancement-100mm-i.1252238843.42178058935",
-  "img": "photos/speed-stretch.jpg"
+  "img": "photos/speed-stretch-clean.jpg"
  },
  "DFoto Ronin Ring Grip": {
   "link": "https://www.bhphotovideo.com/c/product/1666164-REG/digitalfoto_solution_limited_ring_rs2_basic_ring_grip_for.html",
-  "img": "photos/dfoto-ronin-ring-grip.jpg"
+  "img": "photos/dfoto-ronin-ring-grip-clean.jpg"
  },
  "Movmax Incontrol Ronin Controller": {
   "link": "https://movmax.com/products/movmax-incontrol",
@@ -336,11 +336,11 @@
  },
  "Digitalfoto Thanos SE": {
   "link": "https://digitalfoto.store/products/thanos-se-compact-tiltable-universal-single-handle-gimbal-supporting-vest-systemany-single-handle-gimbal",
-  "img": "photos/digitalfoto-thanos-se.jpg"
+  "img": "photos/digitalfoto-thanos-se-clean.jpg"
  },
  "Digitalfoto Easyrig": {
   "link": "https://digitalfoto.store/products/easyrig-hook-gimbal-vest-damping-arm-serene-for-dji-ronin-2-ronin-4d-universal-cinema-cameragimbal",
-  "img": "photos/digitalfoto-easyrig.jpg"
+  "img": "photos/digitalfoto-easyrig-clean.jpg"
  },
  "Movmax Mamba Master Car Mount": {
   "link": "https://www.bhphotovideo.com/c/product/1836954-REG/movmax_85_0030_mamba_master_car_mounting.html",
@@ -472,7 +472,7 @@
  },
  "Toyohama 12KVA Generator": {
   "link": "",
-  "img": "photos/toyohama-12kva-generator.jpg"
+  "img": "photos/toyohama-12kva-generator-clean.jpg"
  },
  "Toyohama 4KVA Generator": {
   "link": "",
@@ -480,7 +480,7 @@
  },
  "WLN Handheld Radio Set": {
   "link": "",
-  "img": "photos/wln-handheld-radio-set.jpg"
+  "img": "photos/wln-handheld-radio-set-clean.jpg"
  },
  "iPad Playback": {
   "link": "",
@@ -565,5 +565,272 @@
  },
  "Doorway Dolly": {
   "img": "photos/doorway-dolly.jpg"
+ },
+ "\"Glimmer\" Shimmer 1/1": {
+  "img": "photos/glimmer-shimmer-1-1.jpg"
+ },
+ "Effects Kit": {
+  "img": "photos/effects-kit.jpg"
+ },
+ "Prism Set": {
+  "img": "photos/prism-set.jpg"
+ },
+ "Diopter Set": {
+  "img": "photos/diopter-set.jpg"
+ },
+ "Split Diopter Set": {
+  "img": "photos/split-diopter-set.jpg"
+ },
+ "Split Diopter": {
+  "img": "photos/split-diopter.jpg"
+ },
+ "Split Kaleidoscope": {
+  "img": "photos/split-kaleidoscope.jpg"
+ },
+ "Baby Tripod (100mm bowl)": {
+  "img": "photos/baby-tripod-100mm-bowl.jpg"
+ },
+ "Baby Tripod (75mm bowl)": {
+  "img": "photos/baby-tripod-100mm-bowl.jpg"
+ },
+ "Hi-hat (75 / 100mm bowl)": {
+  "img": "photos/hi-hat-75-100mm-bowl.jpg"
+ },
+ "Cine Saddle Bag": {
+  "img": "photos/cine-saddle-bag.jpg"
+ },
+ "Soft Dome Ball, Small": {
+  "img": "photos/soft-dome-ball-small.jpg"
+ },
+ "Soft Dome Ball, Large": {
+  "img": "photos/soft-dome-ball-large.jpg"
+ },
+ "Strip Softbox 30x120cm": {
+  "img": "photos/strip-softbox-30x120cm.jpg"
+ },
+ "Parabolic Softbox 60": {
+  "img": "photos/parabolic-softbox-60.jpg"
+ },
+ "Parabolic Softbox 70": {
+  "img": "photos/parabolic-softbox-60.jpg"
+ },
+ "Parabolic Softbox 90": {
+  "img": "photos/parabolic-softbox-60.jpg"
+ },
+ "Parabolic Softbox 120": {
+  "img": "photos/parabolic-softbox-60.jpg"
+ },
+ "Parabolic Softbox 150": {
+  "img": "photos/parabolic-softbox-60.jpg"
+ },
+ "Lantern Softbox": {
+  "img": "photos/lantern-softbox.jpg"
+ },
+ "4x4 Floppy": {
+  "img": "photos/4x4-floppy.jpg"
+ },
+ "4x4 Panel with 216 Diffusion": {
+  "img": "photos/4x4-panel-with-216-diffusion.jpg"
+ },
+ "2x3 Blank Panel": {
+  "img": "photos/2x3-blank-panel.jpg"
+ },
+ "2x3 Survival Kit": {
+  "img": "photos/2x3-survival-kit.jpg"
+ },
+ "2x1.5 Survival Kit": {
+  "img": "photos/2x1-5-survival-kit.jpg"
+ },
+ "U-shape Reflector": {
+  "img": "photos/u-shape-reflector.jpg"
+ },
+ "6x5 Chroma Backdrop": {
+  "img": "photos/6x5-chroma-backdrop.jpg"
+ },
+ "5-in-1 Reflector, 6x5": {
+  "img": "photos/5-in-1-reflector-6x5.jpg"
+ },
+ "5-in-1 Reflector, 150x200": {
+  "img": "photos/5-in-1-reflector-6x5.jpg"
+ },
+ "5-in-1 Reflector, 80cm": {
+  "img": "photos/5-in-1-reflector-80cm.jpg"
+ },
+ "8x8 Butterfly": {
+  "img": "photos/8x8-butterfly.jpg"
+ },
+ "10x10 Butterfly": {
+  "img": "photos/8x8-butterfly.jpg"
+ },
+ "12x12 Butterfly": {
+  "img": "photos/8x8-butterfly.jpg"
+ },
+ "20x20 Butterfly": {
+  "img": "photos/8x8-butterfly.jpg"
+ },
+ "12x12 Tubular Frame": {
+  "img": "photos/12x12-tubular-frame.jpg"
+ },
+ "20x20 Tubular Frame": {
+  "img": "photos/12x12-tubular-frame.jpg"
+ },
+ "12x12 Blackbacking": {
+  "img": "photos/12x12-blackbacking.jpg"
+ },
+ "20x20 Blackbacking": {
+  "img": "photos/12x12-blackbacking.jpg"
+ },
+ "12x12 Double Net": {
+  "img": "photos/12x12-double-net.jpg"
+ },
+ "20x20 Double Net": {
+  "img": "photos/12x12-double-net.jpg"
+ },
+ "12x12 Chroma Green": {
+  "img": "photos/12x12-chroma-green.jpg"
+ },
+ "20x20 Chroma Green": {
+  "img": "photos/12x12-chroma-green.jpg"
+ },
+ "12x12 Chroma Blue": {
+  "img": "photos/12x12-chroma-blue.jpg"
+ },
+ "20x20 Chroma Blue": {
+  "img": "photos/12x12-chroma-blue.jpg"
+ },
+ "12x12 Ultrabounce": {
+  "img": "photos/12x12-ultrabounce.jpg"
+ },
+ "20x20 Ultrabounce": {
+  "img": "photos/12x12-ultrabounce.jpg"
+ },
+ "12x12 Silk": {
+  "img": "photos/12x12-silk.jpg"
+ },
+ "20x20 Silk": {
+  "img": "photos/12x12-silk.jpg"
+ },
+ "8x8 Grid Cloth": {
+  "img": "photos/8x8-grid-cloth.jpg"
+ },
+ "12x12 Grid Cloth": {
+  "img": "photos/8x8-grid-cloth.jpg"
+ },
+ "Combo Stand": {
+  "img": "photos/combo-stand.jpg"
+ },
+ "Rolling Stand": {
+  "img": "photos/rolling-stand.jpg"
+ },
+ "004 Light Stand": {
+  "img": "photos/004-light-stand.jpg"
+ },
+ "Backdrop Stand": {
+  "img": "photos/backdrop-stand.jpg"
+ },
+ "Junior Boom Arm": {
+  "img": "photos/junior-boom-arm.jpg"
+ },
+ "Mini Boom Arm": {
+  "img": "photos/mini-boom-arm.jpg"
+ },
+ "Matthellini Clamp": {
+  "img": "photos/matthellini-clamp.jpg"
+ },
+ "Alligator Clamp": {
+  "img": "photos/alligator-clamp.jpg"
+ },
+ "Super Clamp": {
+  "img": "photos/super-clamp.jpg"
+ },
+ "C-clamp 10in": {
+  "img": "photos/c-clamp-10in.jpg"
+ },
+ "C-clamp 5in": {
+  "img": "photos/c-clamp-10in.jpg"
+ },
+ "188Wh V-mount Battery": {
+  "img": "photos/188wh-v-mount-battery.jpg"
+ },
+ "155Wh V-mount Battery": {
+  "img": "photos/188wh-v-mount-battery.jpg"
+ },
+ "99Wh V-mount Battery": {
+  "img": "photos/188wh-v-mount-battery.jpg"
+ },
+ "NP-F960 Battery": {
+  "img": "photos/np-f960-battery.jpg"
+ },
+ "30m Generator Cable": {
+  "img": "photos/30m-generator-cable.jpg"
+ },
+ "Straight Cable Extension": {
+  "img": "photos/straight-cable-extension.jpg"
+ },
+ "Multiple Extension": {
+  "img": "photos/multiple-extension.jpg"
+ },
+ "15m Extension Reel": {
+  "img": "photos/15m-extension-reel.jpg"
+ },
+ "15m Extension Cable": {
+  "img": "photos/15m-extension-cable.jpg"
+ },
+ "25m Extension Cable": {
+  "img": "photos/15m-extension-cable.jpg"
+ },
+ "Mini Extension Cable": {
+  "img": "photos/mini-extension-cable.jpg"
+ },
+ "Variable Voltage Controller": {
+  "img": "photos/variable-voltage-controller.jpg"
+ },
+ "Carbon Fiber Boom Pole": {
+  "img": "photos/carbon-fiber-boom-pole.jpg"
+ },
+ "20in Industrial Fan": {
+  "img": "photos/20in-industrial-fan.jpg"
+ },
+ "Apple Box Set": {
+  "img": "photos/apple-box-set.jpg"
+ },
+ "Silicone T-marker Set": {
+  "img": "photos/silicone-t-marker-set.jpg"
+ },
+ "Clapper": {
+  "img": "photos/clapper.jpg"
+ },
+ "Outdoor Umbrella, 80in": {
+  "img": "photos/outdoor-umbrella-80in.jpg"
+ },
+ "Outdoor Umbrella, 60in": {
+  "img": "photos/outdoor-umbrella-80in.jpg"
+ },
+ "Ladders": {
+  "img": "photos/ladders.jpg"
+ },
+ "Sandbag": {
+  "img": "photos/sandbag.jpg"
+ },
+ "Production Cart, Large (2x4ft)": {
+  "img": "photos/production-cart-large-2x4ft.jpg"
+ },
+ "Production Cart, Medium (1.5x3ft)": {
+  "img": "photos/production-cart-medium-1-5x3ft.jpg"
+ },
+ "Production Cart, Small (1.5x2ft)": {
+  "img": "photos/production-cart-medium-1-5x3ft.jpg"
+ },
+ "Foldable VTR Cart": {
+  "img": "photos/foldable-vtr-cart.jpg"
+ },
+ "Push Cart": {
+  "img": "photos/push-cart.jpg"
+ },
+ "Haze Liquid (Oil)": {
+  "img": "photos/haze-liquid-oil.jpg"
+ },
+ "Haze Liquid (Water)": {
+  "img": "photos/haze-liquid-oil.jpg"
  }
 }
