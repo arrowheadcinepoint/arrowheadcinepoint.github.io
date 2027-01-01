@@ -739,6 +739,10 @@ function undoRun(){const U=UNDO;if(!U||U.hov||U.foc)return;U.t0=performance.now(
 function undoPause(){const U=UNDO;if(!U)return;clearTimeout(U.tm);if(U.t0){U.left=Math.max(1000,U.left-(performance.now()-U.t0));U.t0=0}}
 function undoHide(){if(UNDO){clearTimeout(UNDO.tm);UNDO=null}clearTimeout(urt);$('#utoast').classList.add('hide')}
 function undoPos(){const u=$('#utoast'),cb=document.querySelector('dialog[open] #cbar');if(cb&&cb.offsetWidth&&u.parentNode&&u.parentNode.tagName==='DIALOG')u.style.setProperty('bottom',Math.round(innerHeight-cb.getBoundingClientRect().top+10)+'px','important');else u.style.removeProperty('bottom')}
+function offerRestore(msg,label,fn){const u=$('#utoast');if(UNDO)clearTimeout(UNDO.tm);clearTimeout(urt);UNDO={fn,left:7000,hov:0,foc:0,tm:0,t0:0};
+  const dl=document.querySelector('dialog[open]');(dl||document.body).appendChild(u);undoPos();u.textContent='';
+  const m=document.createElement('span');m.className='um';const b=document.createElement('button');b.type='button';b.className='ub';b.textContent='Undo';b.setAttribute('aria-label',label);u.append(m,b);
+  u.classList.remove('hide');requestAnimationFrame(()=>{m.textContent=msg});undoRun()}
 function offerUndo(item,at){const u=$('#utoast');if(UNDO)clearTimeout(UNDO.tm);clearTimeout(urt);UNDO={item,at,left:6000,hov:0,foc:0,tm:0,t0:0};
   const dl=document.querySelector('dialog[open]');(dl||document.body).appendChild(u);undoPos();u.textContent='';
   const m=document.createElement('span');m.className='um';const b=document.createElement('button');b.type='button';b.className='ub';b.textContent='Undo';b.setAttribute('aria-label','Undo: put back '+item.n);u.append(m,b);
@@ -746,7 +750,7 @@ function offerUndo(item,at){const u=$('#utoast');if(UNDO)clearTimeout(UNDO.tm);c
 {const u=$('#utoast');
   u.addEventListener('mouseenter',()=>{if(UNDO){UNDO.hov=1;undoPause()}});u.addEventListener('mouseleave',()=>{if(UNDO){UNDO.hov=0;undoRun()}});
   u.addEventListener('focusin',()=>{if(UNDO){UNDO.foc=1;undoPause()}});u.addEventListener('focusout',()=>{if(UNDO){UNDO.foc=0;undoRun()}});
-  u.addEventListener('click',e=>{if(!e.target.closest('.ub')||!UNDO)return;const {item,at}=UNDO;clearTimeout(UNDO.tm);UNDO=null;
+  u.addEventListener('click',e=>{if(!e.target.closest('.ub')||!UNDO)return;if(UNDO.fn){const f=UNDO.fn;clearTimeout(UNDO.tm);UNDO=null;f();const m=u.querySelector('.um');if(m)m.textContent='Your old list is back';const b=u.querySelector('.ub');if(b)b.remove();clearTimeout(urt);urt=setTimeout(()=>u.classList.add('hide'),1600);return}const {item,at}=UNDO;clearTimeout(UNDO.tm);UNDO=null;
     const ex=cart.find(x=>x.n===item.n),it=ITEMS[item.n];
     if(ex){ex.q=Math.min(ex.q+item.q,(it&&it.max)||999);if(!ex.t&&item.t)ex.t=item.t}else cart.splice(Math.min(at,cart.length),0,{...item});
     save();if($('#cart').open)drawCart();
@@ -828,14 +832,15 @@ $('#submitb').addEventListener('click',async()=>{if(!ready())return;const B=$('#
   setStatus(true,'Request sent');markSent()});
 if($('#linkl'))$('#linkl').addEventListener('click',async e=>{const b=e.currentTarget;if(!cart.length)return toast('Add some gear first');const u=shareURL();if(navigator.share&&/Mobi/i.test(navigator.userAgent)){try{await navigator.share({title:'Arrowhead gear list',url:u});return}catch(e){}}{const ok=await copy(u);flash(b,ok,ok?'Share link copied':'Could not copy the link')}});
 const BADLINK='This list link did not work. Please ask for a new one',had=()=>listed().length>0;
-const sharedMsg=(old,lost)=>'Shared list loaded'+(old?' in place of your old one':'')+(lost?`. ${lost} ${lost===1?'item is':'items are'} no longer on our rate card`:'')+'. Add your details, then choose how to send it';
+const sharedMsg=(old,lost)=>'Shared list loaded'+(old?' in place of your old one':'')+(lost?`. ${lost} ${lost===1?'item is':'items are'} no longer on our rate card`:'')+'. Add your details, then send your request';
 function loadShared(){if(/^#l(ist)?=/.test(location.hash))setTimeout(()=>{if(/^#l(ist)?=/.test(location.hash)){history.replaceState(null,'',location.pathname);toast(BADLINK,5000)}},0);
   const s2=location.hash.match(/^#l=([\\w.*~-]+)/);
   if(s2){const map={};for(const n in ITEMS)map[hc(n)]=n;const [lst,d]=s2[1].split('~');
     const codes=lst.split('.').filter(Boolean),got=codes.map(t=>{const m=t.match(/^(\\w+)(?:\\*(\\d+))?(?:-(\\d+))?$/);return m&&map[m[1]]?{n:map[m[1]],q:Math.max(1,+m[2]||1),o:+m[3]||0}:null}).filter(Boolean);
-    if(!got.length)return;const old=had();cart=cleanCart(got);
+    if(!got.length)return;const old=had(),st=/![s]t$/.test(location.hash),prev=st&&old?cart.map(({ne,...x})=>({...x})):null;cart=cleanCart(got);
     if(d>0&&d<=61){$('#f_days').value=d;form.f_days=d;store.set('ah_form',form)}
-    save();history.replaceState(null,'',location.pathname);drawCart();openDlg($('#cart'));toast(sharedMsg(old,codes.length-got.length),5000);return}
+    save();history.replaceState(null,'',location.pathname);drawCart();openDlg($('#cart'));
+    if(st){if(prev)offerRestore('Starter list loaded','Undo: put your old list back',()=>{cart=cleanCart(prev);save();drawCart()});else toast('Starter list loaded',4000)}else toast(sharedMsg(old,codes.length-got.length),5000);return}
   const m=location.hash.match(/^#list=([\\w-]+)/);if(!m)return;
   try{const j=JSON.parse(decodeURIComponent(escape(atob(m[1].replace(/-/g,'+').replace(/_/g,'/')))));
     const all=j.c||[],got=all.filter(x=>ITEMS[x[0]]).map(x=>({n:x[0],o:x[1],q:x[2]}));if(!got.length)return;const old=had();cart=cleanCart(got);
@@ -1001,7 +1006,7 @@ STUDENTS = HEAD + '''<style>
 <h2>How it works</h2>
 <ol>
 <li>Build your gear list on the <a href="gear.html">gear &amp; rates page</a> and tick <b>"I'm a student"</b> in your list. The list shows your student rate.</li>
-<li>Send the list to us on Messenger, Viber or WhatsApp.</li>
+<li>Add your details and send your request.</li>
 <li>Show a valid school ID when we confirm your booking.</li>
 </ol>
 <h2>Good to know</h2>
@@ -1019,7 +1024,7 @@ STUDENTS = HEAD + '''<style>
 
 FAQS = [
  ("What is a tech req, and how do I send mine?", 'A tech req (technical requirements) is the gear list your DP, gaffer or producer prepares for a shoot. Send yours as it is: tap <b>Paste tech req</b> on the <a href="gear.html">gear &amp; rates page</a>, paste it from Messenger, Viber, email or a doc, and we match each line to our gear and rates. You can edit the list before you send it.'),
- ("How do I get a quote?", 'Add the gear you need on the <a href="gear.html">gear &amp; rates page</a> with the + Add button, open <b>My list</b>, fill in your details, then choose Messenger, Viber or WhatsApp to send it. We reply with your quote.'),
+ ("How do I get a quote?", 'Add the gear you need on the <a href="gear.html">gear &amp; rates page</a> with the + Add button, open <b>My list</b>, fill in your details, then tap <b>Send request</b>. You can also send the list on Messenger. We reply with your quote.'),
  ("Why is my quote lower than the list rate?", "The rate card shows our list rates. Your quote applies package and multi-day discounts, so it usually comes in lower."),
  ("Does the equipment come with an operator?", "Yes. All equipment goes out with an Arrowhead operator, unless agreed otherwise for special shoot cases. Operator and crew day rates are in the Crew section of the rate card."),
  ("What counts as a shoot day?", "A shoot day is 14 hours, from call time to wrap, including setup and pack-up. Overtime beyond 14 hours is ₱200 per person per hour, billed per started hour."),

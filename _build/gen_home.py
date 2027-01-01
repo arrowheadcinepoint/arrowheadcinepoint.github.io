@@ -115,7 +115,7 @@ LD = {"@context": "https://schema.org", "@type": "LocalBusiness", "name": "Arrow
       "description": "Camera, lens, lighting, grip, car rig and crew rental for film, TV commercials and music videos in Metro Manila.",
       "url": SITE, "image": SITE + "og.png", "priceRange": "₱₱",
       "address": {"@type": "PostalAddress", "addressLocality": "Caloocan City", "addressRegion": "Metro Manila", "addressCountry": "PH"},
-      "areaServed": "Metro Manila", "sameAs": [CONTACT['facebook']]}
+      "telephone": "+639166876334", "areaServed": "Metro Manila", "sameAs": [CONTACT['facebook']]}
 CL = json.load(open(D + 'clients.json'))
 CL_ORDER = ['Pizzabox Productions', 'Arcade', 'FR:GM:NT', 'Ilaya Ilaya', 'This Side Up', 'Pocket Media Productions', 'TBA Studios', 'Tatler Philippines', 'Eccholine', 'Equinox Manila']
 MSG = CONTACT['messenger']
@@ -286,11 +286,69 @@ RET_JS = """<script>(function(){try{var g=function(k){try{return JSON.parse(loca
 var rv=g('ah_rv').filter(function(x){return x.t});if(rv.length){document.getElementById('rvhg').innerHTML=rv.slice(0,4).map(function(x){return '<a class="kitn" href="gear/'+E(x.s)+'.html"><span class="tile">'+(x.t?'<img src="'+E(x.t)+'" alt="'+E(x.n)+'" loading="lazy" width="560" height="560">':'')+'</span><span><span class="t4" style="font-weight:600;display:block">'+E(x.n)+'</span><span class="t4" style="display:block;margin-top:4px">'+E(x.p)+'</span></span></a>'}).join('');document.getElementById('rvh').classList.remove('hide')}
 var h=g('ah_hist');if(h.length){var r=h[0],n=r.c.reduce(function(a,x){return a+(x[2]||1)},0),d=new Date(r.d).toLocaleDateString('en-PH',{month:'short',day:'numeric'});var fm=g('ah_form'),nm=String((fm&&fm.f_name)||'').trim().split(/\\s+/)[0].slice(0,20);if(nm)document.getElementById('againh').textContent='Kumusta, '+nm;document.getElementById('againt').textContent='Welcome back. '+(r.p?r.p+' · ':'')+'Your last list: '+n+(n===1?' item':' items')+', sent '+d+'.';document.getElementById('again').classList.remove('hide')}}catch(e){}})()</script>
 <script>{const h=location.hash;if(/^#(l|list|add|c|q)=/.test(h))location.replace('gear.html'+h)}</script>"""
+# ---------- starter lists: names as on the rate card; prices always come from the rate card ----------
+STARTERS = [
+ ('Music video', 'music video', "Sony FX6 Full Kit x1, Canon New FD Prime Set x1, Tilta Nucleus M II x1, Tilta Mirage Mattebox Full Kit x1, Vaxis Black Mist Set (95mm) x1, Sachtler Video 18SB Tripod x1, Nanlite 1200C x1, Nanlite PavoTube II 30C x4, C-stand x6, Jojen 1200W Water Haze Machine x1",
+  ['Sony FX6 Full Kit', 'Canon New FD Prime Set', 'Nanlite 1200C', 'Nanlite PavoTube II 30C'], ''),
+ ('TVC', 'TVC', "Blackmagic PYXIS 6K Full Kit x1, DZOFilm Arles Prime Set x1, Tilta Nucleus M II x1, Tilta Mirage Mattebox Full Kit x1, Sachtler Video 20P Tripod x1, Nanlux 1200B x1, Nanlite 720B x2, Parabolic Softbox 120 x1, 4x4 Floppy x4, 4x4 Panel with 216 Diffusion x2, C-stand x10, Seetec Playback (1 camera) x1",
+  ['Blackmagic PYXIS 6K Full Kit', 'DZOFilm Arles Prime Set', 'Nanlux 1200B', 'C-stand'], ''),
+ ('Film', 'film', "Sony FX6 Full Kit x1, NISI Athena Prime Set x1, Tilta Nucleus M x1, Tilta Mirage Mattebox Base Kit x1, Sachtler Ace XL II Tripod x1, Nanlite 500B x2, Nanlite PavoTube II 15C x2, 4x4 Floppy x2, C-stand x6, Sennheiser MKH 416 x1, TASCAM Portacapture X8 Recorder x1, Carbon Fiber Boom Pole x1",
+  ['Sony FX6 Full Kit', 'NISI Athena Prime Set', 'Nanlite 500B', 'Sennheiser MKH 416'], ''),
+ ('Student project', 'student', "Sony FX6 Full Kit x1, Sigma Art Zoom Set x1, Benro BV8 Tripod x1, Nanlite 300B x2, Lantern Softbox x1, C-stand x4, 5-in-1 Reflector, 80cm x1, Audio-Technica AT875R x1, TASCAM Portacapture X8 Recorder x1, Carbon Fiber Boom Pole x1",
+  ['Sony FX6 Full Kit', 'Sigma Art Zoom Set', 'Nanlite 300B', 'Audio-Technica AT875R'], "50% off equipment with a valid school ID. Tick I'm a student in your list."),
+]
+def _resolve(nm):
+    it = byname.get(nm)
+    if it and it['kind'] != 'crew': return it, 0
+    m = re.match(r'(.+?) \((.+)\)$', nm)          # "Seetec Playback (1 camera)" picks the option; "(95mm)" is only a size note
+    it = byname.get(m.group(1)) if m else None
+    if not it or it['kind'] == 'crew': return None, 0
+    if it['kind'] == 'matrix':
+        for j, (lab, _) in enumerate(it['rates']):
+            if lab.lower() == m.group(2).lower(): return it, j
+        return it, 0
+    return it, 0
+def _rate(it, o):
+    v = it['rates'][o][1] if it['kind'] == 'matrix' else it.get('rate', '')
+    return peso_n(v)
+def starter(spec):
+    got = []
+    for nm, q in re.findall(r'(.+?) x(\d+)(?:, |$)', spec):
+        it, o = _resolve(nm)
+        if it: got.append((it, o, int(q)))      # renamed or removed items are skipped
+    return got
+_codes = {}
+for _i in ITEMS: _codes.setdefault(hc(_i['name']), []).append(_i['name'])
+STARTER_TOTALS = {}
+def starter_card(label, key, spec, mains, note):
+    got = starter(spec)
+    if not got: return ''
+    total = sum(_rate(it, o) * q for it, o, q in got)
+    STARTER_TOTALS[key] = total
+    for it, o, q in got: assert len(_codes[hc(it['name'])]) == 1, it['name']
+    url = 'gear.html#l=' + '.'.join(hc(it['name']) + (f'*{q}' if q > 1 or o else '') + (f'-{o}' if o else '') for it, o, q in got) + '!st'
+    by_got = {it['name']: (it, o, q) for it, o, q in got}
+    shown = [by_got[n] for n in mains if n in by_got][:4] or got[:3]
+    lis = ''.join(f'<li>{esc(it["name"])}{f" ×{q}" if q > 1 else ""}</li>' for it, o, q in shown)
+    more = len(got) - len(shown)
+    if more > 0: lis += f'<li class="mut">Plus {more} more item{"s" if more != 1 else ""}</li>'
+    PIC = {'music video': 'Nanlite 1200C', 'TVC': 'Blackmagic PYXIS 6K Full Kit', 'film': 'NISI Athena Prime Set', 'student': 'Sony FX6 Full Kit'}
+    n0 = next((n for n in [PIC.get(key)] + [x[0]['name'] for x in shown] if n in by_got and n in PH), shown[0][0]['name'])
+    nt = f'<p class="t5 stnote">{esc(note)}</p>' if note else ''
+    return (f'<article class="stc"><div class="sth">{tile(n0, sizes="(max-width:640px) 88px, (max-width:1099px) 40vw, 22vw")}<div><h3 class="t3">{esc(label)}</h3>'
+            f'<p class="stp"><b>{peso(total)}</b> per day, gear only</p></div></div><ul class="stl">{lis}</ul>{nt}'
+            f'<a class="btn" href="{url}">Open {esc(key)} list</a></article>')
+starter_h = ''.join(starter_card(*a) for a in STARTERS)
+starter_sec = ('<section class="sx dk" id="starter" aria-labelledby="sth2"><div class="wrap"><h2 class="t2" id="sth2">Start with your shoot.</h2>'
+               '<p class="mut stsub">No tech req yet? Open a starter list, then change anything you like.</p>'
+               f'<div class="stg">{starter_h}</div><p class="t5 mut stn">These are starting points. We confirm availability, crew and your final price in your quote.</p></div></section>') if starter_h else ''
+print('starter totals', STARTER_TOTALS)
+
 HOME = head(HOME_TITLE, HOME_DESC, '', extra='<link rel="preload" as="image" href="photos/bumper-poster.jpg" fetchpriority="high"><script type="application/ld+json">' + json.dumps(LD, ensure_ascii=False) + '</script>') + '<style>' + HOME_CSS + '</style></head><body class="dk">\n' + G['nav_html']('', work=True) + f'''
 <main>
 <section class="dk film hero" aria-label="Arrowhead Cinepoint reel"><div class="reel"><video id="reel" muted loop playsinline preload="none" poster="photos/bumper-poster.jpg" aria-label="Arrowhead Cinepoint reel, no sound"></video></div>
 <div class="band"><div class="wrap"><div class="row"><h1 class="t1"><span>Camera, lighting</span> <span>and grip.</span> <span>Crew from us too.</span></h1>
-<div class="side"><p class="mut">Rent the full unit or just what you need, for films, commercials and music videos. Based in Caloocan City, Metro Manila.</p>
+<div class="side"><p class="mut">Rent the full unit or just what you need, for films, commercials and music videos. Pick-up in North Caloocan, Metro Manila.</p>
 <div class="acts"><a class="btn" href="#tech-req" id="hbtn">Paste your tech req</a><a class="lnk" href="gear.html">See gear and day rates</a></div>
 <button class="pause" id="pz" aria-pressed="false">Pause reel</button></div></div></div></div></section>
 <section class="dk hide" id="again" aria-label="Welcome back"><div class="wrap"><div><h2 class="t3" id="againh">Kumusta</h2><p class="mut" id="againt"></p></div><a class="btn" href="gear.html#reorder">Reorder your last list</a></div></section>
@@ -301,6 +359,8 @@ HOME = head(HOME_TITLE, HOME_DESC, '', extra='<link rel="preload" as="image" hre
 <button type="button" class="lnk wbtn" id="wall" aria-expanded="false" aria-controls="wmore" data-n="{WCOUNT}">See all {WCOUNT} projects</button><p class="t5 mut wlps">LPS: Lupon ng Pilipinong Sinematograpo</p></div></section>
 
 {tq_h}
+
+{starter_sec}
 
 <section class="sx dk film" id="productions"><div class="wrap"><h2 class="t2">Productions we work with</h2><p class="mut psub">Film, commercial and music video teams that rent from Arrowhead. Select a logo to visit their page.</p><div class="prods">{prods_h}</div></div></section>
 
@@ -314,13 +374,13 @@ HOME = head(HOME_TITLE, HOME_DESC, '', extra='<link rel="preload" as="image" hre
 <section class="sx nt dk"><div class="wrap"><h2 class="t2">Popular kits</h2><div class="kits">{kits_h}</div></div></section>
 
 <section class="sx nt dk" id="info"><div class="wrap"><div class="info">
-<div><h3 class="t3">How booking works</h3><ol><li>Build your list, or paste your tech req.</li><li>Send it on Messenger, Viber or WhatsApp.</li><li>We confirm and send your quote.</li><li>Pick up in North Caloocan, operator included.</li></ol></div>
+<div><h3 class="t3">How booking works</h3><ol><li>Build your list, or paste your tech req.</li><li>Add your shoot details and send your request.</li><li>We confirm and send your quote.</li><li>Pick up in North Caloocan, operator included.</li></ol></div>
 <div><h3 class="t3">For production companies</h3><ul><li>Company documents and BIR-registered invoices on request.</li><li>Rental agreement and billing statement per job.</li><li>Payment by BPI bank transfer.</li><li>Multi-day and package rates.</li></ul><a class="lnk" href="{MSG}">Request our company documents</a></div>
 <div><h3 class="t3">Students</h3><p>50% off equipment with a valid school ID.</p><a class="lnk" href="terms.html#students">Student rates</a></div></div></div></section>
 
-<section class="treq dk" id="treq" aria-label="Paste your tech req"><div class="wrap"><p class="t3 treqh">Have a list? We'll match it.</p><div class="acts"><a class="btn" href="gear.html#paste">Paste your tech req</a><a class="lnk" href="{MSG}">Or message us</a></div></div></section>
+<section class="treq dk" id="treq" aria-label="Paste your tech req"><div class="wrap"><p class="t3 treqh">Have a list? We'll match it.</p><div class="acts"><a class="btn" href="gear.html#paste">Paste your tech req</a><a class="lnk" href="{MSG}">Or message us</a></div><p class="treqc t4">Call or text <a href="tel:+639166876334">0916 687 6334</a></p><p class="t5 mut treqp">Pick-up only, North Caloocan. You can book your own courier.</p></div></section>
 </main>
-%%FOOT%%
+''' + G['foot_html']('', 'Arrowhead Cinepoint Audio Visual Rental · Pick-up in North Caloocan, Metro Manila · <a href="tel:+639166876334">Call or text 0916 687 6334</a>') + '''
 ''' + RET_JS + HOME_JS + '</body></html>'
 open(D + 'web/index.html', 'w').write(fill(HOME, HOME_TITLE, HOME_DESC, '', motion=False))
 
