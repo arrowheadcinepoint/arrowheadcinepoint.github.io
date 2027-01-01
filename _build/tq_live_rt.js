@@ -107,5 +107,6 @@ document.getElementById('tqgo').addEventListener('click',send);
 addEventListener('pageshow',e=>{if(e.persisted){const b=document.getElementById('tqgo');b.disabled=false;say('')}});
 
 window.TQL={submit(){clearTimeout(tmr);return run(LV.t.value,true).then(()=>{if(!LV.card.hidden)LV.card.scrollIntoView({block:'nearest',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})})},
-  input(){clearTimeout(tmr);return run(LV.t.value,false)}};
+  input(){clearTimeout(tmr);return run(LV.t.value,false)},
+  paste(){clearTimeout(tmr);return run(LV.t.value,true)}};
 if(LV.t.value.trim())run(LV.t.value,true);

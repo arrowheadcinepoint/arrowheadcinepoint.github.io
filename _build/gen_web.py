@@ -434,8 +434,8 @@ body.compact .fast:not(#hist){margin-top:6px;padding:6px 10px}body.compact .fast
 <div class="tot"><span>List rate per day<small id="totnote">Your quote is usually lower: package and multi-day discounts are applied.</small></span><span id="ctot">₱0</span></div>
 <label class="agree"><input type="checkbox" id="f_terms"> I have read and agree to the <a href="terms.html" target="_blank" rel="noopener">rental terms</a>.</label>
 <p class="privn">We use your details only to prepare and manage your rental. See our <a href="terms.html#privacy" target="_blank" rel="noopener">privacy notice</a>.</p>
-<button type="button" class="btn submitb" id="submitb">Next: choose how to send</button>
-<div class="sendopts hide" id="sendopts"><h4>Last step: how do you want to send it?</h4>
+<button type="button" class="btn submitb" id="submitb">Send request</button>
+<div class="sendopts hide" id="sendopts"><h4 id="sendh">Last step: how do you want to send it?</h4><p class="lead hide" id="sentnote">Arrowhead has your request and will confirm availability and your quote. Want a faster reply? Message us too.</p>
 <div class="optg"><button class="btn" id="sendm">Send to Arrowhead Messenger page</button>%%XSEND%%<button class="btn ghost" id="copyl">Copy list</button><button class="btn ghost" id="estb">Download estimate (PDF)</button></div>
 <p class="sendst" id="sendst" role="status" aria-live="polite"></p>
 <p class="lead">Messenger: we open our page with your list already typed in the chat box. Just tap send. If the box is empty, paste it (we copy it for you too). Copy list includes a short link that opens this same list, handy for sending to your team.</p></div>
@@ -683,7 +683,7 @@ function logReq(via){
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 function sendFail(via){setTimeout(()=>{const e=$('#sendst');e.className='sendst bad';e.textContent='Your request may not have reached us. Check your signal, then try again. ';
   const b=document.createElement('button');b.type='button';b.className='btn ghost again';b.textContent='Try again';
-  b.addEventListener('click',()=>{if(!ready())return;e.className='sendst';e.textContent='Sending…';logReq(via).then(ok=>{if(ok)setStatus(true,'Request sent')})});e.appendChild(b);e.scrollIntoView({block:'nearest'})},400)}
+  b.addEventListener('click',()=>{if(!ready())return;e.className='sendst';e.textContent='Sending…';logReq(via).then(ok=>{if(ok){setStatus(true,'Request sent');if(via==='Website')markSent()}})});e.appendChild(b);e.scrollIntoView({block:'nearest'})},400)}
 /* open the chat app once the request is out; with no signal, stay here so nothing is lost */
 function goChat(p,ms,url){Promise.all([Promise.race([p,wait(p.big?12000:ms)]),wait(ms)]).then(([ok])=>{if(ok!==false||navigator.onLine)location.href=url()})}
 function ready(){if(!cart.length){toast('Add some gear first');return false}if(!$('#f_terms').checked){toast('Please agree to the rental terms first');$('.agree').classList.add('need');$('#f_terms').focus();return false}$('.agree').classList.remove('need');if(!$('#f_name').value.trim()||!$('#f_tel').value.trim()){toast('Please add your name and contact number');($('#f_name').value.trim()?$('#f_tel'):$('#f_name')).focus();return false}if(($('#f_tel').value.match(/\\d/g)||[]).length<7){toast('Please check your contact number');$('#f_tel').focus();return false}if(!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test($('#f_email').value.trim())){toast('Please add a valid email. Your agreement is sent there');$('#f_email').focus();return false}if(!$('#f_date').value){toast(DRERR||'Please pick your shoot date',DRERR?4000:0);const di=document.querySelector('#drs input');if(di)di.focus();return false}if($('#f_inv').checked){if(!$('#f_bill').value.trim()){toast('Please add your company name for the invoice');$('#f_bill').focus();return false}if(!$('#f_baddr').value.trim()){toast('Please add your company address for the invoice');$('#f_baddr').focus();return false}if(($('#f_tin').value.match(/\\d/g)||[]).length<9){toast('Please check your TIN. It has at least 9 digits');$('#f_tin').focus();return false}}return true}
@@ -746,7 +746,13 @@ function estimate(){const w=window.open('','_blank');if(!w)return toast('Allow p
   <p class=mute>This is a list-rate estimate for budgeting, not a quote. Your actual quote is usually lower: package and multi-day discounts are applied. Rates are in Philippine Peso, per 14-hour shoot day. Subject to availability and our rental terms.</p>
   <button onclick="print()">Save as PDF / Print</button><script>setTimeout(()=>print(),400)<\\/script></body></html>`);w.document.close()}
 $('#estb').addEventListener('click',()=>{if(!cart.length)return toast('Add some gear first');estimate()});
-$('#submitb').addEventListener('click',()=>{if(!ready())return;const o=$('#sendopts');o.classList.remove('hide');o.scrollIntoView({behavior:'smooth',block:'nearest'})});
+function markSent(){$('#sendh').textContent='Request sent';$('#sentnote').classList.remove('hide');const B=$('#submitb');B.textContent='\u2713 Request sent';B.disabled=true;const o=$('#sendopts');o.classList.remove('hide');o.scrollIntoView({behavior:'smooth',block:'nearest'})}
+$('#submitb').addEventListener('click',async()=>{if(!ready())return;const B=$('#submitb'),o=$('#sendopts');
+  if(!REQ){o.classList.remove('hide');o.scrollIntoView({behavior:'smooth',block:'nearest'});return}
+  B.disabled=true;B.textContent='Sending\u2026';$('#sendst').className='sendst';$('#sendst').textContent='';
+  const ok=await logReq('Website');
+  if(ok===false){B.disabled=false;B.textContent='Send request';o.classList.remove('hide');$('#sendh').textContent='Not sent yet';return}
+  setStatus(true,'Request sent');markSent()});
 if($('#linkl'))$('#linkl').addEventListener('click',async e=>{const b=e.currentTarget;if(!cart.length)return toast('Add some gear first');const u=shareURL();if(navigator.share&&/Mobi/i.test(navigator.userAgent)){try{await navigator.share({title:'Arrowhead gear list',url:u});return}catch(e){}}{const ok=await copy(u);flash(b,ok,ok?'Share link copied':'Could not copy the link')}});
 const BADLINK='This list link did not work. Please ask for a new one',had=()=>listed().length>0;
 const sharedMsg=(old,lost)=>'Shared list loaded'+(old?' in place of your old one':'')+(lost?`. ${lost} ${lost===1?'item is':'items are'} no longer on our rate card`:'')+'. Add your details, then choose how to send it';
