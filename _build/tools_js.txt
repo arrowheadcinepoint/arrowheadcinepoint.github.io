@@ -6,7 +6,9 @@ function checks(){
   const cams=its.filter(it=>it.sec==='CAMERAS');
   if(cams.length&&!sec.has('LENSES')&&!cams.some(it=>/lens|mm\b|zoom/i.test(it.inc||'')))out.push({t:'You have a camera but no lens yet.',f:'lenses',fl:'Browse lenses'});
   const lights=its.filter(it=>it.sec==='LIGHTING');
-  if(lights.length&&!sec.has('STANDS AND GRIP')){const s=firstIn(['C-stand','Hi-roller Stand','Wind up stand']);out.push({t:'You have lights but no stands.',a:s,f:'stands-and-grip',fl:'Browse grip'})}
+  const heavy=lights.some(it=>/1200|720|500/.test(it.name)),safeStand=its.some(it=>/^(Hi-roller Stand|Combo Stand)$/.test(it.name));
+  if(lights.length&&!sec.has('STANDS AND GRIP')){const s=heavy?firstIn(['Hi-roller Stand','Combo Stand']):firstIn(['C-stand','Hi-roller Stand','Wind up stand']);out.push({t:'You have lights but no stands.'+(heavy?' Big lights need a Hi-roller or Combo stand.':''),a:s,f:'stands-and-grip',fl:'Browse grip'})}
+  else if(heavy&&!safeStand){out.push({t:'Big lights need a Hi-roller or Combo stand. A C-stand alone is not safe for them.',a:firstIn(['Hi-roller Stand','Combo Stand']),f:'stands-and-grip',fl:'Browse grip'})}
   if(lights.some(it=>/1200|720|500/.test(it.name))&&!sec.has('POWER')){out.push({t:'Big lights usually need a generator or power on location.',f:'power',fl:'Browse power'})}
   if(lights.length&&!have.has('Sandbag')&&ITEMS['Sandbag']&&sec.has('STANDS AND GRIP'))out.push({t:'Sandbags keep stands safe outdoors.',a:'Sandbag'});
   return out.slice(0,5)}
