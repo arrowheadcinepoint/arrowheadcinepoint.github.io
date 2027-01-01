@@ -1289,7 +1289,7 @@ function rowH(r,i){
   <span class="ra"><span class="qs" role="group" aria-label="Quantity for ${esc(r.raw)}"><button type="button" data-a="dec" data-i="${i}" aria-label="One fewer"${r.q<=1?' disabled':''}>−</button><output>${r.q}</output><button type="button" data-a="inc" data-i="${i}" aria-label="One more"${r.q>=99?' disabled':''}>+</button></span><button type="button" class="lnk" data-a="chg" data-i="${i}" aria-expanded="${!!r.open}">${r.open?'Close':(r.sel?'Change':'Choose')}</button><button type="button" class="lnk" data-a="rm" data-i="${i}" aria-label="Remove ${esc(r.raw)}">Remove</button></span>${panel}</li>`}
 
 function draw(){
-  const on=!!(TQ&&TQ.rows.length);LV.card.hidden=!on;LV.grid.classList.toggle('live',on);
+  const on=!!(TQ&&TQ.rows.length);LV.card.hidden=!on;LV.grid.classList.toggle('live',on);{const B=document.getElementById('tqb');if(B)B.textContent=on?'Match again':'Match my tech req'}
   if(!on){LV.list.innerHTML='';LV.skip.innerHTML='';return}
   const R=TQ.rows,cnt={exact:0,close:0,chose:0,ask:0,incl:0};let tot=0;
   for(const r of R){cnt[kindOf(r)]++;if(r.sel){const it=ITEMS[r.sel];if(it&&it.kind!=='exp')tot+=rateOf(r.sel)*Math.min(r.q,it.max||r.q);for(const p of r.parts)if(p.on&&ITEMS[p.name])tot+=rateOf(p.name)*partQ(r,p)}}
@@ -1321,9 +1321,8 @@ LV.skip.addEventListener('click',e=>{const b=e.target.closest('[data-a=back]');i
 LV.list.addEventListener('input',e=>{const t=e.target;if(!TQ||t.dataset.q==null)return;const i=+t.dataset.q,box=document.getElementById('tqr'+i);
   box.innerHTML=searchItems(t.value).map(n=>`<button type="button" class="alt" data-a="pick" data-i="${i}" data-n="${esc(n)}">${esc(n)}<small>${rateOf(n)?peso(rateOf(n)):''}</small></button>`).join('')||(t.value.trim()?'<span class="t5 mut">Nothing like that on our list. Arrowhead can still look for it.</span>':'')});
 
-/* typing and pasting */
-LV.t.addEventListener('input',()=>{clearTimeout(tmr);const v=LV.t.value;if(!v.trim()){run('',false);return}tmr=setTimeout(()=>run(v,false),450)});
-LV.t.addEventListener('paste',()=>setTimeout(()=>{clearTimeout(tmr);run(LV.t.value,true)},60));
+/* manual matching only: typing or pasting never matches; clearing the box clears the result */
+LV.t.addEventListener('input',()=>{if(!LV.t.value.trim())run('',false)});
 
 /* hand the checked list to the request step (this visit only) */
 function snap(){return {orig:TQ.orig,sheet:TQ.sheet,read:TQ.read,
@@ -1338,6 +1337,5 @@ addEventListener('pageshow',e=>{if(e.persisted){const b=document.getElementById(
 window.TQL={submit(){clearTimeout(tmr);return run(LV.t.value,true).then(()=>{if(!LV.card.hidden)LV.card.scrollIntoView({block:'nearest',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})})},
   input(){clearTimeout(tmr);return run(LV.t.value,false)},
   paste(){clearTimeout(tmr);return run(LV.t.value,true)}};
-if(LV.t.value.trim())run(LV.t.value,true);
 
 })();
