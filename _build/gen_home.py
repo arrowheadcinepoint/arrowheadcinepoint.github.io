@@ -191,7 +191,7 @@ WORK2 = {
 }
 # published credits: (director, production company); a blank stays off the card
 CREDITS = {1: ('Samantha Lee', ''), 2: ('ER Alviz', 'Equinox Manila'), 3: ('Judd Figuerres', 'FRAGMENT'),
- 5: ('Gio Puyat', 'Unitel Straight Shooters Media Inc.'), 6: ('Kiko Magundayao & Tristan Ortega', '79th Film Production'),
+ 5: ('Gio Puyat', ''), 6: ('Kiko Magundayao & Tristan Ortega', '79th Film Production'),
  7: ('Daniel Roxas', 'Pizza Box Productions'), 8: ('Daniel Roxas', 'Pizza Box Productions'),
  9: ('Jai Reyes', 'This Side Up Manila'), 10: ('Gio Puyat', 'Unitel Straight Shooters Media Inc.')}
 def _ar(n):   # each project keeps its own frame shape, nothing trimmed
