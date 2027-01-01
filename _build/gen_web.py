@@ -318,6 +318,7 @@ dialog{border:0;padding:0;border-radius:12px;background:var(--bg);color:var(--in
 .sendrow{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
 .agree{display:flex;gap:8px;align-items:flex-start;margin-top:14px;font-size:13.5px;font-weight:500}.agree input{width:20px;height:20px;flex:none;accent-color:var(--btn);margin-top:1px}.agree.need{color:#c0392b}
 .submitb{display:block;width:100%;margin-top:14px;min-height:52px;font-size:16px}
+.submitb.sent,.submitb.sent:disabled{background:#1e7e34;border-color:#1e7e34;color:#fff;opacity:1;cursor:default;transition:background-color .25s ease-out,border-color .25s ease-out}.sendopts.ok{border-color:#1e7e34;background:#f1f8f2}.sendopts.ok h4{color:#1e7e34;font-size:15px}@media (prefers-reduced-motion:no-preference){.sendopts.ok{animation:sentIn .28s cubic-bezier(.23,1,.32,1)}}@keyframes sentIn{from{opacity:0;transform:translateY(6px)}}
 .sendopts{margin-top:12px;border:1px solid var(--line);border-radius:10px;padding:14px}.optg .btn.done{background:#1e7e34;border-color:#1e7e34;color:#fff}.optg .btn.fail{border-color:#c0392b;color:#c0392b}.dev{display:inline-block;margin-top:6px;font-size:11.5px;opacity:.75}
 .skip{position:absolute;left:-999px;top:8px;background:#fff;color:#111;padding:10px 14px;border-radius:8px;z-index:9999;font-weight:600}.skip:focus{left:8px}
 .sendst{margin:10px 0 0;font-size:13.5px;font-weight:600;min-height:0}.sendst:empty{display:none}.sendst.ok{color:#1e7e34}.sendst.bad{color:#c0392b}
@@ -746,7 +747,7 @@ function estimate(){const w=window.open('','_blank');if(!w)return toast('Allow p
   <p class=mute>This is a list-rate estimate for budgeting, not a quote. Your actual quote is usually lower: package and multi-day discounts are applied. Rates are in Philippine Peso, per 14-hour shoot day. Subject to availability and our rental terms.</p>
   <button onclick="print()">Save as PDF / Print</button><script>setTimeout(()=>print(),400)<\\/script></body></html>`);w.document.close()}
 $('#estb').addEventListener('click',()=>{if(!cart.length)return toast('Add some gear first');estimate()});
-function markSent(){$('#sendh').textContent='Request sent';$('#sentnote').classList.remove('hide');const B=$('#submitb');B.textContent='\u2713 Request sent';B.disabled=true;const o=$('#sendopts');o.classList.remove('hide');o.scrollIntoView({behavior:'smooth',block:'nearest'})}
+function markSent(){$('#sendh').textContent='\u2713 Request sent';$('#sendopts').classList.add('ok');$('#sendm').classList.add('ghost');$('#sentnote').classList.remove('hide');const B=$('#submitb');B.textContent='\u2713 Request sent';B.classList.add('sent');B.disabled=true;const o=$('#sendopts');o.classList.remove('hide');o.scrollIntoView({behavior:'smooth',block:'nearest'})}
 $('#submitb').addEventListener('click',async()=>{if(!ready())return;const B=$('#submitb'),o=$('#sendopts');
   if(!REQ){o.classList.remove('hide');o.scrollIntoView({behavior:'smooth',block:'nearest'});return}
   B.disabled=true;B.textContent='Sending\u2026';$('#sendst').className='sendst';$('#sendst').textContent='';
