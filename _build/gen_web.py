@@ -685,14 +685,18 @@ function listText(){
 /* log each sent list to the Requests sheet (once per identical list) */
 const REQ=C.requests||'';
 function logReq(via){
-  saveHist();const done=Promise.resolve(true);if(!REQ)return done;const t=listText();let h=0;for(const ch of t)h=(h*31+ch.charCodeAt(0))|0;
-  if(store.get('ah_last',0)===h)return done;store.set('ah_last',h);
+  const done=Promise.resolve(true);if(!REQ){saveHist();return done}const t=listText();let h=0;for(const ch of t)h=(h*31+ch.charCodeAt(0))|0;
+  if(store.get('ah_last',0)===h){saveHist();return done}
   const {g,cr,ex}=parts();
   const d={hp:$('#f_hp').value,name:v('#f_name'),tel:v('#f_tel'),email:v('#f_email'),student:v('#f_student'),school:v('#f_school'),prod:v('#f_prod'),code:v('#f_code'),bill:$('#f_inv').checked?v('#f_bill'):'',baddr:$('#f_inv').checked?v('#f_baddr'):'',tin:$('#f_inv').checked?v('#f_tin'):'',date:v('#f_date'),days:days(),loc:v('#f_loc'),mode:'',addr:'',pay:v('#f_pay'),gear:g.join('\\n'),crew:cr.join('\\n'),exp:ex.join('\\n'),total:TOTAL,note:v('#f_note'),terms:$('#f_terms').checked,items:cart.map(x=>{const it=ITEMS[x.n],o=it.opts[x.o]||it.opts[0];return {n:x.n+(it.kind==='matrix'?' ('+o.l+')':''),q:x.q,k:it.kind,m:it.max||0,t:(x.t||'').trim()}}).concat((CREW||[]).map(c=>({n:c.n,q:c.q,k:'crew'}))),crewmode:CREWMODE,ranges:(Array.isArray(form.f_ranges)?form.f_ranges:[]).filter(r=>r[0]||r[1]),via,text:t+(typeof techReqLog==='function'?techReqLog():'')};
   /* browsers refuse to finish requests over 64 KB after leaving the page, so a big one is sent normally and we wait for it */
   const body=JSON.stringify(d),big=new Blob([body]).size>60000;
-  const p=Promise.race([fetch('https://ops.arrowheadcinepoint.com/api/request',{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body,keepalive:!big}).then(()=>true,()=>false),wait(25000).then(()=>false)])
-    .then(ok=>{if(!ok){if(store.get('ah_last',0)===h)store.set('ah_last',0);sendFail(via)}return ok});
+  /* a normal CORS request: the answer is read, so "sent" means the server said so (200 with a body that does not say error) */
+  const ctl=typeof AbortController==='function'?new AbortController():null;
+  const post=fetch('https://ops.arrowheadcinepoint.com/api/request',{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body,keepalive:!big,signal:ctl?ctl.signal:undefined})
+    .then(async r=>{if(r.status!==200)return false;const t=(await r.text().catch(()=>'')).trim();if(!t)return false;let j=null;try{j=JSON.parse(t)}catch(_){}return j&&typeof j==='object'?(j.ok!==false&&!j.error):true},()=>false);
+  const p=Promise.race([post,wait(25000).then(()=>{if(ctl)try{ctl.abort()}catch(_){}return false})])
+    .then(ok=>{if(ok){store.set('ah_last',h);saveHist()}else sendFail(via);return ok});
   p.big=big;return p;
 }
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
