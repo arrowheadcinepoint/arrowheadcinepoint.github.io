@@ -443,7 +443,7 @@ HOME = head(HOME_TITLE, HOME_DESC, '', extra='<link rel="preload" as="image" hre
 
 <section class="sx dk film" id="productions"><div class="wrap"><h2 class="t2">Productions we work with</h2><p class="mut psub">Film, commercial and music video teams that rent from Arrowhead. Select a logo to visit their page.</p><div class="prods">{prods_h}</div></div></section>
 
-<section class="aws dk film" aria-labelledby="awh"><div class="wrap"><h2 class="sro" id="awh">Awards and 2026 numbers</h2><ul class="awl"><li class="t2">Best Cinematographer, Cinemalaya 2026</li><li class="t2">Best Screenplay, FAMAS 2025</li><li class="t2">Film Ambassador of the Philippines, 2022</li></ul><p class="t4 mut awn">Arrowhead is led by cinematographer Adam Dumaguin.</p>
+<section class="aws dk film" aria-labelledby="awh"><div class="wrap"><h2 class="sro" id="awh">Arrowhead in numbers</h2>
 <ul class="qn" aria-label="Arrowhead in numbers"><li><b class="t3">132+</b><span class="t5 mut">full-unit production bookings in 2026</span></li><li><b class="t3">100+</b><span class="t5 mut">crew deployed every month</span></li><li><b class="t3">20</b><span class="t5 mut">shoots a month on average</span></li></ul></div></section>
 
 <section class="treq dk" id="treq" aria-labelledby="treqh"><div class="wrap"><h2 class="t3 treqh" id="treqh">Ready to build your list?</h2><div class="acts"><a class="btn" href="gear.html">See gear and day rates</a><a class="lnk" href="gear.html#paste">Or paste your tech req</a></div><p class="treqc t4"><a href="{MSG}">Message us</a> or call or text <a href="tel:+639166876334">0916 687 6334</a></p><p class="t5 mut treqp">Pick-up only, North Caloocan. You can book your own courier.</p></div></section>
