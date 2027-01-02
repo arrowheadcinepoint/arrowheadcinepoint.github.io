@@ -223,7 +223,7 @@ $('#padd').addEventListener('click',()=>{if(!TQ)return;let n=0;const close=[],as
 /* the home page hands over a list the client already checked: rebuild it, with every value checked again */
 function restoreTQ(s){
   if(!s||typeof s!=='object'||!Array.isArray(s.rows))return null;
-  const str=(v,n)=>clean(typeof v==='string'?v:'').slice(0,n),nm=v=>typeof v==='string'&&ITEMS[v]?v:null,int=(v,d)=>{v=Math.round(+v);return v>=1&&v<=99?v:d};
+  const str=(v,n)=>clean(typeof v==='string'?v:'').slice(0,n),nm=v=>typeof v==='string'&&ITEMS[v]?v:null,int=(v,d)=>{v=Math.round(+v);return v>=1&&v<=999?v:d};
   const rows=s.rows.slice(0,400).map(r=>{if(!r||typeof r!=='object')return null;const raw=str(r.raw,300).trim();if(!raw)return null;
     const q=int(r.q,1),a=r.auto&&typeof r.auto==='object'?r.auto:{},inc=r.inc&&typeof r.inc==='object'?{w:str(r.inc.w,80),n:nm(r.inc.n)}:null;
     return {raw,q,q0:int(r.q0,q),mark:str(r.mark,12)||'unsure',why:str(r.why,200),options:(Array.isArray(r.options)?r.options:[]).map(nm).filter(Boolean).slice(0,4),sel:nm(r.sel),
