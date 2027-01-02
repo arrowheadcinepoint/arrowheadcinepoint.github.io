@@ -150,7 +150,7 @@ a.prod:active img{opacity:.6}
 
 /* returning visitor and recently viewed (live features, new look) */
 #again .wrap{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 32px;padding-block:20px;border-bottom:1px solid var(--line)}
-#again p{margin:2px 0 0}
+#again p{margin:2px 0 0}#again .wrap>div{min-width:0;flex:1 1 240px}#again h2,#again p{overflow-wrap:anywhere}
 .rvg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(12px,1.6vw,24px)}
 .rvg .kitn{grid-column:auto}
 @media(max-width:760px){.rvg{grid-template-columns:1fr;gap:16px}}
