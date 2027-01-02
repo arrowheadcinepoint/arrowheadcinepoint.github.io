@@ -320,7 +320,7 @@ dialog{border:0;padding:0;border-radius:12px;background:var(--bg);color:var(--in
 .agree{display:flex;gap:8px;align-items:center;min-height:44px;margin-top:14px;font-size:13.5px;font-weight:500}.agree input{width:20px;height:20px;flex:none;accent-color:var(--btn);margin-top:1px}.agree.need{color:#c0392b}
 .submitb{display:block;width:100%;margin-top:14px;min-height:52px;font-size:16px}
 .submitb.sent,.submitb.sent:disabled{background:#1e7e34;border-color:#1e7e34;color:#fff;opacity:1;cursor:default;transition:background-color .25s ease-out,border-color .25s ease-out}.sendopts.ok{border-color:#1e7e34;background:#f1f8f2}.sendopts.ok h4{color:#1e7e34;font-size:15px}@media (prefers-reduced-motion:no-preference){.sendopts.ok{animation:sentIn .28s cubic-bezier(.23,1,.32,1)}}@keyframes sentIn{from{opacity:0;transform:translateY(6px)}}
-.sendopts{margin-top:12px;border:1px solid var(--line);border-radius:10px;padding:14px}.optg .btn.done{background:#1e7e34;border-color:#1e7e34;color:#fff}.optg .btn.fail{border-color:#c0392b;color:#c0392b}.dev{display:inline-block;margin-top:6px;font-size:11.5px;opacity:.75}
+.sendopts{margin-top:12px;border:1px solid var(--line);border-radius:10px;padding:14px}.tsbox{min-height:65px;margin:0 0 10px}.optg .btn.done{background:#1e7e34;border-color:#1e7e34;color:#fff}.optg .btn.fail{border-color:#c0392b;color:#c0392b}.dev{display:inline-block;margin-top:6px;font-size:11.5px;opacity:.75}
 .skip{position:absolute;left:-999px;top:8px;background:#fff;color:#111;padding:10px 14px;border-radius:8px;z-index:9999;font-weight:600}.skip:focus{left:8px}
 .sendst{margin:10px 0 0;font-size:13.5px;font-weight:600;min-height:0}.sendst:empty{display:none}.sendst.ok{color:#1e7e34}.sendst.bad{color:#c0392b}
 .asg{font-size:11.5px;font-weight:600;color:var(--mute);white-space:nowrap}.crewb{margin:14px 0 4px;border:1px solid var(--line);border-radius:10px;padding:12px 14px}.crewb h4{margin:0 0 8px;font-size:14px;font-weight:600}.crewb h4 small{display:block;font-weight:500;font-size:12px;opacity:.7;margin-top:2px}.seg{display:flex;gap:6px;margin:0 0 8px}.seg label{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;border:1px solid var(--line);border-radius:8px;padding:8px 6px;font-size:13px;font-weight:600;cursor:pointer}.seg label:has(input:checked){border-color:currentColor;background:rgba(0,0,0,.04)}.seg input{margin:0}.crl{margin:0!important}.crl li{grid-template-columns:1fr auto!important}.crl li{padding:7px 0!important}.crl .cq{font-weight:600;font-size:14px;white-space:nowrap}.crl .why{display:block;font-size:12px;opacity:.7;margin-top:2px}.crn{margin:8px 0 0;font-size:12.5px;opacity:.8}
@@ -459,6 +459,7 @@ body.compact .fast:not(#hist){margin-top:6px;padding:6px 10px}body.compact .fast
 <button type="button" class="btn submitb" id="submitb">Send request</button>
 <button type="button" class="btn ghost submitb hide" id="newproj">Start new project</button>
 <div class="sendopts hide" id="sendopts"><h4 id="sendh">Last step: how do you want to send it?</h4><p class="lead hide" id="sentnote">Your request is in. We will confirm availability and send your quote. This is not a confirmed booking yet. Want a faster reply? Message us on Messenger (optional).</p>
+<div class="tsbox" id="tsbox"></div>
 <div class="optg"><button class="btn" id="sendm">Also message us on Messenger (optional)</button>%%XSEND%%<button class="btn ghost" id="copyl">Copy list</button><button class="btn ghost" id="estb">Download estimate (PDF)</button></div>
 <p class="sendst" id="sendst" role="status" aria-live="polite"></p>
 <p class="lead">Messenger is optional. We open our page with your list already typed in the chat box. Just tap send. If the box is empty, paste it (we copy it for you too). Copy list includes a short link that opens this same list, handy for sending to your team.</p></div>
@@ -721,18 +722,28 @@ function logReq(via){
   const sig0=sigNow(),{g,cr,ex}=parts();
   const d={hp:$('#f_hp').value,name:v('#f_name'),tel:v('#f_tel'),email:v('#f_email'),student:v('#f_student'),school:v('#f_school'),prod:v('#f_prod'),code:v('#f_code'),bill:$('#f_inv').checked?v('#f_bill'):'',baddr:$('#f_inv').checked?v('#f_baddr'):'',tin:$('#f_inv').checked?v('#f_tin'):'',date:v('#f_date'),days:days(),loc:v('#f_loc'),mode:'',addr:'',pay:v('#f_pay'),gear:g.join('\\n'),crew:cr.join('\\n'),exp:ex.join('\\n'),total:peso(calc().day),tocheck:chkAll().map(x=>x.t+(x.w?' ('+x.w+')':'')).join('\\n'),note:v('#f_note'),terms:$('#f_terms').checked,items:cart.map(x=>{const it=ITEMS[x.n],o=it.opts[x.o]||it.opts[0];return {n:x.n+(it.kind==='matrix'?' ('+o.l+')':''),q:x.q,k:it.kind,m:it.max||0,t:(x.t||'').trim()}}).concat((CREW||[]).map(c=>({n:c.n,q:c.q,k:'crew'}))),crewmode:CREWMODE,ranges:(Array.isArray(form.f_ranges)?form.f_ranges:[]).filter(r=>r[0]||r[1]),via,text:t+(typeof techReqLog==='function'?techReqLog():'')};
   /* browsers refuse to finish requests over 64 KB after leaving the page, so a big one is sent normally and we wait for it */
-  const body=JSON.stringify(d),big=new Blob([body]).size>60000;
+  const big=new Blob([JSON.stringify(d)]).size>60000;
   /* a normal CORS request: the answer is read, so "sent" means any 2xx (Dispatch answers 204 with no body) unless a JSON body says ok:false or error */
+  const sendIt=tk=>{if(tk)d.cf_turnstile=tk;const body=JSON.stringify(d);
   const ctl=typeof AbortController==='function'?new AbortController():null;
   const post=fetch('https://ops.arrowheadcinepoint.com/api/request',{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body,keepalive:!big,signal:ctl?ctl.signal:undefined})
-    .then(async r=>{LASTFAIL='';if(r.ok){const t=(await r.text().catch(()=>'')).trim();if(!t)return true;let j=null;try{j=JSON.parse(t)}catch(_){}return j&&typeof j==='object'?(j.ok!==false&&!j.error):true}LASTFAIL=r.status===429?'rate':r.status===413?'big':'';return false},()=>{LASTFAIL='';return false});
-  const p=Promise.race([post,wait(25000).then(()=>{if(ctl)try{ctl.abort()}catch(_){}return false})])
-    .then(ok=>{if(ok){store.set('ah_last',h);saveHist();const ch=SENT&&sig0!==SENT.sig;SENT=SENT?{ref:SENT.ref,rev:ch?SENT.rev+1:SENT.rev,sig:sig0}:{ref:refCode(),rev:1,sig:sig0};store.set('ah_sent',SENT);syncSend();clearFail()}else sendFail(via);return ok});
+    .then(async r=>{LASTFAIL='';if(r.ok){const t=(await r.text().catch(()=>'')).trim();if(!t)return true;let j=null;try{j=JSON.parse(t)}catch(_){}return j&&typeof j==='object'?(j.ok!==false&&!j.error):true}LASTFAIL=r.status===429?'rate':r.status===413?'big':r.status===403?'check':'';return false},()=>{LASTFAIL='';return false});
+  return Promise.race([post,wait(25000).then(()=>{if(ctl)try{ctl.abort()}catch(_){}return false})])};
+  const p=tsToken().then(sendIt)
+    .then(ok=>{tsReset();if(ok){store.set('ah_last',h);saveHist();const ch=SENT&&sig0!==SENT.sig;SENT=SENT?{ref:SENT.ref,rev:ch?SENT.rev+1:SENT.rev,sig:sig0}:{ref:refCode(),rev:1,sig:sig0};store.set('ah_sent',SENT);syncSend();clearFail()}else sendFail(via);return ok});
   p.big=big;return p;
 }
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
+/* Cloudflare Turnstile: only the public site key lives here. It shows itself only when the visitor must tap. */
+let TSID=null,TSTOK='',TSDEAD=false;
+function tsRender(){if(TSID!==null||!window.turnstile||!$('#tsbox'))return;try{TSID=turnstile.render('#tsbox',{sitekey:'0x4AAAAAAHOGGH-h0_giAXVB',size:'flexible',theme:'auto',appearance:'interaction-only',callback:t=>{TSTOK=t},'expired-callback':()=>{TSTOK=''},'error-callback':()=>{TSTOK=''}})}catch(_){TSDEAD=true}}
+(function(){const sc=document.createElement('script');sc.src='https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';sc.async=true;sc.defer=true;sc.onload=tsRender;sc.onerror=()=>{TSDEAD=true};document.head.appendChild(sc)})();
+/* wait up to about 10 seconds for a token; with none, send anyway (the chat-app fallback still works) */
+async function tsToken(){for(let i=0;i<50&&!TSTOK&&!TSDEAD;i++){if(TSID===null)tsRender();await wait(200)}return TSTOK}
+/* a token works once: get a fresh one after every post */
+function tsReset(){TSTOK='';if(TSID!==null&&window.turnstile)try{turnstile.reset(TSID)}catch(_){}}
 let LASTFAIL='';
-const FAILMSG={rate:"We're getting a lot of requests right now. Your list is saved. Please message us on Messenger.",big:'This list is too long to send here. Please copy it and message us on Messenger.'};
+const FAILMSG={rate:"We're getting a lot of requests right now. Your list is saved. Please message us on Messenger.",big:'This list is too long to send here. Please copy it and message us on Messenger.',check:'Please complete the quick check above, then send again.'};
 /* failed state: message, Try again (solid), Messenger (outlined), then Copy list and Download estimate */
 function clearFail(){const o=$('#sendopts');if(!o||!o.classList.contains('fail'))return;o.classList.remove('fail');const m=$('#sendm');m.textContent='Also message us on Messenger (optional)';if(!SENT)m.classList.remove('ghost');if(!SENT)$('#sendh').textContent='Last step: how do you want to send it?'}
 function sendFail(via){const why=LASTFAIL;setTimeout(()=>{const o=$('#sendopts');o.classList.remove('hide','ok');o.classList.add('fail');$('#sendh').textContent='Not sent yet';const m=$('#sendm');m.textContent='Send it on Messenger instead';m.classList.add('ghost');
