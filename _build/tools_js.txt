@@ -6,10 +6,12 @@ function checks(){
   const cams=its.filter(it=>it.sec==='CAMERAS');
   if(cams.length&&!sec.has('LENSES')&&!cams.some(it=>/lens|mm\b|zoom/i.test(it.inc||'')))out.push({t:'You have a camera but no lens yet.',f:'lenses',fl:'Browse lenses'});
   const lights=its.filter(it=>it.sec==='LIGHTING');
-  const heavy=lights.some(it=>/1200|720|500/.test(it.name)),safeStand=its.some(it=>/^(Hi-roller Stand|Combo Stand)$/.test(it.name));
+  /* real wattage, not a number anywhere in the name: 500W and up needs a Hi-roller or Combo stand */
+  const wOf=it=>{if(!it||it.sec!=='LIGHTING')return 0;const m=it.name.match(/F(\d{3,4})B?i?\b/)||it.name.match(/\b(\d{3,4})[BCX]?\b/);return m?+m[1]:0};
+  const bigN=cart.reduce((a,x)=>a+(wOf(ITEMS[x.n])>=500?x.q:0),0),safeN=cart.reduce((a,x)=>a+(/^(Hi-roller Stand|Combo Stand)$/.test(x.n)?x.q:0),0),heavy=bigN>0;
   if(lights.length&&!sec.has('STANDS AND GRIP')){const s=heavy?firstIn(['Hi-roller Stand','Combo Stand']):firstIn(['C-stand','Hi-roller Stand','Wind up stand']);out.push({t:'You have lights but no stands.'+(heavy?' Big lights need a Hi-roller or Combo stand.':''),a:s,f:'stands-and-grip',fl:'Browse grip'})}
-  else if(heavy&&!safeStand){out.push({t:'Big lights need a Hi-roller or Combo stand. A C-stand alone is not safe for them.',a:firstIn(['Hi-roller Stand','Combo Stand']),f:'stands-and-grip',fl:'Browse grip'})}
-  if(lights.some(it=>/1200|720|500/.test(it.name))&&!sec.has('POWER')){out.push({t:'Big lights usually need a generator or power on location.',f:'power',fl:'Browse power'})}
+  else if(heavy&&safeN<bigN){out.push({t:safeN?'You have '+bigN+' big lights but '+safeN+' Hi-roller or Combo '+(safeN===1?'stand':'stands')+'. Each big light needs its own.':'Big lights need a Hi-roller or Combo stand. A C-stand alone is not safe for them.',a:firstIn(['Hi-roller Stand','Combo Stand']),f:'stands-and-grip',fl:'Browse grip'})}
+  if(heavy&&!sec.has('POWER')){out.push({t:'Big lights usually need a generator or power on location.',f:'power',fl:'Browse power'})}
   if(lights.length&&!have.has('Sandbag')&&ITEMS['Sandbag']&&sec.has('STANDS AND GRIP'))out.push({t:'Sandbags keep stands safe outdoors.',a:'Sandbag'});
   return out.slice(0,5)}
 function drawCheck(){const c=checks();$('#chk').classList.toggle('hide',!c.length);
@@ -65,8 +67,10 @@ function computeCrew(mode){
     else if(rs)put('Camera and RS3/4 Ronin Technician',1,'Builds and balances the RS gimbal');
     else if(its.some(o=>o.it.sec==='LENSES'))put('Caretaker',1,'Looks after the lenses');
     if(!pb&&!vtr&&has(/Monitor|Transmitter/i))put('Video Assist Operator (patch only)',1,'Patches the monitors and transmitters');
-    const big=has(/1200|720|F600Bi/i),bigF=has(/(12x12|20x20) (Butterfly|Tubular Frame)/i);
-    const mid=has(/Nanlite (500|300)|F22C|FL200R|MixPanel/i);
+    /* only items in the LIGHTING section count as lights: a 1200W haze machine is not a 1200-class light */
+    const wOf=it=>{if(!it||it.sec!=='LIGHTING')return 0;const m=it.name.match(/F(\d{3,4})B?i?\b/)||it.name.match(/\b(\d{3,4})[BCX]?\b/);return m?+m[1]:0};
+    const big=its.filter(o=>wOf(o.it)>=600).reduce((a,o)=>a+o.q,0),bigF=has(/(12x12|20x20) (Butterfly|Tubular Frame)/i);
+    const mid=its.filter(o=>o.it.sec==='LIGHTING'&&/Nanlite (500|300)|F22C|FL200R|MixPanel/i.test(o.n)).reduce((a,o)=>a+o.q,0);
     const small=its.filter(o=>o.it.sec==='LIGHTING').reduce((a,o)=>a+o.q,0)-big-mid;
     const st=has(/C-stand|Hi-roller|Wind-up|Combo Stand|8x8 Butterfly|10x10 Butterfly/i);
     let g=0,why='';

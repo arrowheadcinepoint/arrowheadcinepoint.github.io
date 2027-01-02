@@ -259,8 +259,10 @@ function computeCrew(cart,mode,away){
     else if(rs)put('Camera and RS3/4 Ronin Technician',1,'Builds and balances the RS gimbal');
     else if(its.some(o=>o.it.sec==='LENSES'))put('Caretaker',1,'Looks after the lenses');
     if(!pb&&!vtr&&has(/Monitor|Transmitter/i))put('Video Assist Operator (patch only)',1,'Patches the monitors and transmitters');
-    const big=has(/1200|720|F600Bi/i),bigF=has(/(12x12|20x20) (Butterfly|Tubular Frame)/i);
-    const mid=has(/Nanlite (500|300)|F22C|FL200R|MixPanel/i);
+    /* only items in the LIGHTING section count as lights: a 1200W haze machine is not a 1200-class light */
+    const wOf=it=>{if(!it||it.sec!=='LIGHTING')return 0;const m=it.name.match(/F(\d{3,4})B?i?\b/)||it.name.match(/\b(\d{3,4})[BCX]?\b/);return m?+m[1]:0};
+    const big=its.filter(o=>wOf(o.it)>=600).reduce((a,o)=>a+o.q,0),bigF=has(/(12x12|20x20) (Butterfly|Tubular Frame)/i);
+    const mid=its.filter(o=>o.it.sec==='LIGHTING'&&/Nanlite (500|300)|F22C|FL200R|MixPanel/i.test(o.n)).reduce((a,o)=>a+o.q,0);
     const small=its.filter(o=>o.it.sec==='LIGHTING').reduce((a,o)=>a+o.q,0)-big-mid;
     const st=has(/C-stand|Hi-roller|Wind-up|Combo Stand|8x8 Butterfly|10x10 Butterfly/i);
     let g=0,why='';
