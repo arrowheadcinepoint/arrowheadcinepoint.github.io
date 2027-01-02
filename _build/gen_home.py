@@ -353,14 +353,16 @@ HOME = head(HOME_TITLE, HOME_DESC, '', extra='<link rel="preload" as="image" hre
 <button class="pause" id="pz" aria-pressed="false">Pause reel</button></div></div></div></div></section>
 <section class="dk hide" id="again" aria-label="Welcome back"><div class="wrap"><div><h2 class="t3" id="againh">Kumusta</h2><p class="mut" id="againt"></p></div><a class="btn" href="gear.html#reorder">Reorder your last list</a></div></section>
 
-<section class="sx dk" id="work"><div class="wrap"><h2 class="t2 wh"><span>Great cinematographers.</span> <span>Full unit by Arrowhead.</span></h2><p class="mut wsub">Camera, lenses, lighting and grip, all from one rental house.</p>
-<div class="wctl"><button class="pause" id="wpz" aria-pressed="false">Pause clips</button><span class="t5 mut" id="whint"><span class="hd2">Hover over a project to play its clip.</span><span class="hm2">The clip nearest the middle of your screen plays.</span></span></div>
-<div class="wrows" id="wrows">{WFIRST}<div id="wmore" hidden>{WMORE}</div></div>
-<button type="button" class="lnk wbtn" id="wall" aria-expanded="false" aria-controls="wmore" data-n="{WCOUNT}">See all {WCOUNT} projects</button><p class="t5 mut wlps">LPS: Lupon ng Pilipinong Sinematograpo</p></div></section>
+<section class="sx nt dk hide" id="rvh"><div class="wrap"><h2 class="t2">Pick up where you left off</h2><div class="rvg" id="rvhg"></div></div></section>
 
 {tq_h}
 
 {starter_sec}
+
+<section class="sx dk" id="work"><div class="wrap"><h2 class="t2 wh"><span>Great cinematographers.</span> <span>Full unit by Arrowhead.</span></h2><p class="mut wsub">Camera, lenses, lighting and grip, all from one rental house.</p>
+<div class="wctl"><button class="pause" id="wpz" aria-pressed="false">Pause clips</button><span class="t5 mut" id="whint"><span class="hd2">Hover over a project to play its clip.</span><span class="hm2">The clip nearest the middle of your screen plays.</span></span></div>
+<div class="wrows" id="wrows">{WFIRST}<div id="wmore" hidden>{WMORE}</div></div>
+<button type="button" class="lnk wbtn" id="wall" aria-expanded="false" aria-controls="wmore" data-n="{WCOUNT}">See all {WCOUNT} projects</button><p class="t5 mut wlps">LPS: Lupon ng Pilipinong Sinematograpo</p></div></section>
 
 <section class="sx dk film" id="productions"><div class="wrap"><h2 class="t2">Productions we work with</h2><p class="mut psub">Film, commercial and music video teams that rent from Arrowhead. Select a logo to visit their page.</p><div class="prods">{prods_h}</div></div></section>
 
@@ -368,8 +370,6 @@ HOME = head(HOME_TITLE, HOME_DESC, '', extra='<link rel="preload" as="image" hre
 <ul class="qn" aria-label="Arrowhead in numbers"><li><b class="t3">132+</b><span class="t5 mut">full-unit production bookings in 2026</span></li><li><b class="t3">100+</b><span class="t5 mut">crew deployed every month</span></li><li><b class="t3">20</b><span class="t5 mut">shoots a month on average</span></li></ul></div></section>
 
 <section class="sx dk"><div class="wrap"><h2 class="t2">What we rent</h2><div class="cats">{cats_h}</div><p class="allc"><a class="lnk" href="gear.html">All {len(SECS)} categories: {n_items} items and {n_crew} crew roles</a></p></div></section>
-
-<section class="sx nt dk hide" id="rvh"><div class="wrap"><h2 class="t2">Pick up where you left off</h2><div class="rvg" id="rvhg"></div></div></section>
 
 <section class="sx nt dk"><div class="wrap"><h2 class="t2">Popular kits</h2><div class="kits">{kits_h}</div></div></section>
 
