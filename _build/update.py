@@ -32,6 +32,13 @@ else:
         print('%s did not look like the price list, trying the next source.' % url)
 if not rows or not good(rows):
     sys.exit('No price list could be read; keeping the last good prices, not rebuilding.')
+# Wording kept on the website whichever source the price list came from (Dispatch is the master and is not changed from here)
+_FIX = [('Overtime is \u20b1200 per hour,', 'Overtime is \u20b1200 per person per hour,'),
+        ('add your dates, then send it to our Messenger page.', 'add your dates, then tap Send request.')]
+def _fx(t):
+    for a, b in _FIX: t = t.replace(a, b)
+    return t
+rows = [[_fx(c) for c in r] for r in rows]
 fp = os.path.join(B, 'feed.json')
 old = json.load(open(fp)) if os.path.exists(fp) else None
 if old == rows and os.environ.get('FORCE') != '1':
@@ -48,7 +55,7 @@ if os.path.islink(web) or os.path.isfile(web): os.remove(web)
 shutil.rmtree(web, ignore_errors=True)
 os.makedirs(os.path.join(web, 'gear'))
 os.symlink(os.path.join(ROOT, 'photos'), os.path.join(web, 'photos'))
-for f in ('og.png', 'favicon.png', 'apple-touch-icon.png'):
+for f in ('og-pick-gear-online.png', 'favicon.png', 'apple-touch-icon.png'):
     if os.path.exists(os.path.join(ROOT, f)): shutil.copy(os.path.join(ROOT, f), web)
 subprocess.check_call([sys.executable, os.path.join(B, 'gen_home.py')], env=dict(os.environ, AH_DIR=B + '/'))
 

@@ -113,7 +113,7 @@ n_items = len([i for i in ITEMS if i['kind'] != 'crew'])
 n_crew = len([i for i in ITEMS if i['kind'] == 'crew'])
 LD = {"@context": "https://schema.org", "@type": "LocalBusiness", "name": "Arrowhead Cinepoint Audio Visual Rental",
       "description": "Camera, lens, lighting, grip, car rig and crew rental for film, TV commercials and music videos in Metro Manila.",
-      "url": SITE, "image": SITE + "og.png", "priceRange": "₱₱",
+      "url": SITE, "image": SITE + "og-pick-gear-online.png", "priceRange": "₱₱",
       "address": {"@type": "PostalAddress", "streetAddress": "B7 L30, Topaz Street, Soldier Hills III", "addressLocality": "Caloocan City", "addressRegion": "Metro Manila", "addressCountry": "PH"},
       "telephone": "+639166876334", "email": "adam@arrowheadcinepoint.com", "areaServed": "Metro Manila", "sameAs": [CONTACT['facebook']]}
 CL = json.load(open(D + 'clients.json'))
@@ -267,7 +267,7 @@ tq_h = ('<section class="tqs dk" id="tech-req" aria-labelledby="tqh"><div class=
         '<p class="t5 mut" id="tqhelp">Paste your list, cells from Excel or Google Sheets, or a Google Sheets link.</p>'
         '<textarea id="tqt" autocomplete="off" spellcheck="false" aria-describedby="tqhelp tqs" placeholder="2 x Sony FX6&#10;Nanlite 1200C&#10;C-stands x4"></textarea>'
         '<div class="tqact"><button class="btn" type="submit" id="tqb">Match my tech req</button>' + ('<button type="button" class="lnk" id="tqu">Use the sample list</button>' if sample_ok else '') + '</div>'
-        '<p class="pst" id="tqs" role="status"></p></form>' + '<div class="tqsam open tqlive" id="tqlive" role="group" aria-labelledby="tqll" hidden><div class="sh"><b class="t5" id="tqll">Your result</b><span class="t5 mut" id="tqlc"></span></div><p class="tqsn t5" id="tqsn" hidden><b>Just an example.</b> These lines are made up. Paste your own tech req in the box to see your kit.</p><ol class="sl" id="tql"></ol><div id="tqsk"></div><div class="sum"><span class="t4" id="tqls"></span><b id="tqlt"></b></div><p class="t5 mut fine">List rate per day. Arrowhead will confirm availability and your final quote.</p><div class="tqsend"><button type="button" class="btn" id="tqown" hidden>Paste your own tech req</button><button type="button" class="btn" id="tqgo">Continue</button><span class="t5 mut" id="tqhint">Next: your dates and contact details. Nothing is sent yet.</span></div></div></div></div></section>')
+        '<p class="t5 mut" id="tqai">We may use our matching service to read lines we don\'t recognize. Please leave out personal details.</p><p class="pst" id="tqs" role="status"></p></form>' + '<div class="tqsam open tqlive" id="tqlive" role="group" aria-labelledby="tqll" hidden><div class="sh"><b class="t5" id="tqll">Your result</b><span class="t5 mut" id="tqlc"></span></div><p class="tqsn t5" id="tqsn" hidden><b>Just an example.</b> These lines are made up. Paste your own tech req in the box to see your kit.</p><ol class="sl" id="tql"></ol><div id="tqsk"></div><div class="sum"><span class="t4" id="tqls"></span><b id="tqlt"></b></div><p class="t5 mut fine">List rate per day. Arrowhead will confirm availability and your final quote.</p><div class="tqsend"><button type="button" class="btn" id="tqown" hidden>Paste your own tech req</button><button type="button" class="btn" id="tqgo">Continue</button><span class="t5 mut" id="tqhint">Next: your dates and contact details. Your request is not sent yet.</span></div></div></div></div></section>')
 
 
 # the matching engine for the home page loads only when someone taps the box: one file, built from the same sources as the gear page
@@ -416,7 +416,7 @@ HOME = head(HOME_TITLE, HOME_DESC, '', extra='<link rel="preload" as="image" hre
 <main>
 <section class="dk film hero" aria-label="Arrowhead Cinepoint reel"><div class="reel"><video id="reel" muted loop playsinline preload="none" poster="photos/bumper-poster.jpg" aria-label="Arrowhead Cinepoint reel, no sound"></video></div>
 <div class="band"><div class="wrap"><div class="row"><h1 class="t1"><span>Camera, lighting</span> <span>and grip.</span> <span>Crew from us too.</span></h1>
-<div class="side"><p class="mut">Rent the full unit or just what you need, for films, commercials and music videos. Pick-up in North Caloocan, Metro Manila.</p>
+<div class="side"><p class="mut">Pick your gear online, see the total, and send your request. Rent the full unit or just what you need, for films, commercials and music videos. Pick-up in North Caloocan, Metro Manila.</p>
 {HRATES}
 <div class="acts"><a class="btn" href="gear.html">See gear and day rates</a><a class="lnk" href="#tech-req" id="hbtn">Or paste your tech req</a></div>
 <button class="pause" id="pz" aria-pressed="false">Pause reel</button></div></div></div></div></section>
@@ -543,7 +543,7 @@ for it in ITEMS:
         _r = it['rates'][0][1] if it['kind'] == 'matrix' else it.get('rate', '')
         _rate = (('from ' if it['kind'] == 'matrix' else '') + peso(_r)) if _r else ''
         og_card(n, _rate, 'per 14-hour shoot day', _src, D + f'web/photos/og/{s}.jpg')
-        _h = _h.replace(SITE + 'og.png', SITE + f'photos/og/{s}.jpg')
+        _h = _h.replace(SITE + 'og-pick-gear-online.png', SITE + f'photos/og/{s}.jpg')
     open(D + f'web/gear/{s}.html', 'w').write(_h)
     pages.append(f'gear/{s}.html')
 

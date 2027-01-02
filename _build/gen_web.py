@@ -75,8 +75,8 @@ HEAD = '''<!DOCTYPE html>
 <meta property="og:type" content="website"><meta property="og:url" content="%%CANON%%">
 <meta property="og:title" content="%%TITLE%%">
 <meta property="og:description" content="%%DESC%%">
-<meta property="og:image" content="%%SITE%%og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
-<meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="%%SITE%%og.png">
+<meta property="og:image" content="%%SITE%%og-pick-gear-online.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="%%SITE%%og-pick-gear-online.png">
 <link rel="icon" type="image/png" href="favicon.png"><link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="theme-color" content="#0d0d0c">
 <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "8709c9610224441c908a0f5c5b42455d"}'></script>
@@ -218,7 +218,7 @@ body.compact .sec{contain-intrinsic-size:auto calc(var(--n,6)*51px + 110px)}body
 <section class="wrap" id="tools">
 <p class="notes1">Rates updated %%UPDATED%% · ₱ per 14-hour day · <a href="students.html">Students 50% off</a></p>
 <details class="guide" aria-label="How to read this list"><summary><span id="ghead">How this works</span></summary><ul id="guide"></ul></details>
-<section class="fast" aria-label="Quick start"><div><b>Got a tech req?</b> <span class="fx">Paste it, or a Google Sheets link, and we match it to our gear.</span></div><button type="button" class="btn" id="pasteb2">Paste tech req</button></section>
+<section class="fast" aria-label="Quick start"><div><b>Got a tech req?</b> <span class="fx">Paste it, or a Google Sheets link, and we match it to our gear.</span></div><button type="button" class="btn ghost" id="pasteb2">Paste tech req</button></section>
 <section class="fast hide" id="hist" aria-label="Your recent lists"><div><b>Renting again?</b> Start from a list you sent before.</div><div id="histl" class="histl"></div></section>
 <div class="cgrid" id="cgrid" hidden></div>
 </section>
@@ -469,6 +469,7 @@ body.compact .fast:not(#hist){margin-top:6px;padding:6px 10px}body.compact .fast
 <label class="sr-only" for="pastet">Your tech req, or a Google Sheets link</label><textarea id="pastet" rows="8" placeholder="TECH REQ&#10;CAMERA DEPT&#10;2x Sony FX6&#10;DZOFilm Arles primes&#10;G&amp;E&#10;2x Nanlite 500C&#10;4 C-stands&#10;Haze machine"></textarea>
 <p class="phint">Using a Google Sheet? Set it to Anyone with the link can view, open the tab with your gear list, then paste its link.</p>
 <div class="sendrow"><button type="button" class="btn" id="pmatch">Match my list</button></div>
+<p class="phint" id="pai">We may use our matching service to read lines we don't recognize. Please leave out personal details.</p>
 <div id="pst" class="pst" role="status" aria-live="polite"></div>
 <div id="pres"></div>
 <div class="sendrow"><button type="button" class="btn hide" id="padd">Add to my list</button></div>
@@ -838,14 +839,14 @@ function estimate(){const w=window.open('','_blank');if(!w)return toast('Allow p
   drawCrew();if(CREW.length){rows+=`<tr class=grp><td colspan=4><b>Tentative crew</b> <span class=mute>(we assign the crew; final crew is confirmed in your quote)</span></td></tr>`;for(const c of CREW){const p=(ITEMS[c.n].opts[0]||{}).p||0;cr+=p*c.q;rows+=`<tr><td>${esc(c.n)}</td><td class=n>${c.q}</td><td class=n>${peso(p)}</td><td class=n>${peso(p*c.q)}</td></tr>`}}
   const C=calc();
   const lg=(document.querySelector('.plate img')||{}).src||'',ref=cart.length?refCode():'',dt=new Date().toLocaleDateString('en-PH',{year:'numeric',month:'long',day:'numeric'});
-  const meta=[[ 'Prepared for',esc(v('#f_name'))],['Production',esc(v('#f_prod'))],['Shoot date',esc(v('#f_date'))],['Shoot days',String(d)]].filter(m=>m[1]).map(m=>`<div><span>${m[0]}</span><b>${m[1]}</b></div>`).join('');
+  const meta=[[ 'Prepared for',esc(v('#f_name'))],['Production',esc(v('#f_prod'))],['Shoot date',esc(v('#f_date'))],['Shoot days',String(d)],['Shoot location',esc(v('#f_loc'))],['Notes',esc(v('#f_note'))]].filter(m=>m[1]).map(m=>`<div${m[0]==='Notes'?' class=wide':''}><span>${m[0]}</span><b>${m[1]}</b></div>`).join('');
   w.document.write(`<!doctype html><html lang=en><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Arrowhead estimate${ref?' '+ref:''}</title><style>
 @page{size:A4;margin:16mm 14mm}*{box-sizing:border-box}
 body{font:13px/1.5 "Avenir Next",Avenir,"Helvetica Neue",Arial,sans-serif;color:#161614;max-width:780px;margin:32px auto;padding:0 24px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .top{display:flex;justify-content:space-between;align-items:flex-start;gap:24px;padding-bottom:18px;border-bottom:2px solid #161614}
-.brand{display:flex;gap:14px;align-items:center}.brand img{width:56px;height:56px;object-fit:contain;background:#0d0d0c;border-radius:6px;padding:7px}.brand b{display:block;font-size:15px;line-height:1.25}.brand span{color:#66655f;font-size:12px}
+.brand{display:flex;gap:14px;align-items:center}.brand img{width:56px;height:56px;object-fit:contain;background:#0d0d0c;border-radius:6px;padding:7px}.brand b{display:block;font-size:15px;line-height:1.25}.brand span{display:block;color:#66655f;font-size:12px}
 .doc{text-align:right}.doc h1{margin:0;font-size:22px;font-weight:600;letter-spacing:-.01em}.doc span{display:block;color:#66655f;font-size:12px;margin-top:2px}
-.meta{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px 24px;padding:18px 0;border-bottom:1px solid #d8d6cf}.meta span{display:block;color:#66655f;font-size:11.5px}.meta b{font-weight:600;font-size:13.5px}
+.meta{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px 24px;padding:18px 0;border-bottom:1px solid #d8d6cf}.meta span{display:block;color:#66655f;font-size:11.5px}.meta b{font-weight:600;font-size:13.5px}.meta .wide{grid-column:1/-1}.meta .wide b{font-weight:400;white-space:pre-wrap;overflow-wrap:anywhere}
 table.items{width:100%;border-collapse:collapse;margin-top:6px}table.items thead{display:table-header-group}
 .items th{font-size:11.5px;font-weight:600;color:#66655f;text-align:left;padding:14px 6px 8px;border-bottom:1px solid #161614}
 .items td{padding:9px 6px;border-bottom:1px solid #e6e4de;vertical-align:top}.items tr{break-inside:avoid}.items tr.grp td{background:#f3f2ee;border-bottom:1px solid #e6e4de;padding:8px 6px;font-size:12px}
@@ -856,12 +857,12 @@ table.items{width:100%;border-collapse:collapse;margin-top:6px}table.items thead
 .foot{margin-top:28px;padding-top:12px;border-top:1px solid #d8d6cf;color:#66655f;font-size:11.5px;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
 .pb{margin:24px 0 0;padding:12px 22px;font:inherit;font-weight:600;background:#161614;color:#fff;border:0;border-radius:3px;cursor:pointer}
 @media print{.pb{display:none}body{margin:0;padding:0;max-width:none}}</style></head><body>
-  <div class=top><div class=brand>${lg?`<img src="${lg}" alt="">`:''}<div><b>Arrowhead Cinepoint</b><span>Audio Visual Rental · North Caloocan, Metro Manila</span></div></div>
+  <div class=top><div class=brand>${lg?`<img src="${lg}" alt="">`:''}<div><b>Arrowhead Cinepoint</b><span>Audio Visual Rental</span><span>B7 L30, Topaz Street, Soldier Hills III, Caloocan City, Philippines</span><span>0916 687 6334 · adam@arrowheadcinepoint.com</span></div></div>
   <div class=doc><h1>Rental estimate</h1><span>${dt}</span>${ref?`<span>Reference ${ref}</span>`:''}</div></div>
   ${meta?`<div class=meta>${meta}</div>`:''}
   <table class=items><thead><tr><th>Item</th><th class=n>Qty</th><th class=n>Rate per day</th><th class=n>Amount per day</th></tr></thead><tbody>${rows}</tbody></table>
-  <div class=sum>${sumRows(C).map(r=>`<div${r[2]?' class=tot':r[3]?' class=exn':''}><span>${r[0]}</span><span>${r[1]}</span></div>`).join('')}${C.ex.length?`<div class=exn><span>Expendables, billed as used</span><span>not in total</span></div>`:''}</div>
-  ${(()=>{const ck=chkAll(C);return ck.length?`<table class=items chkt><thead><tr><th colspan=2>For Arrowhead to check, not priced</th></tr></thead><tbody>${ck.map(x=>`<tr><td>${esc(x.t)}</td><td class=n><span class=mute>${esc(x.w||'')}</span></td></tr>`).join('')}</tbody></table>`:''})()}
+  <div class=sum>${sumRows(C).map(r=>`<div${r[2]?' class=tot':r[3]?' class=exn':''}><span>${r[0]}</span><span>${r[1]}</span></div>`).join('')}${C.ex.length?`<div class=exn><span>Expendables,&#32;billed as used</span><span>not in total</span></div>`:''}</div>
+  ${(()=>{const ck=chkAll(C);return ck.length?`<table class=items chkt><thead><tr><th colspan=2>For Arrowhead to check,&#32;not priced</th></tr></thead><tbody>${ck.map(x=>`<tr><td>${esc(x.t)}</td><td class=n><span class=mute>${esc(x.w||'')}</span></td></tr>`).join('')}</tbody></table>`:''})()}
   <div class=note><b>This is an estimate, not a quote.</b> It shows list rates per 14-hour shoot day, in Philippine Peso, so you can plan a budget. Arrowhead will confirm availability and send your final quote, which is usually lower because package discounts are applied. Subject to our rental terms.</div>
   <div class=foot><span>Arrowhead Cinepoint Audio Visual Rental</span><span>arrowheadcinepoint.com</span></div>
   <button class=pb onclick="print()">Save as PDF / Print</button><script>setTimeout(()=>print(),500)<\\/script></body></html>`);w.document.close()}
@@ -1046,7 +1047,7 @@ TERMS = HEAD + '''<style>
 <li><b>Once you confirm a booking.</b> We ask for your payment method and any billing details we still need.</li>
 <li><b>Saved on your device.</b> Your gear list and the details you type are saved in your browser so you can reorder faster. Clear this site's data in your browser to remove them.</li>
 <li><b>Why.</b> To prepare your quote, rental agreement and billing statement, check gear availability, assign crew, contact you about your booking, and issue official receipts and BIR forms.</li>
-<li><b>Visit statistics.</b> We count page views with Cloudflare Web Analytics. It sets no cookies and does not track you across sites.</li>\n<li><b>Who sees it.</b> Only the Arrowhead team handling your booking (owner, operations and equipment custodian). It is stored in our Google Workspace files and email. We do not sell or share it with anyone else, except our accountant or the government when the law requires it.</li>
+<li><b>Matching service.</b> When you paste a list, we may use our matching service to read lines we don't recognize. Only those lines are sent to it. Please leave out personal details.</li>\n<li><b>Visit statistics.</b> We count page views with Cloudflare Web Analytics. It sets no cookies and does not track you across sites.</li>\n<li><b>Who sees it.</b> Only the Arrowhead team handling your booking (owner, operations and equipment custodian). It is stored in our own booking system and in our Google Workspace files and email. We do not sell or share it with anyone else, except our accountant or the government when the law requires it.</li>
 <li><b>How long.</b> For as long as your booking and billing are open, then only as long as tax and accounting rules require.</li>
 <li><b>Your rights.</b> You can ask what we hold about you, ask us to correct it, or ask us to delete it when we no longer need it for your booking or the law. You can also file a complaint with the National Privacy Commission.</li>
 <li><b>Contact.</b> Our data protection contact is Adam Dumaguin, owner, at Arrowhead Cinepoint Audio Visual Rental, B7 L30, Topaz Street, Soldier Hills III, Caloocan City, Philippines. Email <a href="mailto:adam@arrowheadcinepoint.com">adam@arrowheadcinepoint.com</a>, or message us on <a href="%%MSG%%">Messenger</a>, Viber or WhatsApp at 0916 687 6334.</li>
@@ -1148,7 +1149,10 @@ def nav_html(path, work=False):
     ca = lambda k: ' aria-current="page"' if k == cur else ''
     items = ([('#work', 'Work', '')] if work else []) + [(p + 'gear.html', 'Gear and rates', 'gear'), (p + 'terms.html', 'Terms and student rates', 'terms'), (p + 'faq.html', 'FAQ', 'faq'), ('%%MSG%%', 'Message us', '')]
     desk = ''.join(f'<a href="{h}"{ca(k) if k else ""}>{t}</a>' for h, t, k in items)
-    drw = ('<a href="' + ('#tech-req' if work else p + 'gear.html#paste') + '" data-paste="1">Paste your tech req</a>') + ''.join(f'<a href="{h}"{ca(k) if k else ""}>{t}</a>' for h, t, k in items)
+    _paste = '<a href="' + ('#tech-req' if work else p + 'gear.html#paste') + '" data-paste="1">Paste your tech req</a>'
+    _li = lambda h, t, k: f'<a href="{h}"{ca(k) if k else ""}>{t}</a>'
+    # phone menu: Gear and rates first, then the tech req paste, then the rest
+    drw = ''.join(_li(*i) for i in items if i[2] == 'gear') + _paste + ''.join(_li(*i) for i in items if i[2] != 'gear')
     return (f'<header class="ah"><div class="wrap"><a class="home" href="{p or "./"}"><img src="%%LOGO%%" alt="" width="34" height="31"><span>Arrowhead Cinepoint</span></a>'
             f'<nav aria-label="Main">{desk}</nav><button class="mbtn" id="mb" aria-expanded="false" aria-controls="dr">Menu</button></div></header>'
             f'<div class="scrim" id="sc"></div><div class="drawer" id="dr" role="dialog" aria-modal="true" aria-label="Menu"><button class="mbtn x" id="mx">Close</button>{drw}</div>{MENU_JS}')
