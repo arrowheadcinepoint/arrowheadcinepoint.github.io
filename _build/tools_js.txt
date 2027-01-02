@@ -90,8 +90,16 @@ function computeCrew(mode){
   const ORD=['Head Crew','Camera','Ronin','Video','Grip','Dolly','Jib','Maxi','Car R','Generator','Caretaker'];const oi=n=>{const i=ORD.findIndex(k=>n.startsWith(k));return i<0?99:i};
   return R.filter(r=>ITEMS[r.n]).sort((x,y)=>oi(x.n)-oi(y.n));
 }
+/* small orders only: the tick box appears if nothing in the list always goes out with its operator */
+const GOTXT='Gear only: \u20b1400 per day, if Arrowhead approves.',GOFLAG="CLIENT ASKS: EQUIPMENT ONLY, NEEDS ADAM'S APPROVAL";
+const OPGEAR=/Ronin 2|Jimmy Jib|Maxi Stand|Doorway Dolly|Playback|VTR Rack|KVA Generator|MotoCrane|Hard Rig|Hydra|Mamba/i;
+function wOfIt(it){if(!it||it.sec!=='LIGHTING')return 0;const m=it.name.match(/F(\d{3,4})B?i?\b/)||it.name.match(/\b(\d{3,4})[BCX]?\b/);return m?+m[1]:0}
+function gearOnlyOk(){const its=cart.map(x=>({it:ITEMS[x.n],n:x.n})).filter(o=>o.it&&o.it.kind!=='crew'&&o.it.kind!=='exp');
+  return its.length>0&&!its.some(o=>o.it.sec==='CAMERAS'||o.it.sec==='VEHICLE RIGS'||OPGEAR.test(o.n)||wOfIt(o.it)>=500)}
+function goOn(){return !!$('#f_gearonly').checked&&gearOnlyOk()}
 function drawCrew(){
   CREW=cart.length?computeCrew(CREWMODE||'gear'):[];
+  {const ok=gearOnlyOk(),cb=$('#f_gearonly');if(!ok&&cb.checked){cb.checked=false;form.f_gearonly=false;store.set('ah_form',form)}$('#gow').classList.toggle('hide',!ok);$('#gon').classList.toggle('hide',!(ok&&cb.checked))}
   const box=$('#crewb');box.classList.toggle('hide',!cart.length);
   for(const r of document.querySelectorAll('input[name=cm]'))r.checked=r.value===CREWMODE;
   let t=0;

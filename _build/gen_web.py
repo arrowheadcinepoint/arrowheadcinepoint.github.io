@@ -296,7 +296,7 @@ dialog{border:0;padding:0;border-radius:12px;background:var(--bg);color:var(--in
 .cdel{position:absolute;top:0;right:0;bottom:0;width:88px;border:0;background:#c0392b;color:#fff;font:inherit;font-size:15px;font-weight:600;cursor:pointer;z-index:0}
 .cl li.ci.sw .cis,.editing .cl li.ci .cis{transform:translateX(-88px)}
 .cbar{position:sticky;bottom:0;display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 -20px;padding:12px 20px calc(12px + env(safe-area-inset-bottom));background:var(--bg);border-top:1px solid var(--line);z-index:3}
-.cbt{display:flex;flex-direction:column;line-height:1.2}.cbt small{font-size:12px;color:var(--mute)}.cbt b{font-size:20px}.cbt .cbn{font-size:11px}.cbs{display:flex;align-items:center;gap:8px;min-height:44px;font-size:13.5px;font-weight:500;color:var(--ink);cursor:pointer}.cbs input{width:20px;height:20px;flex:none;accent-color:var(--btn)}
+.cbt{display:flex;flex-direction:column;line-height:1.2}.cbt small{font-size:12px;color:var(--mute)}.cbt b{font-size:20px}.cbt .cbn{font-size:11px}.cbs{display:flex;align-items:center;gap:8px;min-height:44px;font-size:13.5px;font-weight:500;color:var(--ink);cursor:pointer}.cbs input{width:20px;height:20px;flex:none;accent-color:var(--btn)}.crewb .gob{align-items:flex-start;margin-top:8px;padding:10px 0;line-height:1.35}.crewb .gob input{margin-top:1px}.crewb .gon{margin:0 0 4px}
 .cbar .btn{min-width:140px;min-height:48px;font-size:16px}.cbar .btn:disabled{opacity:.4;cursor:not-allowed}
 #sug{border:0;padding:0;margin:32px 0 14px}#sug h4{font-size:15px;margin:0 0 12px}#sugl{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .sg{border:1px solid var(--line);border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:3px;min-width:0}.sg .sth{aspect-ratio:1;background:#fff;border-radius:8px;display:grid;place-items:center;overflow:hidden;margin-bottom:4px}.sg .sth img{width:88%;height:88%;object-fit:contain}.sg b{font-size:13px;line-height:1.25;font-weight:500;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.sg span{font-size:12.5px;color:var(--mute)}.sg .ab{margin-top:4px;width:100%}
@@ -420,7 +420,7 @@ body.compact .fast:not(#hist){margin-top:6px;padding:6px 10px}body.compact .fast
 <div id="cs1">
 <div class="ccard"><ul class="cl" id="cl"></ul></div><p class="empty hide" id="cempty">Your list is empty. Tap + Add next to any item, or <button type="button" class="linkb" id="pasteb3">paste your tech req</button>.</p>
 <div class="crewb hide" id="crewb"><h4>Tentative crew <small>We assign the crew. Final crew is confirmed in your quote.</small></h4>
-<ul class="cl crl" id="crl"></ul><p class="crn" id="crn"></p></div>
+<ul class="cl crl" id="crl"></ul><p class="crn" id="crn"></p><label class="cbs gob hide" id="gow"><input type="checkbox" id="f_gearonly"><span>Equipment only. Ask Arrowhead if this can go out without crew.</span></label><p class="crn gon hide" id="gon">Gear only: ₱400 per day, if Arrowhead approves.</p></div>
 <div class="sumb" id="sumb1"></div>
 <div class="sug chkb hide" id="chx"><h4>For Arrowhead to check, not priced</h4><ul id="chxl" class="chxl"></ul></div>
 <div class="sug chkb hide" id="chk"><h4>Before you send</h4><div id="chkl"></div></div>
@@ -692,14 +692,14 @@ function drawSug(){
 function parts(notes){const g=[],cr=[],ex=[];for(const x of cart){const it=ITEMS[x.n];if(!it)continue;const o=it.opts[x.o]||it.opts[0];const l=`${x.q}x ${x.n}${it.kind==='matrix'?' ('+o.l+')':''}`+(notes&&x.t&&x.t.trim()?` (note: ${x.t.trim()})`:'');if(it.kind==='crew')continue;(it.kind==='exp'?ex:g).push(l)}for(const c of (CREW||[]))cr.push(`${c.q}x ${c.n}`);return {g,cr,ex}}
 const v=id=>{const e=$(id);return e.type==='checkbox'?e.checked:e.value.trim()};
 let SENT=store.get('ah_sent',null);if(!SENT||typeof SENT!=='object'||!SENT.ref)SENT=null;
-const sigNow=()=>JSON.stringify([cart.map(x=>[x.n,x.o,x.q,(x.t||'').trim()]),chkAll().map(x=>x.t),['f_name','f_tel','f_email','f_student','f_school','f_prod','f_code','f_inv','f_bill','f_baddr','f_tin','f_date','f_days','f_loc','f_note'].map(f=>{const e=document.getElementById(f);return e?(e.type==='checkbox'?e.checked:e.value):''})]);
+const sigNow=()=>JSON.stringify([cart.map(x=>[x.n,x.o,x.q,(x.t||'').trim()]),chkAll().map(x=>x.t),['f_name','f_tel','f_email','f_student','f_school','f_prod','f_code','f_inv','f_bill','f_baddr','f_tin','f_date','f_days','f_loc','f_note','f_gearonly'].map(f=>{const e=document.getElementById(f);return e?(e.type==='checkbox'?e.checked:e.value):''})]);
 const revTxt=()=>{if(!SENT)return '';const ch=sigNow()!==SENT.sig,n=ch?SENT.rev+1:SENT.rev;return n>1?'REVISION '+n+' of '+SENT.ref:''};
 /* one random reference for each project, made once and kept for revisions and retries. Format: AH- and five capital letters or numbers */
 function projRef(){let r=store.get('ah_proj','');if(typeof r!=='string'||!/^AH-[A-Z0-9]{5}$/.test(r)){const cs='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',a=new Uint32Array(5);try{crypto.getRandomValues(a)}catch(e){for(let i=0;i<5;i++)a[i]=Math.floor(Math.random()*4294967296)}r='AH-'+Array.from(a,x=>cs[x%cs.length]).join('');store.set('ah_proj',r)}return r}
 function refCode(){return SENT?SENT.ref:projRef()}
 function listText(){
   const {g,cr,ex}=parts(true);
-  const RV=revTxt(),L=[...(RV?[RV,'']:[]),'Hi Arrowhead! I would like a quote for this list.',''];
+  const RV=revTxt(),GO=goOn(),L=[...(GO?[GOFLAG,'']:[]),...(RV?[RV,'']:[]),'Hi Arrowhead! I would like a quote for this list.',''];
   const add=(l,id)=>{if(v(id))L.push(l+': '+v(id))};
   add('Rentee name','#f_name');add('Contact number','#f_tel');add('Email','#f_email');
   if(v('#f_student'))L.push('Student: Yes'+(v('#f_school')?' ('+v('#f_school')+')':'')+', will show school ID');
@@ -709,7 +709,7 @@ function listText(){
   if(g.length)L.push('','Gear:',...g.map(x=>'- '+x));if(cr.length)L.push('','Tentative crew (Arrowhead to confirm):',...cr.map(x=>'- '+x));if(ex.length)L.push('','Expendables:',...ex.map(x=>'- '+x));
   {const ck=chkAll();if(ck.length)L.push('','For Arrowhead to check, not priced:',...ck.map(x=>'- '+x.t+(x.w?' ('+x.w+')':'')))}
   if(v('#f_note'))L.push('','Notes: '+v('#f_note'));
-  {const c=calc();L.push('','Estimate at list rate (Arrowhead will send your final quote):',...sumRows(c).map(r=>'- '+r[0]+(r[1]?': '+r[1]:'')));if(c.ex.length)L.push('- Expendables: billed as used, not in total')}
+  {const c=calc();L.push('','Estimate at list rate (Arrowhead will send your final quote):',...sumRows(c).map(r=>'- '+r[0]+(r[1]?': '+r[1]:'')));if(c.ex.length)L.push('- Expendables: billed as used, not in total');if(GO)L.push('- '+GOTXT+' (not in total)')}
   L.push('','Reference: '+refCode(),'Open this list on our site: '+shareURL(),'(Sent from arrowheadcinepoint.com)');
   return L.join('\\n');
 }
@@ -744,7 +744,7 @@ function goChat(p,ms,url){Promise.all([Promise.race([p,wait(p.big?12000:ms)]),wa
 function ready(){if(!cart.length){toast('Add some gear first');return false}if(!$('#f_terms').checked){toast('Please agree to the rental terms first');$('.agree').classList.add('need');$('#f_terms').focus();return false}$('.agree').classList.remove('need');if(!$('#f_name').value.trim()||!$('#f_tel').value.trim()){toast('Please add your name and contact number');($('#f_name').value.trim()?$('#f_tel'):$('#f_name')).focus();return false}if(($('#f_tel').value.match(/\\d/g)||[]).length<7){toast('Please check your contact number');$('#f_tel').focus();return false}if(!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test($('#f_email').value.trim())){toast('Please add a valid email. Your agreement is sent there');$('#f_email').focus();return false}if(!$('#f_date').value){toast(DRERR||'Please pick your shoot date',DRERR?4000:0);const di=document.querySelector('#drs input');if(di)di.focus();return false}if($('#f_inv').checked){if(!$('#f_bill').value.trim()){toast('Please add your company name for the invoice');$('#f_bill').focus();return false}if(!$('#f_baddr').value.trim()){toast('Please add your company address for the invoice');$('#f_baddr').focus();return false}if(($('#f_tin').value.match(/\\d/g)||[]).length<9){toast('Please check your TIN. It has at least 9 digits');$('#f_tin').focus();return false}}return true}
 async function copy(t){try{await navigator.clipboard.writeText(t);return true}catch(e){const a=document.createElement('textarea');a.value=t;a.style.position='fixed';a.style.opacity='0';document.body.appendChild(a);a.select();let ok=false;try{ok=document.execCommand('copy')}catch(_){}a.remove();return ok}}
 let tt;function toast(m,ms){const t=$('#toast');const dl=document.querySelector('dialog[open]');(dl||document.body).appendChild(t);t.textContent=m;t.classList.remove('hide');clearTimeout(tt);tt=setTimeout(()=>t.classList.add('hide'),ms||2200)}
-const fields=['f_name','f_tel','f_email','f_student','f_school','f_prod','f_code','f_inv','f_bill','f_baddr','f_tin','f_date','f_days','f_loc','f_pay','f_note'];
+const fields=['f_name','f_tel','f_email','f_student','f_school','f_prod','f_code','f_inv','f_bill','f_baddr','f_tin','f_date','f_days','f_loc','f_pay','f_note','f_gearonly'];
 function toggles(){$('#w_school').classList.toggle('hide',!$('#f_student').checked);$('#w_inv').classList.toggle('hide',!$('#f_inv').checked)}
 let STUBOX=false;
 document.addEventListener('change',e=>{if(e.target.id==='cb_student'){const f=$('#f_student');f.checked=e.target.checked;f.dispatchEvent(new Event('change'))}});
@@ -759,7 +759,7 @@ $('#f_tin').addEventListener('input',e=>{const d=e.target.value.replace(/\\D/g,'
  cl.addEventListener('touchstart',e=>{const t=e.touches[0];li=e.target.closest('li.ci');x0=t.clientX;y0=t.clientY;dx=0;lock='';document.querySelectorAll('#cl li.sw').forEach(o=>{if(o!==li)o.classList.remove('sw')})},{passive:true});
  cl.addEventListener('touchmove',e=>{if(!li||x0==null)return;const t=e.touches[0];dx=t.clientX-x0;const dy=t.clientY-y0;if(!lock)lock=Math.abs(dx)>8&&Math.abs(dx)>Math.abs(dy)?'h':(Math.abs(dy)>8?'v':'');if(lock==='h'){const base=li.classList.contains('sw')?-88:0;const v=Math.max(-88,Math.min(0,base+dx));const c=li.querySelector('.cis');c.style.transition='none';c.style.transform='translateX('+v+'px)'}},{passive:true});
  cl.addEventListener('touchend',()=>{if(!li)return;const c=li.querySelector('.cis');c.style.transition='';c.style.transform='';if(lock==='h'){const open=li.classList.contains('sw');if(dx<-40||(open&&dx<40))li.classList.add('sw');else li.classList.remove('sw')}x0=null;li=null})})();
-for(const f of fields){const el=document.getElementById(f);const ck=el.type==='checkbox';if(form[f]!=null){if(ck)el.checked=!!form[f];else el.value=form[f]}el.addEventListener((el.tagName==='SELECT'||ck)?'change':'input',()=>{form[f]=ck?el.checked:el.value;store.set('ah_form',form);toggles();if(f==='f_days'||f==='f_student'||f==='f_loc')drawCart()})}
+for(const f of fields){const el=document.getElementById(f);const ck=el.type==='checkbox';if(form[f]!=null){if(ck)el.checked=!!form[f];else el.value=form[f]}el.addEventListener((el.tagName==='SELECT'||ck)?'change':'input',()=>{form[f]=ck?el.checked:el.value;store.set('ah_form',form);toggles();if(f==='f_days'||f==='f_student'||f==='f_loc'||f==='f_gearonly')drawCart()})}
 {const e=$('#f_note');if(e.value.length>2000){e.value=e.value.slice(0,2000);form.f_note=e.value;store.set('ah_form',form)}e.addEventListener('input',()=>{if(e.value.length>=2000)toast('Notes can be up to 2,000 characters',3500)})}
 toggles();
 function openDlg(d){if(d.id==='cart'){cstep(1);$('#cs1').classList.remove('editing');$('#cedit').textContent='Edit'}try{d.showModal()}catch(e){d.setAttribute('open','')}if(typeof UNDO!=='undefined'&&UNDO){d.appendChild($('#utoast'));undoPos();setTimeout(undoPos,80);setTimeout(undoPos,420)}if(d.id==='cart'){d.classList.add('cin');setTimeout(()=>d.classList.remove('cin'),900);const b=$('#cbtot');b.dataset.v=0;tw(b,b.textContent)}}
@@ -853,13 +853,14 @@ table.items{width:100%;border-collapse:collapse;margin-top:6px}table.items thead
 .n{text-align:right;white-space:nowrap}.mute{color:#66655f}.items td .mute{font-size:11.5px}
 .sum{margin:22px 0 0 auto;width:min(330px,100%);break-inside:avoid}.sum div{display:flex;justify-content:space-between;gap:16px;padding:6px 0;border-bottom:1px solid #e6e4de}
 .sum .exn{font-size:12px;color:#66655f}.sum .tot{border-bottom:0;border-top:2px solid #161614;margin-top:6px;padding-top:12px;font-size:17px;font-weight:700}
-.note{margin-top:26px;padding:14px 16px;background:#f3f2ee;border-radius:4px;color:#3d3c38;font-size:12px;break-inside:avoid}.note b{color:#161614}
+.goflag{margin-top:14px;padding:10px 14px;border:1px solid #161614;border-radius:4px;font-size:12.5px;break-inside:avoid}.note{margin-top:26px;padding:14px 16px;background:#f3f2ee;border-radius:4px;color:#3d3c38;font-size:12px;break-inside:avoid}.note b{color:#161614}
 .foot{margin-top:28px;padding-top:12px;border-top:1px solid #d8d6cf;color:#66655f;font-size:11.5px;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
 .pb{margin:24px 0 0;padding:12px 22px;font:inherit;font-weight:600;background:#161614;color:#fff;border:0;border-radius:3px;cursor:pointer}
 @media print{.pb{display:none}body{margin:0;padding:0;max-width:none}}</style></head><body>
   <div class=top><div class=brand>${lg?`<img src="${lg}" alt="">`:''}<div><b>Arrowhead Cinepoint</b><span>Audio Visual Rental</span><span>B7 L30, Topaz Street, Soldier Hills III, Caloocan City, Philippines</span><span>0916 687 6334 · adam@arrowheadcinepoint.com</span></div></div>
   <div class=doc><h1>Rental estimate</h1><span>${dt}</span>${ref?`<span>Reference ${ref}</span>`:''}</div></div>
   ${meta?`<div class=meta>${meta}</div>`:''}
+  ${goOn()?`<div class=goflag><b>Equipment only requested.</b>&#32;${GOTXT}</div>`:''}
   <table class=items><thead><tr><th>Item</th><th class=n>Qty</th><th class=n>Rate per day</th><th class=n>Amount per day</th></tr></thead><tbody>${rows}</tbody></table>
   <div class=sum>${sumRows(C).map(r=>`<div${r[2]?' class=tot':r[3]?' class=exn':''}><span>${r[0]}</span><span>${r[1]}</span></div>`).join('')}${C.ex.length?`<div class=exn><span>Expendables,&#32;billed as used</span><span>not in total</span></div>`:''}</div>
   ${(()=>{const ck=chkAll(C);return ck.length?`<table class=items chkt><thead><tr><th colspan=2>For Arrowhead to check,&#32;not priced</th></tr></thead><tbody>${ck.map(x=>`<tr><td>${esc(x.t)}</td><td class=n><span class=mute>${esc(x.w||'')}</span></td></tr>`).join('')}</tbody></table>`:''})()}
