@@ -167,19 +167,6 @@ for t, ss, pn in GROUPS:
     frm = f'<span class="t4 cfr">from ₱{min(_pr):,} / day</span>' if _pr else ''
     cats_h += f'<a class="cat" href="gear.html#c={",".join(ss)}">{tl}<span class="nm"><span class="t3">{esc(t)}</span><span class="t5 mut">{lab}</span></span>{frm}</a>'
 
-# popular kits: the first that exist on the rate card and have a photo
-KITS = ['Sony FX6 Full Kit', 'DJI Ronin 2 Full Kit', 'DZOFilm Arles Prime Set', 'Nanlite 1200C', 'Blackmagic PYXIS 6K Full Kit', 'DZOFilm Arcana Anamorphic Set', 'Nanlux 1200B', 'MotoCrane Radical Camera Car Package']
-kit_names = [n for n in KITS if n in byname and n in PH][:4]
-kits_h = ''
-if kit_names:
-    n0 = kit_names[0]; r0, p0 = per_of(byname[n0])
-    kits_h = (f'<a class="kit1" href="gear/{slug(n0)}.html">{tile(n0, sizes='(max-width:760px) 64px, 24vw')}<div class="tx"><h3 class="t2">{esc(n0)}</h3><p class="mut">{esc(byname[n0]["spec"] or "")}</p>'
-              f'<p class="t3">{esc(r0)} <span class="t5 mut">{esc(p0)}</span></p><span class="lnk">See this kit</span></div></a>')
-    for n in kit_names[1:]:
-        r, p = per_of(byname[n])
-        kits_h += (f'<a class="kitn" href="gear/{slug(n)}.html">{tile(n, sizes='(max-width:760px) 64px, 16vw')}<span><span class="t4" style="font-weight:600;display:block">{esc(n)}</span>'
-                   f'<span class="t5 mut" style="display:block;margin-top:4px">{esc(byname[n]["spec"] or "")}</span><span class="t4" style="display:block;margin-top:8px">{esc(r)} <span class="t5 mut">{esc(p)}</span></span></span></a>')
-
 # work: published credits supplied by the owner. Kit links go to the item page when the item is still on the rate card.
 IGN = 'Ian Guevarra, LPS & Choice Israel, LPS'
 FX6, PYX = 'Sony FX6 Full Kit', 'Blackmagic PYXIS 6K Full Kit'
@@ -425,8 +412,6 @@ HOME = head(HOME_TITLE, HOME_DESC, '', extra='<link rel="preload" as="image" hre
 <section class="sx dk hide" id="rvh"><div class="wrap"><h2 class="t2">Pick up where you left off</h2><div class="rvg" id="rvhg"></div></div></section>
 
 <section class="sx dk"><div class="wrap"><h2 class="t2">What we rent</h2><div class="cats">{cats_h}</div><p class="allc"><a class="lnk" href="gear.html">All {len(SECS)} categories: {n_items} items and {n_crew} crew roles</a></p></div></section>
-
-<section class="sx dk"><div class="wrap"><h2 class="t2">Popular kits</h2><div class="kits">{kits_h}</div></div></section>
 
 {starter_sec}
 
