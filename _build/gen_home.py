@@ -207,9 +207,11 @@ def _wk(n):
         med = img + f'<video muted loop playsinline preload="none" data-src="work/work-{n}.mp4" aria-label="Clip from {esc(t)}, shot by {esc(cin)}" style="object-position:{pos}"></video>'
     else:
         med = img
-    return (f'<article class="wk"><div class="shot">{med}</div><div class="meta"><h3 class="t3">{esc(t)}</h3><p class="t5 mut wsb">{esc(sub)}</p>'
-            + ''.join(f'<p class="t5 mut wcr">{lab} {esc(v)}</p>' for lab, v in (('Directed by', CREDITS[n][0]), ('Production:', CREDITS[n][1])) if v) +
-            f'<p class="t3 wby">Shot by {esc(cin)}</p><p class="t4 wfu">Full unit by Arrowhead</p>{_wl(n, t)}</div></article>')
+    # a name and its LPS stay together; "& Second Name, LPS" may drop to its own line
+    by = ' '.join(f'<span class="wn">{"&amp; " if i else ""}{esc(x)}</span>' for i, x in enumerate(cin.split(' & ')))
+    cw = ''.join(f'<p class="wcr">{lab} {esc(v)}</p>' for lab, v in (('Directed by', CREDITS[n][0]), ('Production:', CREDITS[n][1])) if v)
+    return (f'<article class="wk"><div class="shot">{med}</div><div class="meta"><h3>{esc(t)}</h3><p class="wsb">{esc(sub)}</p>'
+            f'<p class="wby">Shot by {by}</p><p class="wfu">Full unit by Arrowhead</p><div class="wcw">{cw}</div>{_wl(n, t)}</div></article>')
 WFIRST_N, WMORE_N = (2, 1, 3), (6, 5, 7, 10, 9, 8)
 assert sorted(WFIRST_N + WMORE_N) == sorted(WORK2)
 _rows = lambda ns: ''.join('<div class="wrow">' + ''.join(_wk(n) for n in ns[i:i + 3]) + '</div>' for i in range(0, len(ns), 3))   # a row shares one height; widths follow each video's shape

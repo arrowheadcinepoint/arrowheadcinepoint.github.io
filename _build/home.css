@@ -40,11 +40,12 @@ img{display:block;max-width:100%}
 .wctl .hm2{display:none}@media(hover:none),(pointer:coarse){.wctl .hd2{display:none}.wctl .hm2{display:inline}}
 .wrows{display:flex;flex-direction:column;gap:clamp(24px,2.8vw,40px)}
 #wmore[hidden]{display:none}
-.wgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(24px,2.8vw,40px) clamp(12px,1.6vw,24px);align-items:start}
-.wk{display:flex;flex-direction:column;gap:12px;min-width:0}
+.wgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(24px,2.8vw,40px) clamp(12px,1.6vw,24px);align-items:stretch}
+.wk{position:relative;display:flex;flex-direction:column;min-width:0}
 .wk .shot{aspect-ratio:3/2;width:100%;overflow:hidden;background:#111;position:relative}.wk .shot video{position:absolute;inset:0}.wk .shot img,.wk .shot video{width:100%;height:100%;object-fit:cover;display:block}
-.wk .meta{display:flex;flex-direction:column;gap:0}.wk .wsb{margin:4px 0 0}
-.wk .kline{margin:2px 0 0}
+.wk .meta{display:contents}
+.wk h3{margin:12px 0 0;font-size:20px;font-weight:600;line-height:1.2;letter-spacing:-.01em}
+.wk .wsb{margin:4px 0 0;font-size:15px;font-weight:400;line-height:1.45;color:var(--mute)}
 a.kl{text-decoration:none;color:inherit;position:relative;display:inline;padding:0;border-radius:2px;-webkit-tap-highlight-color:transparent}
 a.kl::after{content:"";position:absolute;inset:-14px -3px}
 @media(hover:hover) and (pointer:fine){a.kl:hover{text-decoration:underline;text-underline-offset:.25em;color:var(--ink)}}
@@ -163,7 +164,6 @@ main>section.dk#starter,main>section.dk#work,main>section.dk#tech-req,main>secti
 .wsub{margin:0 0 24px}.psub{margin:0 0 40px}
 .wctl{margin-bottom:16px}
 .wgrid,.wrows{gap:40px}
-.wk .kline{line-height:1.5;margin:0}
 a.kl{display:inline;min-height:0;padding:0}a.kl::after{content:none}
 .tqg{gap:22px}.tqbox .pst:empty{display:none}
 .prods{grid-template-columns:1fr 1fr;gap:40px 32px}
@@ -201,20 +201,21 @@ html .tqsam .lnk.more{font-size:var(--t4)}
 
 /* projects: the cinematographer and the full unit credit sit together */
 .wh span{display:block}
-.wk .wby{margin:16px 0 0;font-weight:600;text-wrap:balance}
-.wk .wfu{margin:6px 0 0;font-weight:600}
-.wk .wcr{margin:8px 0 0}.wk .wcr+.wcr{margin:4px 0 0}
-.wk{position:relative}
-.wk .wl{margin:8px 0 0;min-height:44px;display:inline-flex;align-items:center;align-self:flex-start;font-size:var(--t5);text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px;color:inherit}
+.wk .wby{margin:16px 0 0;font-size:17px;font-weight:600;line-height:1.35;letter-spacing:normal}
+.wk .wn{display:inline-block;max-width:100%}
+.wk .wfu{margin:4px 0 0;font-size:15px;font-weight:400;line-height:1.45}
+.wk .wcw{margin:16px 0 0;font-size:14px;font-weight:400;line-height:1.45;color:var(--mute)}.wk .wcw p{margin:0}.wk .wcw p+p{margin-top:4px}
+.wk .wl{margin:8px 0 0;min-height:44px;display:inline-flex;align-items:center;justify-self:start;align-self:start;font-size:14px;text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px;color:inherit}
 .wk .wl::after{content:"";position:absolute;inset:0}
 .wk:has(.wl){cursor:pointer}
 .wk .wl:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 @media(hover:hover) and (pointer:fine){.wk:hover .wl{text-decoration-thickness:2px}}
 .wlps{margin:20px 0 0}
-.wk a.kl{white-space:nowrap}
 /* every project gets the same size card, and no frame is cropped: each video sits whole on a soft mat.
    Stacked on a phone, each keeps its own shape at full width. */
 .wrow{display:contents}
+@media(min-width:761px){.wk{display:grid;grid-template-rows:subgrid;grid-row:span 7;row-gap:0}
+.wk .shot{grid-row:1}.wk h3{grid-row:2}.wk .wsb{grid-row:3}.wk .wby{grid-row:4}.wk .wfu{grid-row:5}.wk .wcw{grid-row:6}.wk .wl{grid-row:7;align-self:end}}
 .wk .shot{aspect-ratio:16/9;background:var(--tile)}.wk .shot img,.wk .shot video{object-fit:cover}
 
 /* tech req: a white box to type in and a white result card */
