@@ -114,8 +114,8 @@ html body:has(.shop) #tools,html body:has(.shop) .plate .wrap,html .shop .wrap{m
 html .shop .bar{margin-bottom:var(--rail)}
 html .shop #list{padding-top:24px;margin-top:calc(-1*var(--rail));min-height:var(--rail);padding-left:calc(var(--pad) + var(--side) + 40px)}
 html .shop .bar .wrap{position:relative}
-html .shop .chips{position:absolute;top:calc(100% + 24px);left:var(--pad);width:var(--side);max-height:calc(var(--rail) - 24px);flex-direction:column;gap:1px;overflow:hidden auto;padding:0 0 8px;overscroll-behavior:contain}
-html .shop .chips button{text-align:left;white-space:normal;border-color:transparent;padding:6px 12px;min-height:34px;line-height:1.25}
+html .shop .chips{position:absolute;top:calc(100% + 24px);left:var(--pad);width:var(--side);max-height:calc(var(--rail) - 24px);flex-direction:column;gap:4px;overflow:hidden auto;padding:0 0 8px;overscroll-behavior:contain}
+html .shop .chips button{text-align:left;white-space:normal;border-color:transparent;padding:6px 12px;min-height:36px;line-height:1.25}
 html .shop .sec{padding-bottom:44px}html .shop .sec h2{margin-top:0}
 html .shop .t:not(.matrix) th.c6{width:112px}
 html .shop .t:not(.matrix){table-layout:fixed}
@@ -142,7 +142,7 @@ html .shop .chips button{font-size:13.5px;letter-spacing:-.005em}
 }
 @media(min-width:1100px) and (hover:hover){html .shop .chips button:not([aria-pressed=true]):hover{color:var(--ink);background:var(--sand)}
 html body:not(.tiles) .shop tr.i:hover td{background:#faf9f6}html .shop .ab:not(.on):hover{background:var(--btn);color:var(--btnink)}}
-@media(min-width:1100px) and (max-height:760px){html .shop .chips{top:calc(100% + 12px);max-height:calc(var(--rail) + 4px);gap:0}html .shop .chips button{min-height:32px;padding-block:5px}}
+@media(min-width:1100px) and (max-height:760px){html .shop .chips{top:calc(100% + 12px);max-height:calc(var(--rail) + 4px)}}
 @media(min-width:1100px) and (max-width:1250px){html body:not(.tiles):not(.compact) .shop .th{width:56px;height:56px}}
 
 /* white sheets with a soft lift, shared by every page */
@@ -190,7 +190,7 @@ html .ask{position:sticky;top:32px;margin:0;background:var(--sheet);box-shadow:v
 
 /* full unit: one line on every item and guide page */
 html .fu{border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding-block:24px;display:flex;flex-wrap:wrap;gap:16px 40px;align-items:center;justify-content:space-between}
-html .fu>div{flex:1 1 320px}html .fu h2{margin:0 0 4px}html .fu p{margin:0;color:var(--mute);max-width:60ch}
+html .fu>div{flex:1 1 320px}html .fu h2{margin:0 0 8px}html .fu p{margin:0;color:var(--mute);max-width:60ch}
 @media(max-width:760px){html .fu .btn{width:100%;justify-content:center}}
 @media(min-width:1100px){html .fu{background:var(--sheet);box-shadow:var(--lift);border:0;border-radius:4px;padding:28px 36px}}
 /* phones and tablets: the same depth as the computer version */
@@ -213,7 +213,7 @@ html .grid{gap:12px}
 html .item{gap:12px}
 html .item .pic,html .item .info{background:var(--sheet);box-shadow:var(--lift);border-radius:4px}
 html .item .info{padding:20px;display:flex;flex-direction:column}
-html .item h1{font-size:26px;letter-spacing:-.02em}html .item .spec{margin:6px 0 0;font-size:15px}
+html .item h1{font-size:26px;letter-spacing:-.02em}html .item .spec{margin:8px 0 0;font-size:15px}
 html .item .price{display:block;margin:14px 0 16px;color:var(--mute);font-size:15px}
 html .item .price b{font-size:32px;font-weight:600;letter-spacing:-.02em;color:var(--ink)}
 html .item .price span{display:block;font-size:14px}
