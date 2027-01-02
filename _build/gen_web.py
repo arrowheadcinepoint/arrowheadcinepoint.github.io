@@ -326,6 +326,7 @@ dialog{border:0;padding:0;border-radius:12px;background:var(--bg);color:var(--in
 .asg{font-size:11.5px;font-weight:600;color:var(--mute);white-space:nowrap}.crewb{margin:14px 0 4px;border:1px solid var(--line);border-radius:10px;padding:12px 14px}.crewb h4{margin:0 0 8px;font-size:14px;font-weight:600}.crewb h4 small{display:block;font-weight:500;font-size:12px;opacity:.7;margin-top:2px}.seg{display:flex;gap:6px;margin:0 0 8px}.seg label{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;border:1px solid var(--line);border-radius:8px;padding:8px 6px;font-size:13px;font-weight:600;cursor:pointer}.seg label:has(input:checked){border-color:currentColor;background:rgba(0,0,0,.04)}.seg input{margin:0}.crl{margin:0!important}.crl li{grid-template-columns:1fr auto!important}.crl li{padding:7px 0!important}.crl .cq{font-weight:600;font-size:14px;white-space:nowrap}.crl .why{display:block;font-size:12px;opacity:.7;margin-top:2px}.crn{margin:8px 0 0;font-size:12.5px;opacity:.8}
 .dr{display:grid;gap:6px}.drl{font-size:12.5px;font-weight:500;color:var(--mute)}.drr{display:grid;grid-template-columns:1fr 1fr 32px;gap:8px;align-items:end}.drr label{min-width:0}.drr input{width:100%;min-width:0}.drr small{font-weight:500;white-space:nowrap;font-size:11px}.drx{height:40px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--mute);font-size:18px;cursor:pointer}.drx[hidden]{visibility:hidden;display:block}#dradd{justify-self:start;min-height:44px;font-size:13px}.drn{margin:0;font-size:13px;font-weight:600;color:var(--ink)}.drn:empty{display:none}
 .privn{margin:8px 0 0;font-size:12px;color:var(--mute)}.privn a{color:inherit}
+#npq{width:min(92vw,400px)}.npq{padding:20px}.npq h3{margin:0 0 8px;font-size:17px;line-height:1.3}.npq p{margin:0 0 16px;font-size:14px;color:var(--mute)}.npqb{display:grid;gap:8px}.npqb .btn{width:100%;justify-content:center}
 .sendopts h4{margin:0 0 10px;font-size:14px;font-weight:600}.sendopts.fail{display:flex;flex-direction:column}.sendopts.fail h4{order:0}.sendopts.fail #sendst{order:1;margin:0}.sendopts.fail .optg{order:2;margin-top:12px}.sendopts.fail #sentnote{display:none}
 .optg{display:grid;grid-template-columns:1fr 1fr;gap:8px}.optg .btn{width:100%;justify-content:center;text-align:center}.optg #sendm{grid-column:1/-1}.sendopts .lead{margin:10px 0 0!important;font-size:12.5px}
 @media(max-width:420px){.optg{grid-template-columns:1fr}}
@@ -407,6 +408,7 @@ body.compact .fast:not(#hist){margin-top:6px;padding:6px 10px}body.compact .fast
 @media(max-width:640px){body.compact .stack tr.i{padding:6px 0}body.compact .stack tr.i td:not(.c0):not(.add):not(.pr){display:none}.bar .tb{flex:1 1 auto;min-height:38px;padding:6px 10px}}
 @media(max-width:520px){.fm{grid-template-columns:1fr}}
 </style>
+<dialog id="npq" aria-labelledby="npqh"><div class="npq"><h3 id="npqh">Is this a new project, or an update to <span id="npqr"></span>?</h3><p>A new project starts a fresh request with its own reference. Your name, phone and email are kept. An update goes out as a revision of the request you already sent.</p><div class="npqb"><button type="button" class="btn" id="npqn">New project</button><button type="button" class="btn ghost" id="npqu">Update <span id="npqr2"></span></button></div></div></dialog>
 <dialog id="pd" aria-label="Product details"><button class="x" data-close aria-label="Close">×</button><div class="pimg"><img id="pdi" alt=""></div><div class="pb"><h3 id="pdn"></h3><p class="pr" id="pdp"></p><p class="spx" id="pds"></p><p class="inc" id="pdc"></p><p class="op" id="pdo"></p><div class="acts"><button class="btn" id="pda">Add to my list</button><a class="btn ghost" href="%%MSG%%">Ask on Messenger</a><a class="btn ghost" id="pdl" href="#">Full page</a></div><p class="note2">Product photo for reference. Actual kit may differ slightly.</p></div></dialog>
 
 <button class="fab hide" id="fab" aria-haspopup="dialog"><span class="fth" id="fth"></span>My list <span class="cnt" id="fabn">0</span><span id="fabt"></span></button>
@@ -613,7 +615,8 @@ let cart=cleanCart(store.get('ah_cart',[]));let form=store.get('ah_form',{});if(
 {const h=store.get('ah_hist',[]),ok=(Array.isArray(h)?h:[]).filter(r=>r&&Array.isArray(r.c)&&r.c.every(x=>Array.isArray(x)&&typeof x[0]==='string'));if(!Array.isArray(h)||ok.length!==h.length)store.set('ah_hist',ok)}
 const listed=()=>cart.filter(x=>ITEMS[x.n]&&ITEMS[x.n].kind!=='crew');
 const keyOf=(n,o)=>n+'|'+(o||0);
-function save(){store.set('ah_cart',cart.map(({ne,...x})=>x));refreshAdds();if(typeof syncSend==='function'&&typeof SENT!=='undefined')syncSend()}
+let NOASK=0;/* a list that was emptied after a request was sent, then filled again, is a new job unless the client says it is an update */
+function save(){store.set('ah_cart',cart.map(({ne,...x})=>x));refreshAdds();if(typeof SENT!=='undefined'&&SENT){if(!cart.length){if(!NOASK&&!SENT.emptied){SENT.emptied=1;store.set('ah_sent',SENT)}}else if(SENT.emptied){if(NOASK){SENT.emptied=0;store.set('ah_sent',SENT)}else if(typeof askProject==='function')askProject()}}if(typeof syncSend==='function'&&typeof SENT!=='undefined')syncSend()}
 let toasted=0;try{toasted=sessionStorage.getItem('ah_t')?1:0}catch(e){}function add(n){const it=ITEMS[n];if(!it||it.kind==='crew')return;const f=cart.find(x=>x.n===n);if(f){if(it.max&&f.q>=it.max)return toast(it.max===1?`${n} is already in your list`:`We have ${it.max} of these. All ${it.max} are in your list`);f.q++}else cart.push({n,o:0,q:1});save();if(!toasted){toasted=1;try{sessionStorage.setItem('ah_t','1')}catch(e){}toast(`Added ${n}`)}}
 function clamp(){for(const x of cart){const it=ITEMS[x.n];if(it&&it.max&&x.q>it.max)x.q=it.max;if(x.q>999)x.q=999}}
 function refreshAdds(){
@@ -686,7 +689,9 @@ const v=id=>{const e=$(id);return e.type==='checkbox'?e.checked:e.value.trim()};
 let SENT=store.get('ah_sent',null);if(!SENT||typeof SENT!=='object'||!SENT.ref)SENT=null;
 const sigNow=()=>JSON.stringify([cart.map(x=>[x.n,x.o,x.q,(x.t||'').trim()]),chkAll().map(x=>x.t),['f_name','f_tel','f_email','f_student','f_school','f_prod','f_code','f_inv','f_bill','f_baddr','f_tin','f_date','f_days','f_loc','f_note'].map(f=>{const e=document.getElementById(f);return e?(e.type==='checkbox'?e.checked:e.value):''})]);
 const revTxt=()=>{if(!SENT)return '';const ch=sigNow()!==SENT.sig,n=ch?SENT.rev+1:SENT.rev;return n>1?'REVISION '+n+' of '+SENT.ref:''};
-function refCode(){if(SENT)return SENT.ref;let h=7;for(const ch of (cart.map(x=>x.n+x.q).join('|')+v('#f_name')+v('#f_tel')))h=(h*33+ch.charCodeAt(0))>>>0;return 'AH-'+h.toString(36).toUpperCase().slice(-5).padStart(5,'0')}
+/* one random reference for each project, made once and kept for revisions and retries. Format: AH- and five capital letters or numbers */
+function projRef(){let r=store.get('ah_proj','');if(typeof r!=='string'||!/^AH-[A-Z0-9]{5}$/.test(r)){const cs='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',a=new Uint32Array(5);try{crypto.getRandomValues(a)}catch(e){for(let i=0;i<5;i++)a[i]=Math.floor(Math.random()*4294967296)}r='AH-'+Array.from(a,x=>cs[x%cs.length]).join('');store.set('ah_proj',r)}return r}
+function refCode(){return SENT?SENT.ref:projRef()}
 function listText(){
   const {g,cr,ex}=parts(true);
   const RV=revTxt(),L=[...(RV?[RV,'']:[]),'Hi Arrowhead! I would like a quote for this list.',''];
@@ -781,10 +786,10 @@ function offerUndo(item,at){const u=$('#utoast');if(UNDO)clearTimeout(UNDO.tm);c
 {const u=$('#utoast');
   u.addEventListener('mouseenter',()=>{if(UNDO){UNDO.hov=1;undoPause()}});u.addEventListener('mouseleave',()=>{if(UNDO){UNDO.hov=0;undoRun()}});
   u.addEventListener('focusin',()=>{if(UNDO){UNDO.foc=1;undoPause()}});u.addEventListener('focusout',()=>{if(UNDO){UNDO.foc=0;undoRun()}});
-  u.addEventListener('click',e=>{if(!e.target.closest('.ub')||!UNDO)return;if(UNDO.fn){const f=UNDO.fn;clearTimeout(UNDO.tm);UNDO=null;f();const m=u.querySelector('.um');if(m)m.textContent='Your old list is back';const b=u.querySelector('.ub');if(b)b.remove();clearTimeout(urt);urt=setTimeout(()=>u.classList.add('hide'),1600);return}const {item,at}=UNDO;clearTimeout(UNDO.tm);UNDO=null;
+  u.addEventListener('click',e=>{if(!e.target.closest('.ub')||!UNDO)return;if(UNDO.fn){const f=UNDO.fn;clearTimeout(UNDO.tm);UNDO=null;NOASK++;try{f()}finally{NOASK--}const m=u.querySelector('.um');if(m)m.textContent='Your old list is back';const b=u.querySelector('.ub');if(b)b.remove();clearTimeout(urt);urt=setTimeout(()=>u.classList.add('hide'),1600);return}const {item,at}=UNDO;clearTimeout(UNDO.tm);UNDO=null;
     const ex=cart.find(x=>x.n===item.n),it=ITEMS[item.n];
     if(ex){ex.q=Math.min(ex.q+item.q,(it&&it.max)||999);if(!ex.t&&item.t)ex.t=item.t}else cart.splice(Math.min(at,cart.length),0,{...item});
-    save();if($('#cart').open)drawCart();
+    NOASK++;save();NOASK--;if($('#cart').open)drawCart();
     const m=u.querySelector('.um');if(m)m.textContent='Restored '+item.n;const b=u.querySelector('.ub');if(b)b.remove();clearTimeout(urt);urt=setTimeout(()=>u.classList.add('hide'),1600)});
   document.addEventListener('close',()=>{if(UNDO||!u.classList.contains('hide')){document.body.appendChild(u);u.style.removeProperty('bottom')}},true)}
 (function(){const HOLD=400,SLOW=120,FAST=60,FASTAT=1500,SEL='[data-plus],[data-minus],#cl [data-u],#cl [data-d]';let H=null,swallow=0,swt=0;
@@ -858,17 +863,24 @@ $('#estb').addEventListener('click',()=>{if(!cart.length)return toast('Add some 
 function syncSend(){const B=$('#submitb');if(!B)return;const np=$('#newproj');if(np)np.classList.toggle('hide',!SENT);if(!SENT)return;const ch=sigNow()!==SENT.sig;
   if(ch){B.disabled=false;B.classList.remove('sent');B.textContent='Send updated request';$('#sendh').textContent='Your list changed. Send the update?';$('#sentnote').classList.add('hide')}
   else{B.disabled=true;B.classList.add('sent');B.textContent=SENT.rev>1?'Updated request sent':'Request sent';$('#sendh').textContent=B.textContent;$('#sentnote').classList.remove('hide');$('#sendopts').classList.remove('hide')}}
-function resetSendUI(){clearFail();CHK=[];chkSave();SENT=null;try{localStorage.removeItem('ah_sent')}catch(e){}const B=$('#submitb');B.disabled=false;B.classList.remove('sent');B.textContent='Send request';$('#sendopts').classList.add('hide');$('#sendopts').classList.remove('ok');$('#sendm').classList.remove('ghost');$('#sentnote').classList.add('hide');$('#sendh').textContent='Last step: how do you want to send it?';$('#sendst').textContent='';$('#sendst').className='sendst';const np=$('#newproj');if(np)np.classList.add('hide')}
+function resetSendUI(){clearFail();CHK=[];chkSave();SENT=null;try{localStorage.removeItem('ah_sent');localStorage.removeItem('ah_last');localStorage.removeItem('ah_proj')}catch(e){}const B=$('#submitb');B.disabled=false;B.classList.remove('sent');B.textContent='Send request';$('#sendopts').classList.add('hide');$('#sendopts').classList.remove('ok');$('#sendm').classList.remove('ghost');$('#sentnote').classList.add('hide');$('#sendh').textContent='Last step: how do you want to send it?';$('#sendst').textContent='';$('#sendst').className='sendst';const np=$('#newproj');if(np)np.classList.add('hide')}
 /* clear the dates (and optionally billing) so a new project never inherits the last one */
 function clearDatesBilling(){for(const f of ['f_inv','f_bill','f_baddr','f_tin']){const e=document.getElementById(f);if(e.type==='checkbox')e.checked=false;else e.value='';form[f]=e.type==='checkbox'?false:''}
   form.f_ranges=[];form.f_date='';form.f_days='1';$('#f_date').value='';$('#f_days').value=1;$('#drs').innerHTML='';drRow();drSync();toggles()}
-function newProject(){const prev={chk:CHK.slice(),cart:cart.map(({ne,...x})=>({...x})),form:JSON.parse(JSON.stringify(form)),sent:SENT,terms:$('#f_terms').checked};
+function newProject(keepCart){NOASK++;try{newProject0(keepCart)}finally{NOASK--}}
+function newProject0(keepCart){const prev={chk:CHK.slice(),cart:cart.map(({ne,...x})=>({...x})),form:JSON.parse(JSON.stringify(form)),sent:SENT,terms:$('#f_terms').checked};
   const keep={};for(const f of ['f_name','f_tel','f_email'])keep[f]=document.getElementById(f).value;
-  cart=[];save();for(const f of fields){const e=document.getElementById(f);if(e.type==='checkbox')e.checked=false;else if(!(f in keep))e.value=''}
+  if(!keepCart)cart=[];save();for(const f of fields){const e=document.getElementById(f);if(e.type==='checkbox')e.checked=false;else if(!(f in keep))e.value=''}
   for(const f of fields)form[f]=f in keep?keep[f]:(document.getElementById(f).type==='checkbox'?false:'');delete form.f_ranges;
   $('#f_terms').checked=false;$('#f_hp').value='';clearDatesBilling();if(typeof tqReset==='function')tqReset();store.set('ah_form',form);toggles();resetSendUI();drawCart();
-  offerRestore('New project started. Your contact details are kept','Undo: bring back the last project',()=>{cart=cleanCart(prev.cart);form=prev.form;for(const f of fields){const e=document.getElementById(f);if(e.type==='checkbox')e.checked=!!form[f];else e.value=form[f]==null?'':form[f]}store.set('ah_form',form);$('#drs').innerHTML='';const R=Array.isArray(form.f_ranges)?form.f_ranges:[];if(R.length)R.forEach(x=>drRow(x[0],x[1]));else drRow();drSync();$('#f_terms').checked=prev.terms;SENT=prev.sent;if(SENT)store.set('ah_sent',SENT);CHK=prev.chk||[];chkSave();save();toggles();drawCart();syncSend()})}
+  if(keepCart)return;offerRestore('New project started. Your contact details are kept','Undo: bring back the last project',()=>{cart=cleanCart(prev.cart);form=prev.form;for(const f of fields){const e=document.getElementById(f);if(e.type==='checkbox')e.checked=!!form[f];else e.value=form[f]==null?'':form[f]}store.set('ah_form',form);$('#drs').innerHTML='';const R=Array.isArray(form.f_ranges)?form.f_ranges:[];if(R.length)R.forEach(x=>drRow(x[0],x[1]));else drRow();drSync();$('#f_terms').checked=prev.terms;SENT=prev.sent;if(SENT)store.set('ah_sent',SENT);CHK=prev.chk||[];chkSave();save();toggles();drawCart();syncSend()})}
 document.addEventListener('click',e=>{if(e.target.closest('#newproj'))newProject()});
+/* "New project or update?" after a request was sent and the client opens a starter list, or empties the list and adds new gear */
+let ASKING=0,ASKFN=null;
+function askProject(fn){if(!SENT)return;if(fn)ASKFN=fn;if(ASKING)return;ASKING=1;const d=$('#npq');$('#npqr').textContent=SENT.ref;$('#npqr2').textContent=SENT.ref;try{d.showModal()}catch(e){d.setAttribute('open','')}$('#npqn').focus()}
+$('#npqn').addEventListener('click',()=>{ASKING=0;ASKFN=null;$('#npq').close();newProject(true);toast('New project started. Your contact details are kept',4000)});
+$('#npqu').addEventListener('click',()=>{ASKING=0;const f=ASKFN;ASKFN=null;if(SENT){SENT.emptied=0;store.set('ah_sent',SENT)}$('#npq').close();syncSend();if(f)f()});
+$('#npq').addEventListener('cancel',e=>e.preventDefault());
 $('#cart').addEventListener('input',()=>syncSend());$('#cart').addEventListener('change',()=>syncSend());syncSend();
 function markSent(){$('#sendh').textContent=SENT&&SENT.rev>1?'Updated request sent':'Request sent';$('#sendopts').classList.add('ok');$('#sendm').classList.add('ghost');$('#sentnote').classList.remove('hide');const B=$('#submitb');B.textContent=SENT&&SENT.rev>1?'Updated request sent':'Request sent';B.classList.add('sent');B.disabled=true;$('#newproj').classList.remove('hide');const o=$('#sendopts');o.classList.remove('hide');o.scrollIntoView({behavior:'smooth',block:'nearest'})}
 $('#submitb').addEventListener('click',async()=>{if(!ready())return;const B=$('#submitb'),o=$('#sendopts');
@@ -887,7 +899,7 @@ function loadShared(){if(/^#l(ist)?=/.test(location.hash))setTimeout(()=>{if(/^#
     if(!got.length)return;const old=had(),st=/![s]t$/.test(location.hash),prev=st&&old?cart.map(({ne,...x})=>({...x})):null;cart=cleanCart(got);
     if(d>0&&d<=61){$('#f_days').value=d;form.f_days=d;store.set('ah_form',form)}
     save();history.replaceState(null,'',location.pathname);drawCart();openDlg($('#cart'));
-    if(st){if(prev)offerRestore('Starter list loaded','Undo: put your old list back',()=>{cart=cleanCart(prev);save();drawCart()});else toast('Starter list loaded',4000)}else toast(sharedMsg(old,codes.length-got.length),5000);return}
+    if(st){const msg=()=>{if(prev)offerRestore('Replaced your old list','Undo: put your old list back',()=>{cart=cleanCart(prev);save();drawCart()});else toast('Starter list loaded',4000)};if(SENT)askProject(msg);else msg()}else toast(sharedMsg(old,codes.length-got.length),5000);return}
   const m=location.hash.match(/^#list=([\\w-]+)/);if(!m)return;
   try{const j=JSON.parse(decodeURIComponent(escape(atob(m[1].replace(/-/g,'+').replace(/_/g,'/')))));
     const all=j.c||[],got=all.filter(x=>ITEMS[x[0]]).map(x=>({n:x[0],o:x[1],q:x[2]}));if(!got.length)return;const old=had();cart=cleanCart(got);
