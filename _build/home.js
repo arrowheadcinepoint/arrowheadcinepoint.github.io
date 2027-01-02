@@ -46,5 +46,4 @@ if(sam&&!rm&&!seen&&'IntersectionObserver' in window){sam.classList.add('pre');
 var io=new IntersectionObserver(function(en){if(!en[0].isIntersecting)return;io.disconnect();try{localStorage.setItem('tq_anim','1')}catch(e){}
 var rows=sam.querySelectorAll('.sr');rows.forEach(function(r,i){setTimeout(function(){r.classList.add('go')},i*140+160)});
 setTimeout(function(){sam.classList.add('go-sum')},rows.length*140+260)},{threshold:.35});io.observe(sam)}
-})()
-;(function(){try{var c=JSON.parse(localStorage.getItem('ah_cart')||'[]'),n=c.reduce(function(a,x){return a+(x.q||1)},0),b=document.getElementById('gbl');if(b&&n){b.hidden=false;b.textContent='My list ('+n+')'}}catch(e){}})();</script>
+})()</script>

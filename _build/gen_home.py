@@ -389,7 +389,6 @@ HOME = head(HOME_TITLE, HOME_DESC, '', extra='<link rel="preload" as="image" hre
 
 <section class="treq dk" id="treq" aria-label="Paste your tech req"><div class="wrap"><p class="t3 treqh">Have a list? We'll match it.</p><div class="acts"><a class="btn" href="gear.html#paste">Paste your tech req</a><a class="lnk" href="{MSG}">Or message us</a></div><p class="treqc t4">Call or text <a href="tel:+639166876334">0916 687 6334</a></p><p class="t5 mut treqp">Pick-up only, North Caloocan. You can book your own courier.</p></div></section>
 </main>
-<nav class="gbar" aria-label="Gear and your list"><a class="g1" href="gear.html">Gear and day rates</a><a class="g2" id="gbl" href="gear.html" hidden>My list</a></nav>
 ''' + G['foot_html']('', 'Pick-up only.') + '''
 ''' + RET_JS + HOME_JS + '</body></html>'
 open(D + 'web/index.html', 'w').write(fill(HOME, HOME_TITLE, HOME_DESC, '', motion=False))
