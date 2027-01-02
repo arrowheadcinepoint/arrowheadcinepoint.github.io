@@ -204,6 +204,12 @@ html .tqsam .lnk.more{font-size:var(--t4)}
 .wk .wby{margin:16px 0 0;font-weight:600;text-wrap:balance}
 .wk .wfu{margin:6px 0 0;font-weight:600}
 .wk .wcr{margin:8px 0 0}.wk .wcr+.wcr{margin:4px 0 0}
+.wk{position:relative}
+.wk .wl{margin:8px 0 0;min-height:44px;display:inline-flex;align-items:center;align-self:flex-start;font-size:var(--t5);text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px;color:inherit}
+.wk .wl::after{content:"";position:absolute;inset:0}
+.wk:has(.wl){cursor:pointer}
+.wk .wl:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+@media(hover:hover) and (pointer:fine){.wk:hover .wl{text-decoration-thickness:2px}}
 .wlps{margin:20px 0 0}
 .wk a.kl{white-space:nowrap}
 /* every project gets the same size card, and no frame is cropped: each video sits whole on a soft mat.

@@ -187,7 +187,16 @@ CREDITS = {1: ('Samantha Lee', ''), 2: ('ER Alviz', 'Equinox Manila'), 3: ('Judd
  5: ('Nadine Lustre', ''), 6: ('Kiko Magundayao & Tristan Ortega', '79th Film Production'),
  7: ('Daniel Roxas', 'Pizza Box Productions'), 8: ('Daniel Roxas', 'Pizza Box Productions'),
  9: ('Jai Reyes', 'This Side Up Manila'), 10: ('Gio Puyat', 'Unitel Straight Shooters Media Inc.')}
+# where each project was posted, as supplied by the owner; a project with no entry gets no link
+YT, IG = 'https://www.youtube.com/watch?v=', 'https://www.instagram.com/reel/'
+LINKS = {1: (YT + 'ZUW1PjzE5vE', 'YouTube'), 2: (YT + 'fgDlEuuU9nY', 'YouTube'), 5: (YT + 'QRA6G5gYZDc', 'YouTube'),
+ 6: (YT + 'TqHyF8ER6sU', 'YouTube'), 7: (IG + 'DUXUSZqk112/', 'Instagram'), 8: (IG + 'DdVhdnpJBBa/', 'Instagram'),
+ 10: (YT + 'Lq-B_A8bmKw', 'YouTube')}
 # every still sits in one 16:9 frame; the 4:3 stills are trimmed from the top or bottom by the crop set for each one in WORK2
+def _wl(n, t):
+    if n not in LINKS: return ''
+    u, w = LINKS[n]
+    return f'<a class="wl" href="{u}" target="_blank" rel="noopener" aria-label="Watch {esc(t)} on {w} (opens in a new tab)">Watch on {w}</a>'
 def _wk(n):
     t, sub, cin, kits, pos, clip = WORK2[n]
     _alt = f'Still from {esc(t)}, shot by {esc(cin)}'
@@ -199,7 +208,7 @@ def _wk(n):
         med = img
     return (f'<article class="wk"><div class="shot">{med}</div><div class="meta"><h3 class="t3">{esc(t)}</h3><p class="t5 mut wsb">{esc(sub)}</p>'
             + ''.join(f'<p class="t5 mut wcr">{lab} {esc(v)}</p>' for lab, v in (('Directed by', CREDITS[n][0]), ('Production:', CREDITS[n][1])) if v) +
-            f'<p class="t3 wby">Shot by {esc(cin)}</p><p class="t4 wfu">Full unit by Arrowhead</p></div></article>')
+            f'<p class="t3 wby">Shot by {esc(cin)}</p><p class="t4 wfu">Full unit by Arrowhead</p>{_wl(n, t)}</div></article>')
 WFIRST_N, WMORE_N = (2, 1, 3), (6, 5, 7, 10, 9, 8)
 assert sorted(WFIRST_N + WMORE_N) == sorted(WORK2)
 _rows = lambda ns: ''.join('<div class="wrow">' + ''.join(_wk(n) for n in ns[i:i + 3]) + '</div>' for i in range(0, len(ns), 3))   # a row shares one height; widths follow each video's shape
