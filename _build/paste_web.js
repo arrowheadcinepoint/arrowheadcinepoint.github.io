@@ -111,8 +111,9 @@ async function matchPaste(){
   TQ={orig:raw,sheet:sheet?sheet.url:'',read:sheet?sheetLines:'',rows,skipped,crew:ask,ai:false};
   drawPaste();askAI(TQ)}
 
-const tkH=d=>`<svg class="tk${d>=0?' tkg':''}"${d>0?` style="--d:${d}ms"`:''} viewBox="0 0 12 12" aria-hidden="true" focusable="false"><path pathLength="1" d="M2.4 6.4l2.4 2.4 4.8-5"/></svg>`;
-let PSEEN=false,PTKF=false;
+const tkH=d=>`<svg class="tk${d!=null?' tkg':''}"${d?` style="--d:${d}ms"`:''} viewBox="0 0 12 12" aria-hidden="true" focusable="false"><path pathLength="1" d="M2.4 6.4l2.4 2.4 4.8-5"/></svg>`;
+let PSEEN=false,PT0=0;/* the tick draws once, when results first appear. A redraw soon after (the helper check) carries it on from where it was, with a negative delay, instead of cutting it off or replaying it */
+const tkD=(t0,pos)=>{if(!t0||pos>5)return null;const d=Math.round(pos*40-(performance.now()-t0));return d>-200?d:null};
 function rowHtml(r,i,pos){
   if(r.inc)return `<div class="pr2 k-incl"><div class="praw">${esc(r.raw)}</div><div class="ptop"><span class="bdg b-incl">Included</span><b class="pname">Included with ${esc(r.inc.w)}</b><span class="ppr">no extra charge</span></div><div class="pwhy">This comes with the ${esc(r.inc.w)}, so we do not charge it twice.</div><div class="pact">${r.inc.n&&ITEMS[r.inc.n]?`<button type="button" class="pbt" data-act="incadd" data-i="${i}">I need extra</button>`:''}<button type="button" class="pbt" data-act="rm" data-i="${i}">Remove</button></div></div>`;
   const k=kindOf(r),it=r.sel&&ITEMS[r.sel],p=r.sel?rateOf(r.sel):0;
@@ -121,11 +122,11 @@ function rowHtml(r,i,pos){
   const parts=r.sel&&r.parts.some(p=>p.on)?`<ul class="pparts">${r.parts.map((p,j)=>p.on&&ITEMS[p.name]?`<li><span class="pplus">${p.role==='addon'?'Add-on':'Also'}</span><span class="pptn">${partQ(r,p)} × ${esc(p.name)}</span><span class="ppr">${ptag(rateOf(p.name),partQ(r,p))}</span><button type="button" class="plink" data-act="rmpart" data-i="${i}" data-j="${j}" aria-label="Remove ${esc(p.name)}">Remove</button></li>`:'').join('')}</ul>`:'';
   const chips=r.options.filter(n=>n!==r.sel).map(n=>`<button type="button" class="pab" data-act="pick" data-i="${i}" data-n="${esc(n)}">${esc(n)}<small>${rateOf(n)?peso(rateOf(n)):''}</small></button>`).join('');
   const panel=r.open?`<div class="ppanel">${chips?`<div class="palt"><span>${k==='ask'?'Closest we have':'Other options'}:</span>${chips}</div>`:''}<label class="psl"><span>Search any item</span><input type="search" data-psrch="${i}" placeholder="Type an item name" autocomplete="off"></label><div class="psr" id="psr${i}"></div></div>`:'';
-  return `<div class="pr2 k-${k}"><div class="praw">${esc(r.raw)}</div><div class="ptop"><span class="bdg b-${k}">${k==='exact'?tkH(PTKF&&pos<6?pos*40:-1):''}${KLAB[k]}</span><b class="pname">${r.sel?esc(r.sel):'Arrowhead will check this line'}</b>${p?`<span class="ppr">${ptag(p,it&&it.kind!=='exp'?Math.min(r.q,it.max||r.q):r.q)}</span>`:''}</div>${why?`<div class="pwhy">${esc(why)}</div>`:''}${parts}${warn}
+  return `<div class="pr2 k-${k}"><div class="praw">${esc(r.raw)}</div><div class="ptop"><span class="bdg b-${k}">${k==='exact'?tkH(tkD(PT0,pos)):''}${KLAB[k]}</span><b class="pname">${r.sel?esc(r.sel):'Arrowhead will check this line'}</b>${p?`<span class="ppr">${ptag(p,it&&it.kind!=='exp'?Math.min(r.q,it.max||r.q):r.q)}</span>`:''}</div>${why?`<div class="pwhy">${esc(why)}</div>`:''}${parts}${warn}
   <div class="pact"><label class="pq">Qty <input type="number" inputmode="numeric" min="1" max="999" value="${r.q}" data-pq="${i}" aria-label="Quantity for ${esc(r.raw)}"></label><button type="button" class="pbt" data-act="chg" data-i="${i}" aria-expanded="${!!r.open}">${r.open?'Close':(r.sel?'Change':'Choose')}</button><button type="button" class="pbt" data-act="rm" data-i="${i}">Remove</button></div>${panel}</div>`}
 function drawPaste(){
-  if(!TQ){PSEEN=false;$('#pres').innerHTML='';$('#padd').classList.add('hide');return}
-  PTKF=!PSEEN;PSEEN=true;
+  if(!TQ){PSEEN=false;PT0=0;$('#pres').innerHTML='';$('#padd').classList.add('hide');return}
+  if(!PSEEN)PT0=performance.now();PSEEN=true;
   const R=TQ.rows,cnt={exact:0,close:0,chose:0,ask:0,incl:0};let tot=0;
   for(const r of R){cnt[kindOf(r)]++;if(r.sel){const it=ITEMS[r.sel];if(it&&it.kind!=='exp')tot+=rateOf(r.sel)*Math.min(r.q,it.max||r.q);for(const p of r.parts)if(p.on&&ITEMS[p.name])tot+=rateOf(p.name)*partQ(r,p)}}
   const sum=[['ask','need your answer'],['exact','exact'],['close','closest'],['chose','your picks'],['incl','included']].filter(a=>cnt[a[0]]).map(a=>`<div><b>${cnt[a[0]]}</b> ${a[1]}</div>`).join('');
