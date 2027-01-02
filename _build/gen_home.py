@@ -185,11 +185,11 @@ IGN = 'Ian Guevarra, LPS & Choice Israel, LPS'
 FX6, PYX = 'Sony FX6 Full Kit', 'Blackmagic PYXIS 6K Full Kit'
 SHORT = lambda n: n.replace(' Full Kit', '').replace(' Prime Set', ' primes')
 WORK2 = {
- 1: ('Na Para Bang', 'Mariah Deborah', 'Cesca Lee, LPS', [FX6, 'Canon FD SSC Legacy Prime Set'], '50% 30%', 1),
- 2: ('San Ka Na', 'Moira ft. Parokya Ni Edgar', 'Theo Lozada, LPS', [FX6, 'NISI Athena Prime Set', 'Canon New FD Prime Set'], '50% 14%', 1),
+ 1: ('Na Para Bang', 'Mariah Deborah', 'Cesca Lee, LPS', [FX6, 'Canon FD SSC Legacy Prime Set'], '50% 35%', 1),
+ 2: ('San Ka Na', 'Moira ft. Parokya Ni Edgar', 'Theo Lozada, LPS', [FX6, 'NISI Athena Prime Set', 'Canon New FD Prime Set'], '50% 4%', 1),
  3: ('Project Play', 'Penshoppe Active Wear', IGN, [PYX, 'DZOFilm Arles Prime Set'], '50% 50%', 1),
  5: ('Personal', 'Nadine Lustre', 'Ian Alexander Guevara, LPS', [], '50% 40%', 1),
- 6: ('Sinigang', 'ALAMAT', 'Renz Gonzales', [FX6, 'Canon New FD Prime Set', 'Canon New FD Zoom Set'], '50% 40%', 1),
+ 6: ('Sinigang', 'ALAMAT', 'Renz Gonzales', [FX6, 'Canon New FD Prime Set', 'Canon New FD Zoom Set'], '50% 70%', 1),
  7: ('New Moon', 'New Moon PH, Beauty is More', 'John Lexter Laguinday', [PYX, 'DZOFilm Arles Prime Set'], '50% 50%', 1),
  8: ("Dr. Wong's", 'Dr. S. Wong (IPI), Dapat Expert', 'Adam Dumaguin', [FX6, 'NISI Athena Prime Set'], '50% 50%', 1),
  9: ('Home Credit', 'Home Credit', 'Ardan Arcega', [PYX, 'DZOFilm Arles Prime Set'], '50% 50%', 1),
@@ -200,9 +200,7 @@ CREDITS = {1: ('Samantha Lee', ''), 2: ('ER Alviz', 'Equinox Manila'), 3: ('Judd
  5: ('Nadine Lustre', ''), 6: ('Kiko Magundayao & Tristan Ortega', '79th Film Production'),
  7: ('Daniel Roxas', 'Pizza Box Productions'), 8: ('Daniel Roxas', 'Pizza Box Productions'),
  9: ('Jai Reyes', 'This Side Up Manila'), 10: ('Gio Puyat', 'Unitel Straight Shooters Media Inc.')}
-def _ar(n):   # each project keeps its own frame shape, nothing trimmed
-    try: w, h = Image.open(os.path.join(ROOT_DIR, f'work/work-{n}.webp')).size; return w / h
-    except Exception: return 16 / 9
+# every still sits in one 16:9 frame; the 4:3 stills are trimmed from the top or bottom by the crop set for each one in WORK2
 def _wk(n):
     t, sub, cin, kits, pos, clip = WORK2[n]
     _alt = f'Still from {esc(t)}, shot by {esc(cin)}'
@@ -212,7 +210,7 @@ def _wk(n):
         med = img + f'<video muted loop playsinline preload="none" data-src="work/work-{n}.mp4" aria-label="Clip from {esc(t)}, shot by {esc(cin)}" style="object-position:{pos}"></video>'
     else:
         med = img
-    return (f'<article class="wk" style="--ar:{_ar(n):.3f}"><div class="shot">{med}</div><div class="meta"><h3 class="t3">{esc(t)}</h3><p class="t5 mut wsb">{esc(sub)}</p>'
+    return (f'<article class="wk"><div class="shot">{med}</div><div class="meta"><h3 class="t3">{esc(t)}</h3><p class="t5 mut wsb">{esc(sub)}</p>'
             + ''.join(f'<p class="t5 mut wcr">{lab} {esc(v)}</p>' for lab, v in (('Directed by', CREDITS[n][0]), ('Production:', CREDITS[n][1])) if v) +
             f'<p class="t3 wby">Shot by {esc(cin)}</p><p class="t4 wfu">Full unit by Arrowhead</p></div></article>')
 WFIRST_N, WMORE_N = (2, 1, 3), (6, 5, 7, 10, 9, 8)

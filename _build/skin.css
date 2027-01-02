@@ -242,3 +242,27 @@ html #cart :is(.ccard,.ci,.cis,.crewb,.sg),html .tile{background:var(--sheet)}
 html #cart :is(.ccard,.crewb,.sg),html .tile{border-color:transparent;box-shadow:var(--lift);border-radius:4px}
 html :is(#cart,#paste) :is(input:not([type=checkbox]),textarea,select){background:var(--sheet);border-radius:2px}
 html #cart .ci .cth{border-color:transparent}
+
+/* list view, 641px and up: the product name gets at least 220px; photo a little smaller, the wordy columns a little narrower */
+@media(min-width:641px){
+html body:not(.tiles):not(.compact) .shop .t:not(.matrix) .th{width:64px;height:64px}
+html body:not(.tiles) .shop .t:not(.matrix) th.c1{width:20%}
+html body:not(.tiles) .shop .t:not(.matrix) th.c6{width:104px}
+html body:not(.tiles) .shop .t:not(.matrix) th.c2{width:80px}
+html body:not(.tiles) .shop .t:not(.matrix) th.c3{width:56px}
+html body:not(.tiles) .shop .t:not(.matrix) th.c4{width:96px}
+html body:not(.tiles) .shop .t:not(.matrix) th.add{width:112px}
+}
+
+/* tablet widths: "What's included" moves under the name, so the name keeps its room */
+.t .nm .inc2{display:none}
+@media(min-width:641px) and (max-width:899px){
+html body:not(.tiles) .shop .t.std th.c1,html body:not(.tiles) .shop .t.std td.c1{display:none}
+html body:not(.tiles) .shop .t.std .nm .inc2{display:block;margin-top:4px;color:var(--mute);font-size:13px;line-height:1.4}
+}
+
+/* tiles: hovering lights up the whole card as one piece, never the cells inside it */
+@media(hover:hover) and (pointer:fine){
+html body.tiles .shop .t.std tr.i:hover{background:#f6f5f1}
+html body.tiles .shop .t.std tr.i:hover td{background:transparent}
+}

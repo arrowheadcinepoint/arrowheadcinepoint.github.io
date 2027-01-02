@@ -142,7 +142,7 @@ dialog.closing::backdrop{animation:bdOut .16s ease-out forwards}
 #cbar:not([hidden]){animation:barUp .3s cubic-bezier(.2,.8,.2,1)}@keyframes barUp{from{opacity:0;transform:translateY(14px)}}
 #cart.cin .cl li.ci{animation:rowIn .2s ease-out backwards}
 .cl li.ci{transition:height .24s cubic-bezier(.4,0,.2,1),opacity .2s}.cl li.ci.gone{height:0!important;opacity:0;border-bottom-width:0}
-@media(hover:hover) and (pointer:fine){body.tiles .t.std tr.i{transition:transform .2s,box-shadow .2s,border-color .15s}body.tiles .t.std tr.i:hover{transform:translateY(-3px);box-shadow:0 8px 22px rgba(0,0,0,.09);border-color:var(--ink)}}
+@media(hover:hover) and (pointer:fine){body.tiles .t.std tr.i{transition:transform .2s,box-shadow .2s,border-color .15s}body.tiles .t.std tr.i:hover{transform:translateY(-3px);box-shadow:0 8px 22px rgba(0,0,0,.09);border-color:var(--ink)}body.tiles .t.std tr.i:hover td{background:transparent}}
 .chips button{transition:background-color .2s,color .2s,border-color .2s,transform .12s}
 .rv{opacity:0;transform:translateY(8px);transition:opacity .3s ease,transform .3s cubic-bezier(.23,1,.32,1)}.rv.in{opacity:1;transform:none}
 .fi{opacity:0;transition:opacity .3s ease}.fi.ld{opacity:1}
@@ -564,7 +564,7 @@ function table(b,sec){
       if(j===0){
         const sp=c[7]?`<span class="sp">${esc(c[7])}</span>`:'';
         const tag=r.p&&k!=='matrix'&&!/(^|\\s)Set$/i.test(String(name).trim())?'<span class="tag">Set</span>':'';
-        v=`<span class="it">${ph?`<img class="th" ${IA(ph)} alt="" loading="lazy" decoding="async">`:''}<span class="nm"><b>${v}${tag}</b>${sp}${ph?'<button type="button" class="more">Photo and details</button>':''}</span></span>`;
+        v=`<span class="it">${ph?`<img class="th" ${IA(ph)} alt="" loading="lazy" decoding="async">`:''}<span class="nm"><b>${v}${tag}</b>${sp}${k==='std'&&c[1]?`<span class="inc2">${esc(c[1])}</span>`:''}${ph?'<button type="button" class="more">Photo and details</button>':''}</span></span>`;
       }
       return `<td class="${cl}" data-l="${esc(REN[h[j]]||h[j])}">${v}</td>`}).join('');
     if(k==='crew'){o.push(`<tr class="i" data-k="${esc(name)}">${tds}<td class="add"><span class="asg">Assigned by us</span></td></tr>`);continue}

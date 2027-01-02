@@ -224,8 +224,7 @@ html .tqsam .lnk.more{font-size:var(--t4)}
 /* every project gets the same size card, and no frame is cropped: each video sits whole on a soft mat.
    Stacked on a phone, each keeps its own shape at full width. */
 .wrow{display:contents}
-.wk .shot{background:var(--tile)}.wk .shot img,.wk .shot video{object-fit:contain}
-@media(max-width:760px){.wk .shot{aspect-ratio:var(--ar,1.778)}}
+.wk .shot{aspect-ratio:16/9;background:var(--tile)}.wk .shot img,.wk .shot video{object-fit:cover}
 
 /* tech req: a white box to type in and a white result card */
 .tqbox textarea{background:var(--sheet);box-shadow:var(--lift)}
