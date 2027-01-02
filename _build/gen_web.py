@@ -945,7 +945,7 @@ TERMS = HEAD + '''<style>
 <ul>
 <li>Rates on the rate card are per shoot day, in Philippine Peso.</li>
 <li>A working day is 14 hours, from call time to wrap, including setup and pack-up.</li>
-<li>Renting for several days costs less per day than a single-day rental. Package pricing is available on request.</li>
+<li>Each shoot day is charged at the day rate, so a 4-day shoot is 4 times the day rate. Any discount will be shown in your quote. Package pricing is available on request.</li>
 <li>Students from any school get 50% off equipment rental with a valid school ID. <a href="#students">How it works</a>.</li>
 <li>Your quote is based on your final gear list, shoot days and location. Confirmations by message are binding.</li>
 </ul>

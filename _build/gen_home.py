@@ -372,6 +372,11 @@ HOME = head(HOME_TITLE, HOME_DESC, '', extra='<link rel="preload" as="image" hre
 
 {tq_h}
 
+<section class="sx nt dk" id="info"><div class="wrap"><div class="info">
+<div><h3 class="t3">How booking works</h3><ol><li>Build your list, or paste your tech req.</li><li>Add your shoot details and send your request.</li><li>We confirm and send your quote.</li><li>Pick up in North Caloocan. Operators and crew are billed at their day rates.</li></ol></div>
+<div><h3 class="t3">For production companies</h3><ul><li>Company documents and BIR-registered invoices on request.</li><li>Rental agreement and billing statement per job.</li><li>Payment by BPI bank transfer.</li><li>Package rates.</li></ul><a class="lnk" href="{MSG}">Request our company documents</a></div>
+<div><h3 class="t3">Students</h3><p>50% off equipment with a valid school ID.</p><a class="lnk" href="terms.html#students">Student rates</a></div></div></div></section>
+
 <section class="sx dk" id="work"><div class="wrap"><h2 class="t2 wh"><span>Great cinematographers.</span> <span>Full unit by Arrowhead.</span></h2><p class="mut wsub">Camera, lenses, lighting and grip, all from one rental house.</p>
 <div class="wctl"><button class="pause" id="wpz" aria-pressed="false">Pause clips</button><span class="t5 mut" id="whint"><span class="hd2">Hover over a project to play its clip.</span><span class="hm2">The clip nearest the middle of your screen plays.</span></span></div>
 <div class="wrows" id="wrows">{WFIRST}<div id="wmore" hidden>{WMORE}</div></div>
@@ -382,12 +387,7 @@ HOME = head(HOME_TITLE, HOME_DESC, '', extra='<link rel="preload" as="image" hre
 <section class="aws dk film" aria-labelledby="awh"><div class="wrap"><h2 class="sro" id="awh">Awards and 2026 numbers</h2><ul class="awl"><li class="t2">Best Cinematographer, Cinemalaya 2026</li><li class="t2">Best Screenplay, FAMAS 2025</li><li class="t2">Film Ambassador of the Philippines, 2022</li></ul><p class="t4 mut awn">Arrowhead is led by cinematographer Adam Dumaguin.</p>
 <ul class="qn" aria-label="Arrowhead in numbers"><li><b class="t3">132+</b><span class="t5 mut">full-unit production bookings in 2026</span></li><li><b class="t3">100+</b><span class="t5 mut">crew deployed every month</span></li><li><b class="t3">20</b><span class="t5 mut">shoots a month on average</span></li></ul></div></section>
 
-<section class="sx nt dk" id="info"><div class="wrap"><div class="info">
-<div><h3 class="t3">How booking works</h3><ol><li>Build your list, or paste your tech req.</li><li>Add your shoot details and send your request.</li><li>We confirm and send your quote.</li><li>Pick up in North Caloocan. Operators and crew are billed at their day rates.</li></ol></div>
-<div><h3 class="t3">For production companies</h3><ul><li>Company documents and BIR-registered invoices on request.</li><li>Rental agreement and billing statement per job.</li><li>Payment by BPI bank transfer.</li><li>Package rates.</li></ul><a class="lnk" href="{MSG}">Request our company documents</a></div>
-<div><h3 class="t3">Students</h3><p>50% off equipment with a valid school ID.</p><a class="lnk" href="terms.html#students">Student rates</a></div></div></div></section>
-
-<section class="treq dk" id="treq" aria-label="Paste your tech req"><div class="wrap"><p class="t3 treqh">Have a list? We'll match it.</p><div class="acts"><a class="btn" href="gear.html#paste">Paste your tech req</a><a class="lnk" href="{MSG}">Or message us</a></div><p class="treqc t4">Call or text <a href="tel:+639166876334">0916 687 6334</a></p><p class="t5 mut treqp">Pick-up only, North Caloocan. You can book your own courier.</p></div></section>
+<section class="treq dk" id="treq" aria-labelledby="treqh"><div class="wrap"><h2 class="t3 treqh" id="treqh">Ready to build your list?</h2><div class="acts"><a class="btn" href="gear.html">See gear and day rates</a><a class="lnk" href="gear.html#paste">Or paste your tech req</a></div><p class="treqc t4"><a href="{MSG}">Message us</a> or call or text <a href="tel:+639166876334">0916 687 6334</a></p><p class="t5 mut treqp">Pick-up only, North Caloocan. You can book your own courier.</p></div></section>
 </main>
 ''' + G['foot_html']('', 'Pick-up only.') + '''
 ''' + RET_JS + HOME_JS + '</body></html>'
