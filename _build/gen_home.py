@@ -159,7 +159,13 @@ for t, ss, pn in GROUPS:
         if pn not in PH: pn = next((i['name'] for x in ss for i in secs_by[x]['items'] if i['name'] in PH), '')
         tl = tile(pn) if pn else '<span class="tile txt"><span class="t5 rl">Categories</span></span>'
         lab = f'{cnt} items'
-    cats_h += f'<a class="cat" href="gear.html#c={",".join(ss)}">{tl}<span class="nm"><span class="t3">{esc(t)}</span><span class="t5 mut">{lab}</span></span></a>'
+    _pr = []
+    for x in ss:
+        for i in secs_by[x]['items']:
+            m = re.match(r'₱([\d,]+)', per_of(i)[0])
+            if m and int(m.group(1).replace(',', '')) > 0: _pr.append(int(m.group(1).replace(',', '')))
+    frm = f'<span class="t4 cfr">from ₱{min(_pr):,} / day</span>' if _pr else ''
+    cats_h += f'<a class="cat" href="gear.html#c={",".join(ss)}">{tl}<span class="nm"><span class="t3">{esc(t)}</span><span class="t5 mut">{lab}</span></span>{frm}</a>'
 
 # popular kits: the first that exist on the rate card and have a photo
 KITS = ['Sony FX6 Full Kit', 'DJI Ronin 2 Full Kit', 'DZOFilm Arles Prime Set', 'Nanlite 1200C', 'Blackmagic PYXIS 6K Full Kit', 'DZOFilm Arcana Anamorphic Set', 'Nanlux 1200B', 'MotoCrane Radical Camera Car Package']
@@ -339,6 +345,8 @@ def starter_card(label, key, spec, mains, note):
             f'<p class="stp"><b>{peso(total)}</b> per day, gear only</p></div></div><ul class="stl">{lis}</ul>{nt}'
             f'<a class="btn" href="{url}">Open {esc(key)} list</a></article>')
 starter_h = ''.join(starter_card(*a) for a in STARTERS)
+_hr = [(n, per_of(byname[n])[0]) for n in ['Sony FX6 Full Kit', 'Nanlite 1200C', 'C-stand'] if n in byname]
+HRATES = ('<p class="hrates t5">' + ' <span aria-hidden="true">·</span> '.join(f'<span class="nw">{esc(n)} <b>{esc(r)}</b></span>' for n, r in _hr) + ' <span class="mut">per day</span></p>') if _hr else ''
 starter_sec = ('<section class="sx dk" id="starter" aria-labelledby="sth2"><div class="wrap"><h2 class="t2" id="sth2">Start with your shoot.</h2>'
                '<p class="mut stsub">No tech req yet? Open a starter list, then change anything you like.</p>'
                f'<div class="stg">{starter_h}</div><p class="t5 mut stn">These are starting points. We confirm availability, crew and your final price in your quote.</p></div></section>') if starter_h else ''
@@ -349,15 +357,20 @@ HOME = head(HOME_TITLE, HOME_DESC, '', extra='<link rel="preload" as="image" hre
 <section class="dk film hero" aria-label="Arrowhead Cinepoint reel"><div class="reel"><video id="reel" muted loop playsinline preload="none" poster="photos/bumper-poster.jpg" aria-label="Arrowhead Cinepoint reel, no sound"></video></div>
 <div class="band"><div class="wrap"><div class="row"><h1 class="t1"><span>Camera, lighting</span> <span>and grip.</span> <span>Crew from us too.</span></h1>
 <div class="side"><p class="mut">Rent the full unit or just what you need, for films, commercials and music videos. Pick-up in North Caloocan, Metro Manila.</p>
-<div class="acts"><a class="btn" href="#tech-req" id="hbtn">Paste your tech req</a><a class="lnk" href="gear.html">See gear and day rates</a></div>
+{HRATES}
+<div class="acts"><a class="btn" href="gear.html">See gear and day rates</a><a class="lnk" href="#tech-req" id="hbtn">Or paste your tech req</a></div>
 <button class="pause" id="pz" aria-pressed="false">Pause reel</button></div></div></div></div></section>
 <section class="dk hide" id="again" aria-label="Welcome back"><div class="wrap"><div><h2 class="t3" id="againh">Kumusta</h2><p class="mut" id="againt"></p></div><a class="btn" href="gear.html#reorder">Reorder your last list</a></div></section>
 
 <section class="sx nt dk hide" id="rvh"><div class="wrap"><h2 class="t2">Pick up where you left off</h2><div class="rvg" id="rvhg"></div></div></section>
 
-{tq_h}
+<section class="sx dk"><div class="wrap"><h2 class="t2">What we rent</h2><div class="cats">{cats_h}</div><p class="allc"><a class="lnk" href="gear.html">All {len(SECS)} categories: {n_items} items and {n_crew} crew roles</a></p></div></section>
+
+<section class="sx nt dk"><div class="wrap"><h2 class="t2">Popular kits</h2><div class="kits">{kits_h}</div></div></section>
 
 {starter_sec}
+
+{tq_h}
 
 <section class="sx dk" id="work"><div class="wrap"><h2 class="t2 wh"><span>Great cinematographers.</span> <span>Full unit by Arrowhead.</span></h2><p class="mut wsub">Camera, lenses, lighting and grip, all from one rental house.</p>
 <div class="wctl"><button class="pause" id="wpz" aria-pressed="false">Pause clips</button><span class="t5 mut" id="whint"><span class="hd2">Hover over a project to play its clip.</span><span class="hm2">The clip nearest the middle of your screen plays.</span></span></div>
@@ -369,10 +382,6 @@ HOME = head(HOME_TITLE, HOME_DESC, '', extra='<link rel="preload" as="image" hre
 <section class="aws dk film" aria-labelledby="awh"><div class="wrap"><h2 class="sro" id="awh">Awards and 2026 numbers</h2><ul class="awl"><li class="t2">Best Cinematographer, Cinemalaya 2026</li><li class="t2">Best Screenplay, FAMAS 2025</li><li class="t2">Film Ambassador of the Philippines, 2022</li></ul><p class="t4 mut awn">Arrowhead is led by cinematographer Adam Dumaguin.</p>
 <ul class="qn" aria-label="Arrowhead in numbers"><li><b class="t3">132+</b><span class="t5 mut">full-unit production bookings in 2026</span></li><li><b class="t3">100+</b><span class="t5 mut">crew deployed every month</span></li><li><b class="t3">20</b><span class="t5 mut">shoots a month on average</span></li></ul></div></section>
 
-<section class="sx dk"><div class="wrap"><h2 class="t2">What we rent</h2><div class="cats">{cats_h}</div><p class="allc"><a class="lnk" href="gear.html">All {len(SECS)} categories: {n_items} items and {n_crew} crew roles</a></p></div></section>
-
-<section class="sx nt dk"><div class="wrap"><h2 class="t2">Popular kits</h2><div class="kits">{kits_h}</div></div></section>
-
 <section class="sx nt dk" id="info"><div class="wrap"><div class="info">
 <div><h3 class="t3">How booking works</h3><ol><li>Build your list, or paste your tech req.</li><li>Add your shoot details and send your request.</li><li>We confirm and send your quote.</li><li>Pick up in North Caloocan. Operators and crew are billed at their day rates.</li></ol></div>
 <div><h3 class="t3">For production companies</h3><ul><li>Company documents and BIR-registered invoices on request.</li><li>Rental agreement and billing statement per job.</li><li>Payment by BPI bank transfer.</li><li>Package rates.</li></ul><a class="lnk" href="{MSG}">Request our company documents</a></div>
@@ -380,6 +389,7 @@ HOME = head(HOME_TITLE, HOME_DESC, '', extra='<link rel="preload" as="image" hre
 
 <section class="treq dk" id="treq" aria-label="Paste your tech req"><div class="wrap"><p class="t3 treqh">Have a list? We'll match it.</p><div class="acts"><a class="btn" href="gear.html#paste">Paste your tech req</a><a class="lnk" href="{MSG}">Or message us</a></div><p class="treqc t4">Call or text <a href="tel:+639166876334">0916 687 6334</a></p><p class="t5 mut treqp">Pick-up only, North Caloocan. You can book your own courier.</p></div></section>
 </main>
+<nav class="gbar" aria-label="Gear and your list"><a class="g1" href="gear.html">Gear and day rates</a><a class="g2" id="gbl" href="gear.html" hidden>My list</a></nav>
 ''' + G['foot_html']('', 'Pick-up only.') + '''
 ''' + RET_JS + HOME_JS + '</body></html>'
 open(D + 'web/index.html', 'w').write(fill(HOME, HOME_TITLE, HOME_DESC, '', motion=False))
