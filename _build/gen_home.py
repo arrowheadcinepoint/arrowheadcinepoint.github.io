@@ -375,7 +375,7 @@ HOME = head(HOME_TITLE, HOME_DESC, '', extra='<link rel="preload" as="image" hre
 
 <section class="sx nt dk" id="info"><div class="wrap"><div class="info">
 <div><h3 class="t3">How booking works</h3><ol><li>Build your list, or paste your tech req.</li><li>Add your shoot details and send your request.</li><li>We confirm and send your quote.</li><li>Pick up in North Caloocan. Operators and crew are billed at their day rates.</li></ol></div>
-<div><h3 class="t3">For production companies</h3><ul><li>Company documents and BIR-registered invoices on request.</li><li>Rental agreement and billing statement per job.</li><li>Payment by BPI bank transfer.</li><li>Multi-day and package rates.</li></ul><a class="lnk" href="{MSG}">Request our company documents</a></div>
+<div><h3 class="t3">For production companies</h3><ul><li>Company documents and BIR-registered invoices on request.</li><li>Rental agreement and billing statement per job.</li><li>Payment by BPI bank transfer.</li><li>Package rates.</li></ul><a class="lnk" href="{MSG}">Request our company documents</a></div>
 <div><h3 class="t3">Students</h3><p>50% off equipment with a valid school ID.</p><a class="lnk" href="terms.html#students">Student rates</a></div></div></div></section>
 
 <section class="treq dk" id="treq" aria-label="Paste your tech req"><div class="wrap"><p class="t3 treqh">Have a list? We'll match it.</p><div class="acts"><a class="btn" href="gear.html#paste">Paste your tech req</a><a class="lnk" href="{MSG}">Or message us</a></div><p class="treqc t4">Call or text <a href="tel:+639166876334">0916 687 6334</a></p><p class="t5 mut treqp">Pick-up only, North Caloocan. You can book your own courier.</p></div></section>
@@ -461,7 +461,7 @@ for it in ITEMS:
 <div class="info"><h1>''' + esc(n) + '''</h1>''' + (f'<p class="spec">{esc(it["spec"])}</p>' if it['spec'] else '') + price + '''
 <table>''' + tbl + '''</table>
 <div class="acts"><a class="btn" href="../gear.html#add=''' + hc(n) + '''">Add to my list</a><a class="btn ghost" href="%%MSG%%">Ask on Messenger</a></div>
-<p class="fine">Day rate per 14-hour shoot day in Philippine Peso. Package and multi-day discounts apply. Students get 50% off equipment.''' + (' Product photo for reference.' if img else '') + '''</p></div></div>
+<p class="fine">Day rate per 14-hour shoot day in Philippine Peso. Package discounts apply. Students get 50% off equipment.''' + (' Product photo for reference.' if img else '') + '''</p></div></div>
 ''' + (('<section class="sec2"><h2>Rented together</h2><div class="grid">' + ''.join(card_h(byname[m]) for m in together(n)) + '</div></section>') if together(n) else '') + FULLUNIT.replace('%P%', '../') + (f'<section class="sec2"><h2>More in {esc(secname)}</h2><div class="grid">{sibh}</div></section>' if sibh else '') + rv_html(n, s, it) + '''
 </main>
 %%FOOT%%
@@ -491,7 +491,7 @@ LAND = [
            ('What is in the kit',
             'Both kits come with rods, handles and a V-mount plate, a top monitor, a manual follow focus, and EF, PL and FD adapters, so most of our lens sets fit right away. The FX6 kit carries four CFexpress cards with a reader. The PYXIS kit carries two 1TB SSDs.'),
            ('Pair it with the right lens set', 'Our cinema lens sets are in PL, EF and FD mounts. See <a href="cinema-lens-rental-philippines.html">cinema lens rental</a> to match a set to your camera.')],
-      faq=[('How much is a cinema camera rental per day?', 'Both the Sony FX6 Full Kit and the Blackmagic PYXIS 6K Full Kit are listed at ₱14,000 per 14-hour shoot day. Your quote is usually lower because package and multi-day discounts are applied.'),
+      faq=[('How much is a cinema camera rental per day?', 'Both the Sony FX6 Full Kit and the Blackmagic PYXIS 6K Full Kit are listed at ₱14,000 per 14-hour shoot day. Your quote is usually lower because package discounts are applied.'),
            ('Does the camera come with a camera technician?', 'Our gear goes out with Arrowhead crew. Build your list and we work out a tentative crew from it; the final crew is confirmed in your quote.'),
            ('Can I rent the camera for a student film?', 'Yes. Students get 50% off equipment with a valid school ID.')]),
  dict(slug='cinema-lens-rental-philippines', h1='Cinema lens rental in the Philippines', mt='Cinema lens rental Philippines · PL, EF and vintage FD sets',
@@ -505,7 +505,7 @@ LAND = [
            ('Budget sets',
             'The DZOFilm Vespid, Sigma Art and Canon FD sets are the lower-cost options. The Sigma Art sets are fast photo glass with autofocus when used with the MC-11 adapter.'),
            ('Not sure which set?', 'Paste your lens list into <a href="gear.html">our gear page</a> and it will suggest the closest sets we carry.')],
-      faq=[('How much does a cinema lens set cost per day?', 'Sets are priced per day from the rate card below, from ₱1,500 for a single lens to ₱16,000 for the DZOFilm Arles T1.4 prime set. Your quote is usually lower with package and multi-day discounts.'),
+      faq=[('How much does a cinema lens set cost per day?', 'Sets are priced per day from the rate card below, from ₱1,500 for a single lens to ₱16,000 for the DZOFilm Arles T1.4 prime set. Your quote is usually lower with package discounts.'),
            ('Can I rent lenses without a camera?', 'Yes, you can list only lenses. Our gear goes out with Arrowhead crew, and a caretaker looks after the lenses on set.'),
            ('Do you have anamorphic lenses?', 'Yes. The DZOFilm Arcana Anamorphic Set is 1.5x, with 32, 45 and 75mm lenses at T2.1, in PL mount.')]),
  dict(slug='lighting-equipment-rental-manila', h1='Lighting equipment rental in Metro Manila', mt='Lighting equipment rental Manila · Nanlite, Nanlux, Aputure, Godox',
@@ -519,7 +519,7 @@ LAND = [
            ('Power',
             'Large LED heads need a lot of power. Silent inverter generators in 4KVA and 12KVA, V-mount batteries and cable are on the <a href="gear.html#c=power">power list</a>. A generator operator is assigned when a generator is on your list.'),
            ('Stands and grip', 'You will need stands, arms and clamps for most of this. See <a href="grip-equipment-rental-philippines.html">grip equipment rental</a>.')],
-      faq=[('How much does it cost to rent a light per day?', 'Day rates run from ₱500 for small fixtures to ₱7,000 for the 1200W-class Nanlux and Nanlite heads. Your quote is usually lower with package and multi-day discounts.'),
+      faq=[('How much does it cost to rent a light per day?', 'Day rates run from ₱500 for small fixtures to ₱7,000 for the 1200W-class Nanlux and Nanlite heads. Your quote is usually lower with package discounts.'),
            ('Do you provide a gaffer or grips?', 'Our gear goes out with Arrowhead crew. We work out a tentative grip and lighting crew from your list; the final crew is confirmed in your quote.'),
            ('Do you rent generators?', 'Yes. Toyohama silent inverter generators in 4KVA and 12KVA, with cable and a power operator.')]),
  dict(slug='grip-equipment-rental-philippines', h1='Grip equipment rental in the Philippines', mt='Grip equipment rental Philippines · C-stands, Maxi stands, clamps',
@@ -533,7 +533,7 @@ LAND = [
            ('Rigging',
             'Boom arms, the Kupo menace arm rig and the polecat help when stands cannot go where the light needs to be.'),
            ('Camera support', 'Tripods, dollies, jibs and shoulder rigs are in the camera support section on the same list.')],
-      faq=[('How much does a C-stand cost per day?', 'A C-stand or baby C-stand is listed at ₱400 per day. Clamps are ₱200 per day each. Your quote is usually lower with package and multi-day discounts.'),
+      faq=[('How much does a C-stand cost per day?', 'A C-stand or baby C-stand is listed at ₱400 per day. Clamps are ₱200 per day each. Your quote is usually lower with package discounts.'),
            ('Do you provide grips with the equipment?', 'Our gear goes out with Arrowhead crew. We work out a tentative grip crew from your list; the final crew is confirmed in your quote.'),
            ('Can I rent just a few stands?', 'Yes. Add the pieces you need to your list and send it for a quote.')]),
  dict(slug='gimbal-rental-manila', h1='Gimbal and stabilizer rental in Metro Manila', mt='Gimbal rental Manila · DJI Ronin 2, RS4 Pro, RS3 Pro',
@@ -546,7 +546,7 @@ LAND = [
             'The RS4 Pro Full Kit adds a Tilta ring grip and an Easyrig. The RS3 Pro Full Kit adds a ring grip and a Thanos SE support. These shorten the setup for long shooting days.'),
            ('Operators',
             'Gimbal work goes with a technician: Camera and RS3/4 Ronin Technician, or the Ronin R2 Technician and Utility for the Ronin 2. We assign them from your list.')],
-      faq=[('How much is a gimbal rental per day?', 'Gimbals are listed from ₱4,000 per day for the RS3 Pro to ₱30,000 for the Ronin 2 Full Kit. Your quote is usually lower with package and multi-day discounts.'),
+      faq=[('How much is a gimbal rental per day?', 'Gimbals are listed from ₱4,000 per day for the RS3 Pro to ₱30,000 for the Ronin 2 Full Kit. Your quote is usually lower with package discounts.'),
            ('Does a gimbal come with an operator?', 'Our gear goes out with Arrowhead crew. A Ronin technician is added when a gimbal is on your list; the final crew is confirmed in your quote.')]),
  dict(slug='video-village-rental-manila', h1='Video village and monitor rental in Metro Manila', mt='Video village rental Manila · playback, client monitors, wireless video',
       desc='Rent video village, client monitors, wireless video transmitters and teleprompters in Metro Manila. Arrowhead Cinepoint, North Caloocan.',
