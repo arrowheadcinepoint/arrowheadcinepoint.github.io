@@ -190,6 +190,7 @@ CREDITS = {1: ('Samantha Lee', ''), 2: ('ER Alviz', 'Equinox Manila'), 3: ('Judd
 # where each project was posted, as supplied by the owner; a project with no entry gets no link
 YT, IG = 'https://www.youtube.com/watch?v=', 'https://www.instagram.com/reel/'
 LINKS = {1: (YT + 'ZUW1PjzE5vE', 'YouTube'), 2: (YT + 'fgDlEuuU9nY', 'YouTube'), 5: (YT + 'QRA6G5gYZDc', 'YouTube'),
+ 3: (YT + 'M31ROEQTp84', 'YouTube'), 9: (YT + 'GVrvR1djqXI', 'YouTube'),
  6: (YT + 'TqHyF8ER6sU', 'YouTube'), 7: (IG + 'DUXUSZqk112/', 'Instagram'), 8: (IG + 'DdVhdnpJBBa/', 'Instagram'),
  10: (YT + 'Lq-B_A8bmKw', 'YouTube')}
 # every still sits in one 16:9 frame; the 4:3 stills are trimmed from the top or bottom by the crop set for each one in WORK2
