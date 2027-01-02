@@ -266,3 +266,4 @@ html body:not(.tiles) .shop .t.std .nm .inc2{display:block;margin-top:4px;color:
 html body.tiles .shop .t.std tr.i:hover{background:#f6f5f1}
 html body.tiles .shop .t.std tr.i:hover td{background:transparent}
 }
+html .gl3{margin:16px 0 0}html .gl3 .chip{border:0;padding:0;background:none;min-height:44px;display:inline-flex;align-items:center;text-decoration:underline;text-underline-offset:3px;font-size:13px;color:inherit}

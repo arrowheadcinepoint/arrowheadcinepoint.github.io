@@ -115,7 +115,7 @@ LD = {"@context": "https://schema.org", "@type": "LocalBusiness", "name": "Arrow
       "description": "Camera, lens, lighting, grip, car rig and crew rental for film, TV commercials and music videos in Metro Manila.",
       "url": SITE, "image": SITE + "og-pick-gear-online.png", "priceRange": "₱₱",
       "address": {"@type": "PostalAddress", "streetAddress": "B7 L30, Topaz Street, Soldier Hills III", "addressLocality": "Caloocan City", "addressRegion": "Metro Manila", "addressCountry": "PH"},
-      "telephone": "+639166876334", "email": "adam@arrowheadcinepoint.com", "areaServed": "Metro Manila", "sameAs": [CONTACT['facebook']]}
+      "telephone": "+639166876334", "email": "adam@arrowheadcinepoint.com", "areaServed": ["Metro Manila", "Philippines"], "sameAs": [CONTACT['facebook'], "https://www.instagram.com/arrowhead.cinepoint/"]}
 CL = json.load(open(D + 'clients.json'))
 CL_ORDER = ['Pizzabox Productions', 'Arcade', 'FR:GM:NT', 'Ilaya Ilaya', 'This Side Up', 'Pocket Media Productions', 'TBA Studios', 'Tatler Philippines', 'Eccholine', 'Equinox Manila']
 MSG = CONTACT['messenger']
@@ -271,8 +271,22 @@ LIVE_V = hashlib.md5(LIVE_JS.encode()).hexdigest()[:8]
 open(D + 'web/tq-live.js', 'w').write(LIVE_JS)
 HOME_CSS = open(D + 'home.css').read()
 HOME_JS = open(D + 'home.js').read().replace('__SAMPLE__', json.dumps(sample_text, ensure_ascii=False).replace('</', '<\\/')).replace('__LIVEV__', LIVE_V)
-HOME_TITLE = 'Arrowhead Cinepoint · Camera, lighting and grip rental in Metro Manila'
-HOME_DESC = 'Full unit rental in Metro Manila: camera, cinema lenses, lighting, grip, car rigs and crew. Live day rates, paste your tech req (gear list), and get a quote on Messenger. North Caloocan.'
+
+GUIDES = [('Camera rental', 'camera-rental-manila.html'), ('Lens rental', 'cinema-lens-rental-philippines.html'), ('Lighting rental', 'lighting-equipment-rental-manila.html'), ('Grip rental', 'grip-equipment-rental-philippines.html'),
+          ('Gimbal rental', 'gimbal-rental-manila.html'), ('Video village rental', 'video-village-rental-manila.html'), ('Camera crew rental', 'camera-crew-rental-philippines.html')]
+guides_h = '<nav class="gd" aria-label="Rental guides by category"><span class="gl mut">Rental guides</span>' + ''.join(f'<a class="lnk" href="{u}">{t}</a>' for t, u in GUIDES) + '</nav>'
+# item pages: one guide link under "More in ..." for these categories
+ITEM_GUIDE = {'CAMERAS': 0, 'LENSES': 1, 'LENS ADAPTERS': 1, 'FOCUS, MATTEBOXES AND FILTERS': 1, 'LIGHTING': 2, 'LIGHT SHAPING': 2, 'STANDS AND GRIP': 3, 'GIMBALS AND STABILIZERS': 4, 'VIDEO VILLAGE': 5}
+ITEM_GUIDE_TXT = {'camera-rental-manila.html': 'Camera rental in Metro Manila', 'cinema-lens-rental-philippines.html': 'Cinema lens rental in the Philippines', 'lighting-equipment-rental-manila.html': 'Lighting rental in Metro Manila',
+                  'grip-equipment-rental-philippines.html': 'Grip rental in the Philippines', 'gimbal-rental-manila.html': 'Gimbal rental in Metro Manila', 'video-village-rental-manila.html': 'Video village rental in Metro Manila'}
+def guide_link(sec):
+    k = ITEM_GUIDE.get(sec)
+    if k is None: return ''
+    u = GUIDES[k][1]
+    return f'<div class="gl3"><a class="chip" href="../{u}">{ITEM_GUIDE_TXT[u]}</a></div>'
+
+HOME_TITLE = 'Film equipment rental Philippines · Arrowhead Cinepoint'
+HOME_DESC = 'Rent cameras, cinema lenses, lighting, grip and generators in Metro Manila, with crew. See day rates, build your list and get a quote. Pick-up in North Caloocan.'
 RET_JS = """<script>(function(){try{var g=function(k){try{return JSON.parse(localStorage.getItem(k)||'[]')}catch(e){return[]}},E=function(t){return String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;')};
 var rv=g('ah_rv').filter(function(x){return x.t});if(rv.length){document.getElementById('rvhg').innerHTML=rv.slice(0,4).map(function(x){return '<a class="kitn" href="gear/'+E(x.s)+'.html"><span class="tile">'+(x.t?'<img src="'+E(x.t)+'" alt="'+E(x.n)+'" loading="lazy" width="560" height="560">':'')+'</span><span><span class="t4" style="font-weight:600;display:block">'+E(x.n)+'</span><span class="t4" style="display:block;margin-top:4px">'+E(x.p)+'</span></span></a>'}).join('');document.getElementById('rvh').classList.remove('hide')}
 var h=g('ah_hist');if(h.length){var r=h[0],n=r.c.reduce(function(a,x){return a+(x[2]||1)},0),d=new Date(r.d).toLocaleDateString('en-PH',{month:'short',day:'numeric'});var fm=g('ah_form'),nm=String((fm&&fm.f_name)||'').trim().split(/\\s+/)[0].slice(0,20);if(nm)document.getElementById('againh').textContent='Kumusta, '+nm;document.getElementById('againt').textContent='Welcome back. '+(r.p?r.p+' · ':'')+'Your last list: '+n+(n===1?' item':' items')+', sent '+d+'.';document.getElementById('again').classList.remove('hide')}}catch(e){}})()</script>
@@ -403,7 +417,7 @@ HOME = head(HOME_TITLE, HOME_DESC, '', extra='<link rel="preload" as="image" hre
 <main>
 <section class="dk film hero" aria-label="Arrowhead Cinepoint reel"><div class="reel"><video id="reel" muted loop playsinline preload="none" poster="photos/bumper-poster.jpg" aria-label="Arrowhead Cinepoint reel, no sound"></video></div>
 <div class="band"><div class="wrap"><div class="row"><h1 class="t1"><span>Camera, lighting</span> <span>and grip.</span> <span>Crew from us too.</span></h1>
-<div class="side"><p class="mut">Pick your gear online, see the total, and send your request. Rent the full unit or just what you need, for films, commercials and music videos. Pick-up in North Caloocan, Metro Manila.</p>
+<div class="side"><p class="mut">Film equipment rental in the Philippines for movies, commercials and music videos. Rent the full unit or just what you need. Pick-up in North Caloocan, Metro Manila.</p>
 {HRATES}
 <div class="acts"><a class="btn" href="gear.html">See gear and day rates</a><a class="lnk" href="#tech-req" id="hbtn">Or paste your tech req</a></div>
 <button class="pause" id="pz" aria-pressed="false">Pause reel</button></div></div></div></div></section>
@@ -411,7 +425,7 @@ HOME = head(HOME_TITLE, HOME_DESC, '', extra='<link rel="preload" as="image" hre
 
 <section class="sx dk hide" id="rvh"><div class="wrap"><h2 class="t2">Pick up where you left off</h2><div class="rvg" id="rvhg"></div></div></section>
 
-<section class="sx dk"><div class="wrap"><h2 class="t2">What we rent</h2><div class="cats">{cats_h}</div><p class="allc"><a class="lnk" href="gear.html">All {len(SECS)} categories: {n_items} items and {n_crew} crew roles</a></p></div></section>
+<section class="sx dk"><div class="wrap"><h2 class="t2">What we rent</h2><div class="cats">{cats_h}</div><p class="allc"><a class="lnk" href="gear.html">All {len(SECS)} categories: {n_items} items and {n_crew} crew roles</a></p>{guides_h}</div></section>
 
 {starter_sec}
 
@@ -516,7 +530,7 @@ for it in ITEMS:
 <table>''' + tbl + '''</table>
 <div class="acts"><a class="btn" href="../gear.html#add=''' + hc(n) + '''">Add to my list</a><a class="btn ghost" href="%%MSG%%">Ask on Messenger</a></div>
 <p class="fine">Day rate per 14-hour shoot day in Philippine Peso. Package discounts apply. Students get 50% off equipment.''' + (' Product photo for reference.' if img else '') + '''</p></div></div>
-''' + (('<section class="sec2"><h2>Rented together</h2><div class="grid">' + ''.join(card_h(byname[m]) for m in together(n)) + '</div></section>') if together(n) else '') + FULLUNIT.replace('%P%', '../') + (f'<section class="sec2"><h2>More in {esc(secname)}</h2><div class="grid">{sibh}</div></section>' if sibh else '') + rv_html(n, s, it) + '''
+''' + (('<section class="sec2"><h2>Rented together</h2><div class="grid">' + ''.join(card_h(byname[m]) for m in together(n)) + '</div></section>') if together(n) else '') + FULLUNIT.replace('%P%', '../') + (f'<section class="sec2"><h2>More in {esc(secname)}</h2><div class="grid">{sibh}</div>{guide_link(it["sec"])}</section>' if sibh else '') + rv_html(n, s, it) + '''
 </main>
 %%FOOT%%
 </body></html>'''

@@ -1191,7 +1191,7 @@ def fill(t, title, desc=DEF_DESC, path='', motion=True):
              .replace('%%PH%%', json.dumps(PH, ensure_ascii=False).replace('</', '<\\/'))
              .replace('%%TOOLS%%', ''.join(open(D + f).read() + '\n' for f in ('matcher_web.js', 'paste_web.js', 'tools_js.txt'))).replace('%%ROWS%%', json.dumps(ROWS, ensure_ascii=False).replace('</', '<\\/')))
 
-open(D + 'web/gear.html', 'w').write(fill(INDEX, 'Gear and day rates · Arrowhead Cinepoint', 'Day rates for cameras, cinema lens sets, LED lighting, grip, car rigs and crew. Build your list and get a quote from Arrowhead Cinepoint, Metro Manila.', 'gear.html'))
+open(D + 'web/gear.html', 'w').write(fill(INDEX, 'Film equipment rental rates · Arrowhead Cinepoint', 'Day rates for cameras, cinema lens sets, LED lighting, grip, car rigs and crew. Build your list and get a quote from Arrowhead Cinepoint, Metro Manila.', 'gear.html'))
 open(D + 'web/faq.html', 'w').write(fill(FAQ_HTML, 'FAQ · Arrowhead Cinepoint', 'Answers about renting gear from Arrowhead Cinepoint: quotes, payment, pick-up, crew, student rates and more.', 'faq.html'))
 open(D + 'web/terms.html', 'w').write(fill(TERMS, 'Rental terms and student rates · Arrowhead Cinepoint', 'Rental terms of Arrowhead Cinepoint Audio Visual Rental, plus 50% student rates on equipment with a valid school ID.', 'terms.html'))
 open(D + 'web/students.html', 'w').write('<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Student rates</title><meta http-equiv="refresh" content="0; url=terms.html#students"><link rel="canonical" href="terms.html#students"></head><body><a href="terms.html#students">Student rates</a></body></html>')
