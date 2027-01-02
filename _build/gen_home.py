@@ -294,13 +294,13 @@ var h=g('ah_hist');if(h.length){var r=h[0],n=r.c.reduce(function(a,x){return a+(
 <script>{const h=location.hash;if(/^#(l|list|add|c|q)=/.test(h))location.replace('gear.html'+h)}</script>"""
 # ---------- starter lists: names as on the rate card; prices always come from the rate card ----------
 STARTERS = [
- ('Music video', 'music video', "Sony FX6 Full Kit x1, Canon New FD Prime Set x1, Tilta Nucleus M II x1, Tilta Mirage Mattebox Full Kit x1, Vaxis Black Mist Set (95mm) x1, Sachtler Video 18SB Tripod x1, Nanlite 1200C x1, Nanlite PavoTube II 30C x4, C-stand x6, Jojen 1200W Water Haze Machine x1",
+ ('Music video', 'music video', "Sony FX6 Full Kit x1, Canon New FD Prime Set x1, Tilta Nucleus M II x1, Tilta Mirage Mattebox Full Kit x1, Vaxis Black Mist Set (95mm) x1, Sachtler Video 18SB Tripod x1, Nanlite 1200C x1, Nanlite PavoTube II 30C x4, C-stand x6, Hi-roller Stand x1, Sandbag x2, Jojen 1200W Water Haze Machine x1",
   ['Sony FX6 Full Kit', 'Canon New FD Prime Set', 'Nanlite 1200C', 'Nanlite PavoTube II 30C'], ''),
- ('TVC', 'TVC', "Blackmagic PYXIS 6K Full Kit x1, DZOFilm Arles Prime Set x1, Tilta Nucleus M II x1, Tilta Mirage Mattebox Full Kit x1, Sachtler Video 20P Tripod x1, Nanlux 1200B x1, Nanlite 720B x2, Parabolic Softbox 120 x1, 4x4 Floppy x4, 4x4 Panel with 216 Diffusion x2, C-stand x10, Seetec Playback (1 camera) x1",
+ ('TVC', 'TVC', "Blackmagic PYXIS 6K Full Kit x1, DZOFilm Arles Prime Set x1, Tilta Nucleus M II x1, Tilta Mirage Mattebox Full Kit x1, Sachtler Video 20P Tripod x1, Nanlux 1200B x1, Nanlite 720B x2, Parabolic Softbox 120 x1, 4x4 Floppy x4, 4x4 Panel with 216 Diffusion x2, C-stand x10, Hi-roller Stand x3, Sandbag x6, Seetec Playback (1 camera) x1",
   ['Blackmagic PYXIS 6K Full Kit', 'DZOFilm Arles Prime Set', 'Nanlux 1200B', 'C-stand'], ''),
- ('Film', 'film', "Sony FX6 Full Kit x1, NISI Athena Prime Set x1, Tilta Nucleus M x1, Tilta Mirage Mattebox Base Kit x1, Sachtler Ace XL II Tripod x1, Nanlite 500B x2, Nanlite PavoTube II 15C x2, 4x4 Floppy x2, C-stand x6, Sennheiser MKH 416 x1, TASCAM Portacapture X8 Recorder x1, Carbon Fiber Boom Pole x1",
+ ('Film', 'film', "Sony FX6 Full Kit x1, NISI Athena Prime Set x1, Tilta Nucleus M x1, Tilta Mirage Mattebox Base Kit x1, Sachtler Ace XL II Tripod x1, Nanlite 500B x2, Nanlite PavoTube II 15C x2, 4x4 Floppy x2, C-stand x6, Hi-roller Stand x2, Sandbag x4, Sennheiser MKH 416 x1, TASCAM Portacapture X8 Recorder x1, Carbon Fiber Boom Pole x1",
   ['Sony FX6 Full Kit', 'NISI Athena Prime Set', 'Nanlite 500B', 'Sennheiser MKH 416'], ''),
- ('Student project', 'student', "Sony FX6 Full Kit x1, Sigma Art Zoom Set x1, Benro BV8 Tripod x1, Nanlite 300B x2, Lantern Softbox x1, C-stand x4, 5-in-1 Reflector, 80cm x1, Audio-Technica AT875R x1, TASCAM Portacapture X8 Recorder x1, Carbon Fiber Boom Pole x1",
+ ('Student project', 'student', "Sony FX6 Full Kit x1, Sigma Art Zoom Set x1, Benro BV8 Tripod x1, Nanlite 300B x2, Lantern Softbox x1, C-stand x4, Sandbag x4, 5-in-1 Reflector, 80cm x1, Audio-Technica AT875R x1, TASCAM Portacapture X8 Recorder x1, Carbon Fiber Boom Pole x1",
   ['Sony FX6 Full Kit', 'Sigma Art Zoom Set', 'Nanlite 300B', 'Audio-Technica AT875R'], "50% off equipment with a valid school ID. Tick I'm a student in your list."),
 ]
 def _resolve(nm):
@@ -317,6 +317,66 @@ def _resolve(nm):
 def _rate(it, o):
     v = it['rates'][o][1] if it['kind'] == 'matrix' else it.get('rate', '')
     return peso_n(v)
+def _wof(it):   # real wattage of a light, the same reading as the gear page (500W and up needs a Hi-roller or Combo stand)
+    if it['sec'] != 'LIGHTING': return 0
+    m = re.search(r'F(\d{3,4})B?i?\b', it['name']) or re.search(r'\b(\d{3,4})[BCX]?\b', it['name'])
+    return int(m.group(1)) if m else 0
+def _crew_total(got):
+    # the same crew the gear page suggests in its default Crew mode (computeCrew in tools_js.txt), priced from the rate card
+    its = [(it, q) for it, o, q in got if it['kind'] not in ('crew', 'exp')]
+    has = lambda rx: sum(q for it, q in its if re.search(rx, it['name'], re.I))
+    R = []
+    def put(n, q):
+        if n not in byname or q < 1: return
+        for r in R:
+            if r[0] == n: r[1] += q; return
+        R.append([n, q])
+    if has(r'Ronin 2 Full Kit'): put('Ronin R2 Technician', 1)
+    if has(r'Hard Rig|Hydra|Mamba'): put('Car Rigger', 1); put('Car Rig Grip (Utility)', 2 if has(r'Hard Rig|Hydra') else 1)
+    pb, vtr = has(r'Playback$'), has(r'VTR Rack System')
+    if pb or vtr: put('Video Assist Operator (with system)', 1); put('Video Assist Assistant', 2)
+    if has(r'Maxi Stand'): put('Maxi Operator', has(r'Maxi Stand'))
+    dd = has(r'Doorway Dolly'); jib = has(r'Jimmy Jib')
+    if dd: put('Doorway Dolly Operator', 1)
+    if jib: put('Jib Operator', 1)
+    g12, g4 = has(r'12KVA'), has(r'4KVA')
+    if g12 or g4: put('Generator Operator / Power Lead', 1)
+    if g12: put('Generator Operator Assistant', 1)
+    rest = [(it, q) for it, q in its if not re.search('MotoCrane', it['name'], re.I)]
+    cams, rs = has(r'PYXIS|FX6'), has(r'RS4 Pro|RS3 Pro')
+    if cams:
+        if rs:
+            put('Camera and RS3/4 Ronin Technician', 1)
+            if cams > 1: put('Camera Technician', cams - 1)
+        else: put('Camera Technician', cams)
+    elif rs: put('Camera and RS3/4 Ronin Technician', 1)
+    elif any(it['sec'] == 'LENSES' for it, q in its): put('Caretaker', 1)
+    if not pb and not vtr and has(r'Monitor|Transmitter'): put('Video Assist Operator (patch only)', 1)
+    big = sum(q for it, q in its if _wof(it) >= 600)
+    bigF = has(r'(12x12|20x20) (Butterfly|Tubular Frame)')
+    mid = sum(q for it, q in its if it['sec'] == 'LIGHTING' and re.search(r'Nanlite (500|300)|F22C|FL200R|MixPanel', it['name'], re.I))
+    small = sum(q for it, q in its if it['sec'] == 'LIGHTING') - big - mid
+    st = has(r'C-stand|Hi-roller|Wind-up|Combo Stand|8x8 Butterfly|10x10 Butterfly')
+    if big or bigF: g = 6 if big + bigF >= 6 else 5 if big + bigF >= 4 else 4
+    elif mid >= 2 or st >= 4: g = 3
+    elif mid or small >= 3 or st: g = 2
+    elif small: g = 1
+    else: g = 0
+    put('Grip / Lighting Technician', g)
+    if dd: put('Dolly Grip (Utility)', 1)
+    if jib: put('Jib Grip (Utility)', 1)
+    t = sum(r[1] for r in R)
+    if rest and t >= 2:
+        n = t + 1
+        R.insert(0, ['Head Crew (Team of 10+)' if n >= 10 else 'Head Crew', 1])
+    return sum(_rate(byname[n], 0) * q for n, q in R if n in byname)
+def _stand_check(got, label):
+    # a Starter list must open with no stand warning: one Hi-roller or Combo stand for every light of 500W and up
+    big = sum(q for it, o, q in got if _wof(it) >= 500); safe = sum(q for it, o, q in got if it['name'] in ('Hi-roller Stand', 'Combo Stand'))
+    assert safe >= big, f'{label}: {big} big lights but {safe} Hi-roller/Combo stands'
+    for it, o, q in got:
+        m = re.search(r'\d+', str(it.get('qty', '')))
+        assert not m or q <= int(m.group()), f'{label}: {it["name"]} x{q} is over stock'
 def starter(spec):
     got = []
     for nm, q in re.findall(r'(.+?) x(\d+)(?:, |$)', spec):
@@ -325,14 +385,16 @@ def starter(spec):
     return got
 _codes = {}
 for _i in ITEMS: _codes.setdefault(hc(_i['name']), []).append(_i['name'])
-STARTER_TOTALS = {}
+STARTER_TOTALS = {}; STARTER_CREWED = {}
 def starter_card(label, key, spec, mains, note):
     got = starter(spec)
     if not got: return ''
     total = sum(_rate(it, o) * q for it, o, q in got)
-    STARTER_TOTALS[key] = total
+    _stand_check(got, label)
+    crewed = total + _crew_total(got)
+    STARTER_TOTALS[key] = total; STARTER_CREWED[key] = crewed
     for it, o, q in got: assert len(_codes[hc(it['name'])]) == 1, it['name']
-    url = 'gear.html#l=' + '.'.join(hc(it['name']) + (f'*{q}' if q > 1 or o else '') + (f'-{o}' if o else '') for it, o, q in got) + '!st'
+    url = 'gear.html#l=' + '.'.join(hc(it['name']) + (f'*{q}' if q > 1 or o else '') + (f'-{o}' if o else '') for it, o, q in got) + ('!stu' if key == 'student' else '!st')
     by_got = {it['name']: (it, o, q) for it, o, q in got}
     shown = [by_got[n] for n in mains if n in by_got][:4] or got[:3]
     lis = ''.join(f'<li>{esc(it["name"])}{f" ×{q}" if q > 1 else ""}</li>' for it, o, q in shown)
@@ -342,7 +404,7 @@ def starter_card(label, key, spec, mains, note):
     n0 = next((n for n in [PIC.get(key)] + [x[0]['name'] for x in shown] if n in by_got and n in PH), shown[0][0]['name'])
     nt = f'<p class="t5 stnote">{esc(note)}</p>' if note else ''
     return (f'<article class="stc"><div class="sth">{tile(n0, sizes="(max-width:640px) 88px, (max-width:1099px) 40vw, 22vw")}<div><h3 class="t3">{esc(label)}</h3>'
-            f'<p class="stp"><b>{peso(total)}</b> per day, gear only</p></div></div><ul class="stl">{lis}</ul>{nt}'
+            f'<p class="stp"><b>{peso(total)}</b> per day, gear only</p><p class="stp"><b>{peso(crewed)}</b> per day, with crew</p></div></div><ul class="stl">{lis}</ul>{nt}'
             f'<a class="btn" href="{url}">Open {esc(key)} list</a></article>')
 starter_h = ''.join(starter_card(*a) for a in STARTERS)
 _hr = [(n, per_of(byname[n])[0]) for n in ['Sony FX6 Full Kit', 'Nanlite 1200C', 'C-stand'] if n in byname]

@@ -296,7 +296,7 @@ dialog{border:0;padding:0;border-radius:12px;background:var(--bg);color:var(--in
 .cdel{position:absolute;top:0;right:0;bottom:0;width:88px;border:0;background:#c0392b;color:#fff;font:inherit;font-size:15px;font-weight:600;cursor:pointer;z-index:0}
 .cl li.ci.sw .cis,.editing .cl li.ci .cis{transform:translateX(-88px)}
 .cbar{position:sticky;bottom:0;display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 -20px;padding:12px 20px calc(12px + env(safe-area-inset-bottom));background:var(--bg);border-top:1px solid var(--line);z-index:3}
-.cbt{display:flex;flex-direction:column;line-height:1.2}.cbt small{font-size:12px;color:var(--mute)}.cbt b{font-size:20px}.cbt .cbn{font-size:11px}
+.cbt{display:flex;flex-direction:column;line-height:1.2}.cbt small{font-size:12px;color:var(--mute)}.cbt b{font-size:20px}.cbt .cbn{font-size:11px}.cbs{display:flex;align-items:center;gap:8px;min-height:44px;font-size:13.5px;font-weight:500;color:var(--ink);cursor:pointer}.cbs input{width:20px;height:20px;flex:none;accent-color:var(--btn)}
 .cbar .btn{min-width:140px;min-height:48px;font-size:16px}.cbar .btn:disabled{opacity:.4;cursor:not-allowed}
 #sug{border:0;padding:0;margin:32px 0 14px}#sug h4{font-size:15px;margin:0 0 12px}#sugl{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .sg{border:1px solid var(--line);border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:3px;min-width:0}.sg .sth{aspect-ratio:1;background:#fff;border-radius:8px;display:grid;place-items:center;overflow:hidden;margin-bottom:4px}.sg .sth img{width:88%;height:88%;object-fit:contain}.sg b{font-size:13px;line-height:1.25;font-weight:500;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.sg span{font-size:12.5px;color:var(--mute)}.sg .ab{margin-top:4px;width:100%}
@@ -423,7 +423,7 @@ body.compact .fast:not(#hist){margin-top:6px;padding:6px 10px}body.compact .fast
 <div class="sug chkb hide" id="chk"><h4>Before you send</h4><div id="chkl"></div></div>
 <div class="sug hide" id="sug"><h4>Usually rented with</h4><div id="sugl"></div></div>
 </div>
-<div class="cbar" id="cbar"><div class="cbt"><small id="cbl">Total per day</small><b id="cbtot">₱0</b><small class="cbn">List rate. Your quote is usually lower.</small></div><button type="button" class="btn" id="cnext">Continue</button></div>
+<div class="cbar" id="cbar"><div class="cbt"><small id="cbl">Total per day</small><b id="cbtot">₱0</b><small class="cbn">List rate. Your quote is usually lower.</small><label class="cbs hide" id="cbsw"><input type="checkbox" id="cb_student"> I'm a student, 50% off</label></div><button type="button" class="btn" id="cnext">Continue</button></div>
 <div id="cs2" hidden>
 <p class="lead">Tell us about your shoot and we will reply with your quote.</p>
 <div class="fm">
@@ -656,7 +656,7 @@ function drawCart(){
         :`<div class="cnote"><button type="button" class="nadd" data-ne="${i}">+ Add a note</button></div>`)+`</div></div><button type="button" class="cdel" data-r="${i}">Delete</button></li>`}).join('');
   tot+=drawCrew();
   const stu=$('#f_student').checked;let eq=0;for(const x of cart){const it=ITEMS[x.n],o=it.opts[x.o]||it.opts[0];if(it.kind!=='exp'&&it.kind!=='crew')eq+=o.p*x.q}
-  {const c=calc(),open=c.chk.length;TOTAL=peso(c.day);const tx=c.onreq?'Rate on request':TOTAL;const bt=$('#cbtot');tw(bt,tx);bt.classList.toggle('onreq',c.onreq);$('#cbl').textContent='Total per day'+(c.cr?', with crew':'');$('#fabt').textContent=c.day?' · '+peso(c.day)+' / day'+(c.cr?' with crew':''):'';$('.cbn').textContent=open?(c.eq?'Plus '+open+(open===1?' item':' items')+' with rate on request.':'We will send you the rate.'):'List rate. Your quote is usually lower.';
+  {const c=calc(),open=c.chk.length;$('#cbsw').classList.toggle('hide',!(STUBOX||c.stu));$('#cb_student').checked=c.stu;TOTAL=peso(c.day);const tx=c.onreq?'Rate on request':TOTAL;const bt=$('#cbtot');tw(bt,tx);bt.classList.toggle('onreq',c.onreq);$('#cbl').textContent='Total per day'+(c.cr?', with crew':'');$('#fabt').textContent=c.day?' · '+peso(c.day)+' / day'+(c.cr?' with crew':''):'';$('.cbn').textContent=open?(c.eq?'Plus '+open+(open===1?' item':' items')+' with rate on request.':'We will send you the rate.'):'List rate. Your quote is usually lower.';
    drawChx(c);
    for(const id of ['sumb1','sumb2']){const e=document.getElementById(id);if(e)e.innerHTML=cart.length?sumHtml(c):''}
    {const nq=cart.reduce((a,x)=>a+x.q,0);$('#cnum').textContent=nq?'('+nq+')':'';$('#cnext').disabled=!cart.length;$('#cedit').hidden=!cart.length||$('#cs1').hidden;if(!cart.length)$('#cs1').classList.remove('editing')}}
@@ -741,6 +741,8 @@ async function copy(t){try{await navigator.clipboard.writeText(t);return true}ca
 let tt;function toast(m,ms){const t=$('#toast');const dl=document.querySelector('dialog[open]');(dl||document.body).appendChild(t);t.textContent=m;t.classList.remove('hide');clearTimeout(tt);tt=setTimeout(()=>t.classList.add('hide'),ms||2200)}
 const fields=['f_name','f_tel','f_email','f_student','f_school','f_prod','f_code','f_inv','f_bill','f_baddr','f_tin','f_date','f_days','f_loc','f_pay','f_note'];
 function toggles(){$('#w_school').classList.toggle('hide',!$('#f_student').checked);$('#w_inv').classList.toggle('hide',!$('#f_inv').checked)}
+let STUBOX=false;
+document.addEventListener('change',e=>{if(e.target.id==='cb_student'){const f=$('#f_student');f.checked=e.target.checked;f.dispatchEvent(new Event('change'))}});
 let cst=1;function cstep(n){const dir=n>cst?'fw':'bk',was=cst;cst=n;$('#cs1').hidden=n!==1;$('#cs2').hidden=n!==2;$('#cbar').hidden=n!==1;$('#cback').hidden=n!==2;$('#cedit').hidden=n!==1||!cart.length;$('#cttl').firstChild.textContent=n===1?'My gear list ':'Your details';$('#cnum').hidden=n!==1;$('#cart .cb').scrollTop=0;if($('#cart').open&&was!==n){const el=$(n===1?'#cs1':'#cs2');el.classList.remove('fw','bk');void el.offsetWidth;el.classList.add(dir)}}
 $('#cnext').addEventListener('click',()=>{if(!cart.length)return toast('Add some gear first');cstep(2)});
 $('#cback').addEventListener('click',()=>cstep(1));
@@ -872,7 +874,7 @@ function newProject0(keepCart){const prev={chk:CHK.slice(),cart:cart.map(({ne,..
   const keep={};for(const f of ['f_name','f_tel','f_email'])keep[f]=document.getElementById(f).value;
   if(!keepCart)cart=[];save();for(const f of fields){const e=document.getElementById(f);if(e.type==='checkbox')e.checked=false;else if(!(f in keep))e.value=''}
   for(const f of fields)form[f]=f in keep?keep[f]:(document.getElementById(f).type==='checkbox'?false:'');delete form.f_ranges;
-  $('#f_terms').checked=false;$('#f_hp').value='';clearDatesBilling();if(typeof tqReset==='function')tqReset();store.set('ah_form',form);toggles();resetSendUI();drawCart();
+  STUBOX=false;$('#f_terms').checked=false;$('#f_hp').value='';clearDatesBilling();if(typeof tqReset==='function')tqReset();store.set('ah_form',form);toggles();resetSendUI();drawCart();
   if(keepCart)return;offerRestore('New project started. Your contact details are kept','Undo: bring back the last project',()=>{cart=cleanCart(prev.cart);form=prev.form;for(const f of fields){const e=document.getElementById(f);if(e.type==='checkbox')e.checked=!!form[f];else e.value=form[f]==null?'':form[f]}store.set('ah_form',form);$('#drs').innerHTML='';const R=Array.isArray(form.f_ranges)?form.f_ranges:[];if(R.length)R.forEach(x=>drRow(x[0],x[1]));else drRow();drSync();$('#f_terms').checked=prev.terms;SENT=prev.sent;if(SENT)store.set('ah_sent',SENT);CHK=prev.chk||[];chkSave();save();toggles();drawCart();syncSend()})}
 document.addEventListener('click',e=>{if(e.target.closest('#newproj'))newProject()});
 /* "New project or update?" after a request was sent and the client opens a starter list, or empties the list and adds new gear */
@@ -896,7 +898,7 @@ function loadShared(){if(/^#l(ist)?=/.test(location.hash))setTimeout(()=>{if(/^#
   const s2=location.hash.match(/^#l=([\\w.*~-]+)/);
   if(s2){const map={};for(const n in ITEMS)map[hc(n)]=n;const [lst,d]=s2[1].split('~');
     const codes=lst.split('.').filter(Boolean),got=codes.map(t=>{const m=t.match(/^(\\w+)(?:\\*(\\d+))?(?:-(\\d+))?$/);return m&&map[m[1]]?{n:map[m[1]],q:Math.max(1,+m[2]||1),o:+m[3]||0}:null}).filter(Boolean);
-    if(!got.length)return;const old=had(),st=/![s]t$/.test(location.hash),prev=st&&old?cart.map(({ne,...x})=>({...x})):null;cart=cleanCart(got);
+    if(!got.length)return;const old=had(),st=/!stu?$/.test(location.hash),stu=/!stu$/.test(location.hash),prev=st&&old?cart.map(({ne,...x})=>({...x})):null;cart=cleanCart(got);STUBOX=stu;
     if(d>0&&d<=61){$('#f_days').value=d;form.f_days=d;store.set('ah_form',form)}
     save();history.replaceState(null,'',location.pathname);drawCart();openDlg($('#cart'));
     if(st){const msg=()=>{if(prev)offerRestore('Replaced your old list','Undo: put your old list back',()=>{cart=cleanCart(prev);save();drawCart()});else toast('Starter list loaded',4000)};if(SENT)askProject(msg);else msg()}else toast(sharedMsg(old,codes.length-got.length),5000);return}
