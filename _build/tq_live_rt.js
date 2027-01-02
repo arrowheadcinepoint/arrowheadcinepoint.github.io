@@ -99,7 +99,7 @@ LV.list.addEventListener('input',e=>{const t=e.target;if(!TQ||t.dataset.q==null)
 
 /* manual matching only: typing or pasting never matches; clearing the box clears the result */
 LV.t.addEventListener('input',()=>{if(!LV.t.value.trim()||LV.t.dataset.sample){delete LV.t.dataset.sample;run('',false)}});
-document.getElementById('tqown').addEventListener('click',()=>{LV.t.value='';delete LV.t.dataset.sample;run('',false);LV.t.focus();LV.t.scrollIntoView({block:'center',behavior:'auto'})});
+document.getElementById('tqown').addEventListener('click',()=>{location.href='gear.html#paste'});
 
 /* hand the checked list to the request step (this visit only) */
 function snap(){return {orig:TQ.orig,sheet:TQ.sheet,read:TQ.read,
