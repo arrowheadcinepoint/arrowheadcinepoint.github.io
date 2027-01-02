@@ -352,3 +352,6 @@ main>section.tqs#tech-req{padding-block:24px 20px}
 }
 .hrates{margin:-6px 0 0;color:var(--ink,#eceae4);line-height:1.6}.hrates b{font-weight:600}.hrates .mut{color:var(--mute)}.cat .cfr{font-weight:600;margin-top:-6px}.cat .nm{margin-bottom:0}
 .hrates .nw{white-space:nowrap}
+.tqbox textarea{font-size:clamp(17px,1.4vw,19px);line-height:1.55}
+@media(max-width:760px){.tqbox textarea{min-height:210px;height:210px;padding:18px}.tqact .btn{min-height:56px;font-size:17px;padding-inline:20px}.tqact .lnk{font-size:15px;white-space:nowrap}}@media(max-width:359px){.tqact{flex-wrap:wrap}}
+@media(min-width:901px){.tqbox textarea{min-height:280px}}
