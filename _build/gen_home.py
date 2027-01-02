@@ -178,7 +178,7 @@ if kit_names:
     for n in kit_names[1:]:
         r, p = per_of(byname[n])
         kits_h += (f'<a class="kitn" href="gear/{slug(n)}.html">{tile(n, sizes='(max-width:760px) 64px, 16vw')}<span><span class="t4" style="font-weight:600;display:block">{esc(n)}</span>'
-                   f'<span class="t5 mut" style="display:block">{esc(byname[n]["spec"] or "")}</span><span class="t4" style="display:block;margin-top:4px">{esc(r)} <span class="t5 mut">{esc(p)}</span></span></span></a>')
+                   f'<span class="t5 mut" style="display:block;margin-top:4px">{esc(byname[n]["spec"] or "")}</span><span class="t4" style="display:block;margin-top:8px">{esc(r)} <span class="t5 mut">{esc(p)}</span></span></span></a>')
 
 # work: published credits supplied by the owner. Kit links go to the item page when the item is still on the rate card.
 IGN = 'Ian Guevarra, LPS & Choice Israel, LPS'
@@ -212,7 +212,7 @@ def _wk(n):
         med = img + f'<video muted loop playsinline preload="none" data-src="work/work-{n}.mp4" aria-label="Clip from {esc(t)}, shot by {esc(cin)}" style="object-position:{pos}"></video>'
     else:
         med = img
-    return (f'<article class="wk" style="--ar:{_ar(n):.3f}"><div class="shot">{med}</div><div class="meta"><h3 class="t3">{esc(t)}</h3><p class="t5 mut">{esc(sub)}</p>'
+    return (f'<article class="wk" style="--ar:{_ar(n):.3f}"><div class="shot">{med}</div><div class="meta"><h3 class="t3">{esc(t)}</h3><p class="t5 mut wsb">{esc(sub)}</p>'
             + ''.join(f'<p class="t5 mut wcr">{lab} {esc(v)}</p>' for lab, v in (('Directed by', CREDITS[n][0]), ('Production:', CREDITS[n][1])) if v) +
             f'<p class="t3 wby">Shot by {esc(cin)}</p><p class="t4 wfu">Full unit by Arrowhead</p></div></article>')
 WFIRST_N, WMORE_N = (2, 1, 3), (6, 5, 7, 10, 9, 8)
@@ -266,7 +266,7 @@ if sample_ok:
 sample_text = '\n'.join(r['raw'] for r in srows)
 tq_h = ('<section class="tqs dk" id="tech-req" aria-labelledby="tqh"><div class="wrap"><h2 class="t1" id="tqh"><span>Paste your tech req.</span> <span>See your kit.</span></h2>'
         f'<div class="tqg{"" if sample_ok else " solo"}"><form class="tqbox" id="tqf" novalidate><label class="t4" for="tqt">Your tech req</label>'
-        '<p class="t5 mut" id="tqhelp" style="margin:0">Paste your list, cells from Excel or Google Sheets, or a Google Sheets link.</p>'
+        '<p class="t5 mut" id="tqhelp">Paste your list, cells from Excel or Google Sheets, or a Google Sheets link.</p>'
         '<textarea id="tqt" autocomplete="off" spellcheck="false" aria-describedby="tqhelp tqs" placeholder="2 x Sony FX6&#10;Nanlite 1200C&#10;C-stands x4"></textarea>'
         '<div class="tqact"><button class="btn" type="submit" id="tqb">Match my tech req</button>' + ('<button type="button" class="lnk" id="tqu">Use the sample list</button>' if sample_ok else '') + '</div>'
         '<p class="pst" id="tqs" role="status"></p></form>' + '<div class="tqsam open tqlive" id="tqlive" role="group" aria-labelledby="tqll" hidden><div class="sh"><b class="t5" id="tqll">Your result</b><span class="t5 mut" id="tqlc"></span></div><p class="tqsn t5" id="tqsn" hidden><b>Just an example.</b> These lines are made up. Paste your own tech req in the box to see your kit.</p><ol class="sl" id="tql"></ol><div id="tqsk"></div><div class="sum"><span class="t4" id="tqls"></span><b id="tqlt"></b></div><p class="t5 mut fine">List rate per day. Arrowhead will confirm availability and your final quote.</p><div class="tqsend"><button type="button" class="btn" id="tqown" hidden>Paste your own tech req</button><button type="button" class="btn" id="tqgo">Continue</button><span class="t5 mut" id="tqhint">Next: your dates and contact details. Nothing is sent yet.</span></div></div></div></div></section>')
@@ -362,17 +362,17 @@ HOME = head(HOME_TITLE, HOME_DESC, '', extra='<link rel="preload" as="image" hre
 <button class="pause" id="pz" aria-pressed="false">Pause reel</button></div></div></div></div></section>
 <section class="dk hide" id="again" aria-label="Welcome back"><div class="wrap"><div><h2 class="t3" id="againh">Kumusta</h2><p class="mut" id="againt"></p></div><a class="btn" href="gear.html#reorder">Reorder your last list</a></div></section>
 
-<section class="sx nt dk hide" id="rvh"><div class="wrap"><h2 class="t2">Pick up where you left off</h2><div class="rvg" id="rvhg"></div></div></section>
+<section class="sx dk hide" id="rvh"><div class="wrap"><h2 class="t2">Pick up where you left off</h2><div class="rvg" id="rvhg"></div></div></section>
 
 <section class="sx dk"><div class="wrap"><h2 class="t2">What we rent</h2><div class="cats">{cats_h}</div><p class="allc"><a class="lnk" href="gear.html">All {len(SECS)} categories: {n_items} items and {n_crew} crew roles</a></p></div></section>
 
-<section class="sx nt dk"><div class="wrap"><h2 class="t2">Popular kits</h2><div class="kits">{kits_h}</div></div></section>
+<section class="sx dk"><div class="wrap"><h2 class="t2">Popular kits</h2><div class="kits">{kits_h}</div></div></section>
 
 {starter_sec}
 
 {tq_h}
 
-<section class="sx nt dk" id="info"><div class="wrap"><div class="info">
+<section class="sx dk" id="info"><div class="wrap"><div class="info">
 <div><h3 class="t3">How booking works</h3><ol><li>Build your list, or paste your tech req.</li><li>Add your shoot details and send your request.</li><li>We confirm and send your quote.</li><li>Pick up in North Caloocan. Operators and crew are billed at their day rates.</li></ol></div>
 <div><h3 class="t3">For production companies</h3><ul><li>Company documents and BIR-registered invoices on request.</li><li>Rental agreement and billing statement per job.</li><li>Payment by BPI bank transfer.</li><li>Package rates.</li></ul><a class="lnk" href="{MSG}">Request our company documents</a></div>
 <div><h3 class="t3">Students</h3><p>50% off equipment with a valid school ID.</p><a class="lnk" href="terms.html#students">Student rates</a></div></div></div></section>
