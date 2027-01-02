@@ -66,7 +66,7 @@ function readAll(M,text){
     if(r.mark==='crew')out.crewAsked.push(r.raw);
     else if(r.mark==='prod')out.skippedLines.push({raw:r.raw,why:r.why||'Marked production / c/o prod'});
     else if(r.mark==='cons')out.skippedLines.push({raw:r.raw,why:'Production item: usually brought by the client'});
-    else if(r.mark==='skipped')out.skippedLines.push({raw:r.raw,why:r.why==='Heading'?'Heading':(/not gear/i.test(r.why||'')?r.why:'Looks like a note, date or greeting')});
+    else if(r.mark==='skipped')out.skippedLines.push({raw:r.raw,why:r.why==='Heading'?'Heading':(/not gear/i.test(r.why||'')?r.why:'Not sure this is gear: Arrowhead will check')});
     else out.lines.push(r)}
   return out}
 function mkRow(r){
@@ -80,7 +80,7 @@ function mkRow(r){
     inc:inc?{w:r.includedWith||'',n:its[0]?its[0].name:null}:null}}
 const ptag=(rate,q)=>rate?(q>1?`${peso(rate)} each \u00b7 ${peso(rate*q)} total`:`${peso(rate)} per day`):'';
 const partQ=(r,p)=>Math.max(1,Math.min(999,Math.ceil(p.q*r.q/(r.q0||1))));
-const skipKind=w=>/production/i.test(w)?'prod':/marked .no/i.test(w)?'no':'note';
+const skipKind=w=>/production/i.test(w)?'prod':/marked .no/i.test(w)?'no':/not sure this is gear|too many lines/i.test(w)?'maybe':'note';
 const kindOf=r=>r.inc?'incl':!r.sel?'ask':(r.sel===r.auto.sel&&r.mark==='exact'?'exact':(r.sel===r.auto.sel&&r.mark==='swap'?'close':'chose'));
 const KLAB={exact:'Exact match',close:'Closest we have',chose:'Your pick',ask:'Ask Arrowhead',incl:'Included'};
 const rateOf=n=>{const it=ITEMS[n];return it&&it.opts&&it.opts[0]?it.opts[0].p:0};
@@ -137,9 +137,10 @@ function drawPaste(){
   let lastRank=-1;
   for(const i of ord){const rk=rank(R[i]);if(rk!==lastRank&&cnt.ask&&rk<2)h+=`<h3 class="psec">${rk===0?'Needs your answer ('+cnt.ask+')':'Ready'}</h3>`;if(rk===2&&lastRank!==2)h+=`<h3 class="psec">Included at no extra charge (${cnt.incl})</h3>`;lastRank=rk;h+=rowHtml(R[i],i,ord.indexOf(i))}
   const grp=(kind,title,note)=>{const L=TQ.skipped.map((s,i)=>[s,i]).filter(a=>kind.includes(a[0].kind));if(!L.length)return '';
-    return `<details class="pgrp"${kind.length===1&&kind[0]==='prod'?' open':''}><summary>${title} (${L.length})</summary>${note?`<p class="lead">${note}</p>`:''}${L.map(([s,i])=>`<div class="psk"><span>${esc(s.raw)}<small>${esc(s.why)}</small></span><button type="button" class="pbt" data-act="back" data-i="${i}">${s.kind==='prod'?'Arrowhead supplies this':'Add back'}</button></div>`).join('')}</details>`};
+    return `<details class="pgrp"${(kind.length===1&&kind[0]==='prod')||kind.includes('maybe')?' open':''}><summary>${title} (${L.length})</summary>${note?`<p class="lead">${note}</p>`:''}${L.map(([s,i])=>`<div class="psk"><span>${esc(s.raw)}<small>${esc(s.why)}</small></span><button type="button" class="pbt" data-act="back" data-i="${i}">${s.kind==='prod'?'Arrowhead supplies this':'Add back'}</button></div>`).join('')}</details>`};
   h+=grp(['prod'],'From production (c/o production)','You said production brings these. We will not add them. Tap to have Arrowhead supply one instead.');
-  h+=grp(['note','no','gone','over'],'Skipped lines','We left these out of the match. Nothing is deleted: Arrowhead gets them with your request.');
+  h+=grp(['maybe','over'],'For Arrowhead to check','We could not tell if these are gear, so we did not match them. They go to Arrowhead with your request. Tap Add back to try matching one.');
+  h+=grp(['note','no','gone'],'Skipped lines','These look like notes, dates or greetings. Nothing is deleted: Arrowhead gets them with your request.');
   if(TQ.crew.length)h+=`<details class="pgrp"><summary>Crew you asked for (${TQ.crew.length})</summary><p class="lead">Arrowhead assigns crew. On the next step we suggest the crew your gear needs, and we pass these on.</p>${TQ.crew.map(c=>`<div class="psk"><span>${esc(c)}</span></div>`).join('')}</details>`;
   $('#pres').innerHTML=h;$('#padd').classList.remove('hide');
   const f=TQ.focus;TQ.focus=null;if(f!=null){const el=document.querySelector(`[data-psrch="${f}"]`);if(el)el.focus()}}
@@ -209,7 +210,7 @@ $('#padd').addEventListener('click',()=>{if(!TQ)return;let n=0;const close=[],as
     const f=cart.find(x=>x.n===nm);if(f)f.q+=r.q;else cart.push({n:nm,o:0,q:r.q});n++;
     for(const p of r.parts){if(!p.on||!ITEMS[p.name])continue;const pq=partQ(r,p),g=cart.find(x=>x.n===p.name);if(g)g.q+=pq;else cart.push({n:p.name,o:0,q:pq})}}
   for(const r of TQ.rows)if(r.inc)incl.push(`${r.raw} (with ${r.inc.w})`);
-  for(const s of TQ.skipped)if(s.kind==='prod')prod.push(s.raw);
+  for(const s of TQ.skipped){if(s.kind==='prod')prod.push(s.raw);else if(s.kind==='maybe'||s.kind==='over'){ask.push(s.raw);chkAdd(s.raw,'Not sure this is gear')}}
   clamp();chkSave();
   if(TQ.sheet)addNote('Gear list sheet: '+TQ.sheet);
   if(close.length)addNote('Closest-we-have picks: '+capList(close,500));
@@ -232,5 +233,5 @@ function restoreTQ(s){
   if(!rows.length)return null;
   const sheet=/^https:\/\/docs\.google\.com\/spreadsheets\/d\/[A-Za-z0-9_-]{20,100}\/edit(#gid=\d{1,12})?$/.test(s.sheet||'')?s.sheet:'';
   return {orig:str(s.orig,60000),sheet,read:sheet?str(s.read,60000):'',rows,
-    skipped:(Array.isArray(s.skipped)?s.skipped:[]).slice(0,400).map(x=>x&&typeof x==='object'?{raw:str(x.raw,300).trim(),why:str(x.why,160),kind:['prod','no','note','gone','over'].includes(x.kind)?x.kind:'note'}:null).filter(x=>x&&x.raw),
+    skipped:(Array.isArray(s.skipped)?s.skipped:[]).slice(0,400).map(x=>x&&typeof x==='object'?{raw:str(x.raw,300).trim(),why:str(x.why,160),kind:['prod','no','note','gone','over','maybe'].includes(x.kind)?x.kind:'note'}:null).filter(x=>x&&x.raw),
     crew:(Array.isArray(s.crew)?s.crew:[]).slice(0,100).map(c=>str(c,300).trim()).filter(Boolean),ai:false}}

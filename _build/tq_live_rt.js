@@ -78,7 +78,7 @@ function draw(){
   LV.list.innerHTML=ord.map((i,pos)=>rowH(R[i],i,pos)).join('');
   const grp=(kinds,title,note,open)=>{const L=TQ.skipped.map((s,i)=>[s,i]).filter(a=>kinds.includes(a[0].kind));if(!L.length)return '';
     return `<details class="pgrp"${open?' open':''}><summary>${title} (${L.length})</summary>${note?`<p class="t5 mut">${note}</p>`:''}${L.map(([s,i])=>`<div class="psk"><span>${esc(s.raw)}<small>${esc(s.why)}</small></span><button type="button" class="lnk" data-a="back" data-i="${i}">${s.kind==='prod'?'Arrowhead supplies this':'Add back'}</button></div>`).join('')}</details>`};
-  LV.skip.innerHTML=grp(['prod'],'From production (c/o production)','You said production brings these. We will not add them.',true)+grp(['note','no','gone','over'],'Left out','Nothing is deleted. Arrowhead gets these with your request.',false)
+  LV.skip.innerHTML=grp(['prod'],'From production (c/o production)','You said production brings these. We will not add them.',true)+grp(['maybe','over'],'For Arrowhead to check','We could not tell if these are gear. They go to Arrowhead with your request.',true)+grp(['note','no','gone'],'Left out','Notes, dates and greetings. Nothing is deleted: Arrowhead gets these with your request.',false)
     +(TQ.crew.length?`<details class="pgrp"><summary>Crew you asked for (${TQ.crew.length})</summary><p class="t5 mut">Arrowhead assigns crew. We pass these on.</p>${TQ.crew.map(c=>`<div class="psk"><span>${esc(c)}</span></div>`).join('')}</details>`:'');
   if(FOCUS){const f=FOCUS;FOCUS=null;const e=f.q!=null?LV.list.querySelector(`[data-q="${f.q}"]`):LV.list.querySelector(`[data-a="${f.a}"][data-i="${f.i}"]:not([disabled])`)||LV.list.querySelector(`[data-a="chg"][data-i="${f.i}"]`);if(e)e.focus({preventScroll:true})}}
 

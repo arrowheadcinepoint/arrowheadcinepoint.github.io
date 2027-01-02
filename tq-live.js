@@ -100,7 +100,7 @@ function qtyOf(l){let m;
   if(m=l.match(/\s(-|–|:)\s*(\d{1,3})\s*$/))return [+m[2],l.slice(0,m.index)];
   if(m=l.match(/[\s,(]+(qty|quantity)\s*:?\s*(\d{1,3})\s*\)?\s*$/i))return [+m[2],l.slice(0,m.index)];
   if(m=l.match(/^\s*(qty|quantity)\s*:?\s*(\d{1,3})\s+/i))return [+m[2],l.slice(m[0].length)];
-  if(m=l.match(/^\s*(\d{1,3})\s+(?!(inch|inches|in|ft|feet|foot|mm|cm|m|k|w|kva|wh|d|b|c|x)\b)(?=[a-z])/i))return [+m[1],l.slice(m[0].length)];
+  if((m=l.match(/^\s*(\d{1,3})\s+(?!(inch|inches|in|ft|feet|foot|mm|cm|m|k|w|kva|wh|d|b|c|x)\b)(?=[a-z])/i))&&!isModelLead(m[1],l.slice(m[0].length),''))return [+m[1],l.slice(m[0].length)];
   if(m=l.match(/^\s*(a\s+)?(one|two|three|four|five|six|seven|eight|nine|ten|twelve|pair)(\s+of)?\s+/i))return [WORDN[m[2].toLowerCase()],l.slice(m[0].length)];
   return [1,l]}
 /* common names on tech riders -> our names */
@@ -145,7 +145,7 @@ const ALT=[
   [/\bdolly|track|slider\b/i,['Doorway Dolly','Movmax "Dana" Dolly'],'Dollies we carry'],
  [/hostess|hood mount|suction|car (rig|mount)|process trailer/i,['Car Mount Hard Rig System','Tilta Hydra Alien Car Mount','Movmax Mamba Master Car Mount'],'Car rigs we carry'],
  [/\b(skypanel|s60|s30|s360|litemat|kino|vortex|orbiter|creamsource|gemini)\b|panel light|softlight/i,['Godox Knowled F600Bi','Nanlite MixPanel 150','Aputure Amaran F22C'],'Soft panel and big soft sources we carry'],
- [/\b(hmi|m18|m40|m90|joker|arrimax|1200d|ls\s?1200|600d|ls\s?600|storm|cinepar|\d+k\s?(hmi|fresnel)?|tungsten|blonde|redhead|par\b)/i,['Nanlux 1200B','Nanlite 1200C','Nanlite 720B'],'Our biggest LED punches'],
+ [/\b(hmi|m18|m40|m90|joker|arrimax|1200d|ls\s?1200|600d|ls\s?600|storm|cinepar|\d+k\s?(hmi|fresnel)?)/i,['Nanlux 1200B','Nanlite 1200C','Nanlite 720B'],'Our biggest LED punches'],
  [/\b(astera|titan|helios|quasar|tube|tubes|infinibar)\b/i,['Nanlite PavoTube II 30X','Nanlite PavoTube II 30C','Nanlite PavoTube II 15C'],'LED tubes we carry'],
  [/\b(300d|300x|ls\s?300|amaran\s?200|forza|nova|cob|led)\b/i,['Nanlite 300B','Nanlite 300C','Nanlite 500B'],'Mid-size LEDs we carry'],
  [/\b(mc|lume|mini light|pocket light|led cube|pixel)\b/i,['Aputure MC Kit','Weeylite K60'],'Small LEDs we carry'],
@@ -487,6 +487,7 @@ const NG_DATE = new RegExp('^(' + NG_DAYS + '[,\\s]*)?((' + NG_MONTH + '\\s+\\d{
 function nonGear(body, qm) {
   const t = body.trim(); if (!t) return null;
   if (NG_LABEL.test(t) && !qm) return 'Name, date or note (not gear)';
+  if (!qm && /^\W*(?:max(?:imum)?\s+)?(?:budget|set\s*call|crew\s*call|call\s*time|calltime|wrap(?:\s*time)?|pack\s*-?up|shoot(?:ing)?\s*(?:date|day|time)s?|location|loc|venue|pick\s*-?up|drop\s*-?off|return(?:\s*date)?|deadline|quotation|quote|total|rate|schedule|sched)\b/i.test(t)) return 'Note (not gear)';
   if (/^[\w.+-]+@[\w-]+\.[\w.-]+$/.test(t) || /^(\+?\d[\d\s().-]{8,})$/.test(t)) return 'Contact detail (not gear)';
   if (!qm && NG_DATE.test(t)) return 'Date (not gear)';
   if (!qm && (NG_TITLE.test(t) || NG_NAME_TITLE.test(t))) return 'Name or job title (not gear)';
@@ -570,10 +571,10 @@ function planOneAgain(M, text, base, q0, why) {
   if (why && o.mark === 'exact') { o.mark = 'swap'; o.why = why; const c = o.items[0].name.replace(/B$/, 'C'); if (M.items[c] && !o.options.includes(c)) o.options.push(c); } return o;
 }
 // ---------- counts and several items on one line ----------
-const COUNT_W = Object.assign({ isa: 1, isang: 1, dalawa: 2, dalawang: 2, tatlo: 3, tatlong: 3, apat: 4, lima: 5, limang: 5, anim: 6, pito: 7, pitong: 7, walo: 8, walong: 8, siyam: 9, sampu: 10, sampung: 10, dosena: 12, dosenang: 12, dozen: 12 }, { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, twelve: 12 });
+const COUNT_W = Object.assign({ isa: 1, isang: 1, dalawa: 2, dalawang: 2, tatlo: 3, tatlong: 3, apat: 4, lima: 5, limang: 5, anim: 6, pito: 7, pitong: 7, walo: 8, walong: 8, siyam: 9, sampu: 10, sampung: 10, dosena: 12, dosenang: 12, dozen: 12, onse: 11, 'labing-isa': 11, labingisa: 11, dose: 12, labindalawa: 12, 'labing-dalawa': 12, trese: 13, labintatlo: 13, katorse: 14, 'labing-apat': 14, labingapat: 14, kinse: 15, labinlima: 15, 'labing-lima': 15, disisais: 16, 'labing-anim': 16, labinganim: 16, disisiyete: 17, labimpito: 17, 'labing-pito': 17, disiotso: 18, labingwalo: 18, 'labing-walo': 18, disinuwebe: 19, labinsiyam: 19, 'labing-siyam': 19, bente: 20, beinte: 20, dalawampu: 20, dalawampung: 20, trenta: 30, treinta: 30, tatlumpu: 30, kwarenta: 40, apatnapu: 40, singkwenta: 50, singkuwenta: 50, limampu: 50 }, { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, twelve: 12 });
 const CW = Object.keys(COUNT_W).sort((a, b) => b.length - a.length).join('|');
 const C_UNIT = '(?:pcs?|pieces?|pirasong?|piraso|units?|sheets?|bod(?:y|ies)|ea|each)\\.?';
-const C_LEAD = new RegExp('^(?:(half\\s+(?:a\\s+)?dozen)|(\\d{1,2})\\s+dozen|(?:a\\s+)?(' + CW + '))(?:\\s+(?:na|of))?(?:\\s+' + C_UNIT + ')?\\s+(?=\\S)', 'i');
+const C_LEAD = new RegExp('^(?:(half\\s+(?:a\\s+)?dozen)|(\\d{1,2})\\s+(?:dozen|dosena)|(?:a\\s+)?(' + CW + '))(?:\\s+(?:na|of))?(?:\\s+' + C_UNIT + ')?\\s+(?=\\S)', 'i');
 const C_NA = new RegExp('^(\\d{1,3})\\s+na\\s+(?:piraso(?:ng)?\\s+)?(?=\\S)', 'i');
 const C_TAIL = [
   new RegExp('[\\s,(–:=-]+(\\d{1,3})\\s*(?:na\\s+)?' + C_UNIT + '\\s*(?:kit|set)?\\s*\\)?\\s*$', 'i'),   // "- 20 pcs", "6 each", "6 na piraso", "8pcs kit"
@@ -593,7 +594,42 @@ const NOT_COUNT = /^\W*(day|date|total|sub-?total|pax|page|budget|time|call\s?ti
 let ITEM_TEXT = '';
 const BARE_SKIP = /^(day|days|camera|cam|unit|scene|ep|episode|option|part|page|set|phase|week|channel|channels|cam a|cam b|take|shot|no|number|item|rev|revision|v|version|size|type|model|f|t|iso|fps|k|mm|cm|ft|feet|foot|inch|inches|in|w|wh|kg)$/i;
 const MONTH_W = /^(jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)[a-z]*\.?$/i;
+// ---- reading how people really type (website additions: port to Dispatch) ----
+let ITEM_NAMES = [];
+const GENERIC_KIND = /^(mic|mics|microphone|shotgun|boom|light|lights|led|panel|softbox|lens|lenses|monitor|tripod|gimbal|stand|tube)$/;
+// a number that starts a line is a model when it has a leading zero ("004 Light Stand") or when a 3-4 digit number names one of our items ("416 mic")
+function isModelLead(n, rest, marker) {
+  if (/^0\d/.test(n)) return true;
+  if (marker || +n < 100) return false;
+  const rw = String(rest).toLowerCase().split(/[^a-z0-9]+/).filter(w => w.length >= 3).map(w => w.replace(/s$/, ''));
+  if (!rw.length) return false;
+  const re = new RegExp('(?<![\\w.])' + n + '(?![\\w.])');
+  for (const nm of ITEM_NAMES) {
+    if (!re.test(nm)) continue;
+    const nw = nm.split(/[^a-z0-9]+/).map(w => w.replace(/s$/, ''));
+    if (rw.some(w => nw.includes(w)) || (rw.length === 1 && GENERIC_KIND.test(rw[0]))) return true;
+  }
+  return false;
+}
+const FILL_PRE = /^(?:(?:pls|please|plz|kindly|paki-?\w*|pa-?(?:include|rent|add)|pahiram|paarkila|mag-?rent|hihiram|kailangan|kailangang|need|needs|include|includes?\s*:|also|add|kuha|pakuha|can\s+we\s+(?:get|have)|can\s+i\s+(?:get|have)|we\s+need|i\s+need|we(?:'d|\s+would)\s+like|i(?:'d|\s+would)\s+like|looking\s+for)\b(?:\s+(?:ko|namin|po|kami|ng|na|of|sana|lang|yung|ung|a|an|the|some|ako|ka))*[\s,:;-]*)+/i;
+const FILL_SUF = /(?:[\s,.;!:-]+(?:thanks?(?:\s+(?:you|po|a\s+lot|so\s+much))?|thank\s+you(?:\s+(?:po|so\s+much))?|salamat(?:\s+(?:po|ulit))?|maraming\s+salamat(?:\s+po)?|ty|tysm|pls|please|plz|po|opo|lang|naman|din|rin|sana|ha|hehe+))+[\s.!]*$/i;
+const RANGE_BAD = /^(?:ft|feet|foot|inch|inches|in|mm|cm|m|k|w|wh|kg|lbs?|day|days|pax|hrs?|hours?|pm|am|jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)[a-z]*\b/i;
+// polite words around a line, Filipino and English counts, "4-6 c-stands": one clean line for the matcher, plus a note when we had to choose
+function fillers(line) {
+  const t = String(line);
+  if (t.startsWith(PROD_MARK)) return { t, note: '' };
+  const lead = (t.match(/^\s*[-*•·–]+\s*/) || [''])[0];
+  let b = t.slice(lead.length), note = '';
+  const c = b.replace(FILL_PRE, '').replace(FILL_SUF, '').trim();
+  if (c && /[a-z0-9]{2}/i.test(c) && (!nonGear(b.trim(), null) || (/\d/.test(c) && !nonGear(c, null)))) b = c;
+  b = b.replace(/^(?:isa(?:ng)?|a|one)\s+(?:dosena(?:ng)?|dozen)(?:\s+(?:na|ng|of))?\s+(?=\S)/i, '12 x ').replace(/^kalahating\s+dosena(?:\s+(?:na|ng|of))?\s+(?=\S)/i, '6 x ');
+  const m = b.match(/^(\d{1,3})\s*(?:[-–—]|\sto\s)\s*(\d{1,3})\s*(?:x\s*|pcs?\.?\s+|pieces?\s+)?(?=[a-z])/i);
+  if (m && +m[1] > 0 && +m[2] > +m[1] && !RANGE_BAD.test(b.slice(m[0].length))) { b = m[2] + ' x ' + b.slice(m[0].length); note = 'Check quantity: you wrote ' + m[1] + ' to ' + m[2] + ', so we used ' + m[2]; }
+  return { t: lead + b, note };
+}
 function bareTailOk(prefix, n, mga) {   // "apple box 3", "sandbag mga 10": a bare count after the name. Not "Nanlite 60", "Sigma 35", "Ronin 2" (model numbers), not a date
+  const lw0 = prefix.trim().split(/\s+/).pop().toLowerCase();
+  if (/^\d{2,4}[bcdx]$/.test(lw0) && +n <= 99 && !(ITEM_TEXT && new RegExp(lw0 + '[\\s-]*' + n + '(?![.\\d])').test(ITEM_TEXT))) return true;   // "300b 2", "720c 3": a model with its letter, then how many
   const lw = prefix.trim().split(/\s+/).pop().replace(/[^a-z-]/gi, '').toLowerCase();
   if (!/^[a-z][a-z-]{2,}$/.test(lw) || BARE_SKIP.test(lw) || MONTH_W.test(lw)) return false;
   if (mga) return true;
@@ -607,7 +643,8 @@ function leadCount(line) {
   if ((m = b.match(/^(\d{1,2})?\s*pairs?\s+(?:of\s+)?(?=\S)/i))) return 2 * (m[1] || 1) + ' x ' + b.slice(m[0].length);
   if ((m = b.match(C_NA))) return m[1] + ' x ' + b.slice(m[0].length);
   if ((m = b.match(C_LEAD))) return (m[1] ? 6 : m[2] ? 12 * m[2] : COUNT_W[m[3].toLowerCase()]) + ' x ' + b.slice(m[0].length);
-  if (/^\(?\s*\d{1,3}\s*\)?\s*(x|×|pcs?|units?|sets?)?\s+(?!(inch|inches|in|ft|feet|foot|mm|cm|m|k|w|kva|wh)\b)(?=[a-z(])/i.test(b) || /^(x|×)\s*\d/i.test(b) || /^\d{1,3}\s*(x|pcs?|units?|sets?)\s+\S/i.test(b)) return raw;
+  const ml = b.match(/^\(?\s*(\d{1,3})\s*\)?\s*(x|×|pcs?|units?|sets?)?\s+(?=\S)/i), modelLead = ml && isModelLead(ml[1], b.slice(ml[0].length), ml[2]);
+  if (!modelLead && (/^\(?\s*\d{1,3}\s*\)?\s*(x|×|pcs?|units?|sets?)?\s+(?!(inch|inches|in|ft|feet|foot|mm|cm|m|k|w|kva|wh)\b)(?=[a-z(])/i.test(b) || /^(x|×)\s*\d/i.test(b) || /^\d{1,3}\s*(x|pcs?|units?|sets?)\s+\S/i.test(b))) return raw;
   if (/\bapple\s?box/i.test(b) && /\b(full|half|quarter|pancake)\b/i.test(b)) return raw;   // "4 full, 4 half": read by the apple box rule
   if ((m = b.match(/^(.*?[a-z)])\s+(mga\s+)?(\d{1,2})$/i)) && +m[3] > 0 && bareTailOk(m[1], m[3], !!m[2])) return +m[3] + ' x ' + m[1].trim();
   for (const re of C_TAIL) if ((m = b.match(re)) && +m[1] > 0 && /[a-z]{2}|[a-z]\d/i.test(b.slice(0, m.index))) return +m[1] + ' x ' + b.slice(0, m.index).trim();
@@ -672,7 +709,8 @@ function planOne(M, raw, ctx) {
   let line = String(raw).replace(/\s+/g, ' ').trim();
   { const dm = line.match(new RegExp('^(.*?[a-z0-9)])[\\s,(–-]+(?:on\\s+)?(?:' + NG_MONTH + '\\s+\\d{1,2}(?:\\s*(?:-|–|to|&|,|and)\\s*\\d{1,2})*(?:,?\\s*\\d{4})?|\\d{1,2}\\s+' + NG_MONTH + ')\\)?\\s*$', 'i')); if (dm && !NG_DATE.test(line) && /[a-z]{3}/i.test(dm[1])) line = dm[1].trim(); }
   const prod = line.startsWith(PROD_MARK); if (prod) line = line.slice(PROD_MARK.length).trim();
-  const qm = line.match(/^[-*•·]?\s*(\d{1,3})\s*(?:x|pcs?|sets?)?\s+(?!(?:kva|ft|feet|foot|inch|inches|in|mm|cm|m|k|w|wh|kg|lbs?)\b)(?=\S)/i);   // "125 KVA Genet": 125 is the size, not how many
+  let qm = line.match(/^[-*•·]?\s*(\d{1,3})\s*(?:x|pcs?|sets?)?\s+(?!(?:kva|ft|feet|foot|inch|inches|in|mm|cm|m|k|w|wh|kg|lbs?)\b)(?=\S)/i);   // "125 KVA Genet": 125 is the size, not how many
+  if (qm && isModelLead(qm[1], line.slice(qm[0].length), (qm[0].match(/\d\s*(x|pcs?|sets?)\b/i) || [])[1])) qm = null;   // "004 Light Stand", "416 mic": a model number, not how many
   const q0 = qm ? +qm[1] : 1; let body = qm ? line.slice(qm[0].length) : line;
   const base = { raw: line, q: q0, key: normPhrase(line), options: [] };
   if (!prod && learned[base.key] && M.items[learned[base.key]]) { const n = learned[base.key]; return mkOut(base, [{ name: n, q: q0, role: 'main', charged: true }], 'exact', 'You matched this before', [n], { learned: true }); }   // Adam's own answer comes first
@@ -683,7 +721,10 @@ function planOne(M, raw, ctx) {
   body = tidy(body).replace(/\s+/g, ' ').trim();
   { const tl = body.match(TITLE_LINE); if (tl && (!tl[1] || /\b(day|tvc|mv|avp|shoot|project|film|episode|ep|unit|phase|\d{4})\b/i.test(tl[1])) && !isCounted(tl[1])) return mkOut(base, [], 'skipped', 'Heading', []); }
   if (/^(?:unit|day|scene|location|loc|ep|episode)\s*#?\d{1,3}$/i.test(line)) return mkOut(base, [], 'skipped', 'Heading', []);
-  if (/^(?:gaffers?|light\s?m[ae]n|sound\s?m[ae]n)$/i.test(body.trim())) return mkOut(base, [], 'crew', 'Looks like a crew request', []);
+  if (/^(?:gaffers?|light\s?m[ae]n|sound\s?m[ae]n)$/i.test(body.trim()) || (/^(?:grips?|key\s?grips?|best\s?boys?|electricians?|sparks|riggers?|camera\s?assistants?|focus\s?pullers?|1st\s?ac|2nd\s?ac|loaders?|dit|data\s?wranglers?|production\s?assistants?|drivers?|utility|crew|techs?|technicians?|operators?|boom\s?operators?|camera\s?operators?)$/i.test(body.trim()) || (qm && /^pas?$/i.test(body.trim())))) return mkOut(base, [], 'crew', 'Looks like a crew request', []);
+  { const lm = body.trim().match(/^(\d{3,4})\s*(?:w|watts?)?$/i);   // a bare light number ("1200"): which one?
+    if (lm && on(['spec'])) { const o = Object.keys(M.items).filter(n => M.items[n].sec === 'LIGHTING' && new RegExp('(?<![\\w.])' + lm[1] + '[a-z]?(?![\\w.])', 'i').test(n)); if (o.length) return mkOut(base, [], 'unsure', 'Which ' + lm[1] + '? Pick one of ours, or Arrowhead will check', o.slice(0, 4)); } }
+  if (on(['spec']) && /\b(par\s?cans?|par\s?(?:16|20|30|38|46|56|64)|red\s?heads?|blondes?|tungsten|mole[\s-]?richardson|dedo\s?lights?)\b/i.test(body) && !/\b(led|nanlite|nanlux|aputure|amaran|godox)\b/i.test(body)) return mkOut(base, [], 'unsure', 'We do not list tungsten lights (par cans, redheads): Arrowhead will check. Our LED lights are below', ['Nanlux 1200B', 'Nanlite 1200C', 'Nanlite 720B'].filter(n => M.items[n]));
   const ng = nonGear(body, qm); if (ng) return mkOut(base, [], 'skipped', ng, []);
   { const rr = realRules(M, body, base, q0, qm); if (rr) return rr; }
   const head = body.replace(/\(.*?\)/g, ' ').replace(/\b(w\/|with|for|and)\b.*$/i, '').trim();
@@ -994,6 +1035,9 @@ function guardExact(M, o, rawLine) {
     const opts = PL_SETS.filter(n => M.items[n]).concat([main]);
     return Object.assign(o, { mark: 'unsure', why: 'PL mount asked. This one is EF: pick the closest we have', options: opts.slice(0, 4) });
   }
+  // mount: an EF / E / RF line is not an exact match for a PL-only prime set
+  if (/\b(?:ef|e[\s-]?mount|rf|fd|nikon\s?f)\b/.test(line) && PL_SETS.includes(main))
+    return Object.assign(o, { mark: 'swap', why: 'Not an exact match: you asked for an ' + (line.match(/\b(ef|e[\s-]?mount|rf|fd|nikon\s?f)\b/) || [])[1].toUpperCase() + ' mount and this set is PL. Pick the closest we have', options: PL_SETS.filter(n => M.items[n]).concat(['Sigma Art Prime Set'].filter(n => M.items[n])).slice(0, 4) });
   // brand: a maker typed in the line that the chosen item does not carry
   const typed = LENS_BRANDS.filter(b => new RegExp('(?<![a-z])' + b + '(?![a-z])').test(line));
   const wrong = typed.filter(b => !nm.includes(b) && !(b === 'dji' && /ronin/.test(nm)));
@@ -1011,13 +1055,19 @@ function guardExact(M, o, rawLine) {
   return o;
 }
 function planList(M, lines, { learned = {}, hold = null } = {}) {
-  ITEM_TEXT = Object.keys(M.items).join('\n').toLowerCase();
+  ITEM_TEXT = Object.keys(M.items).join('\n').toLowerCase(); ITEM_NAMES = ITEM_TEXT.split('\n');
   const opt = { hold }; opt0 = opt; const ctx = { opt, learned };
   // every item typed becomes its own result; src = which pasted line it came from
-  const use = lines.flatMap((l, src) => expandRows([l]).flatMap(x => splitItems(M, x, ctx)).map(t => ({ t, src })));
+  const pre = lines.map(fillers);
+  const use = pre.flatMap((p, src) => expandRows([p.t]).flatMap(x => splitItems(M, x, ctx)).map(t => ({ t, src })));
+  const per = {}; for (const u of use) per[u.src] = (per[u.src] || 0) + 1;
   const outs = use.map(({ t, src }) => {
     const c = leadCount(t), o = planOne(M, c, ctx); if (!o) return o;
-    if (!/\|/.test(t) && !String(t).startsWith(PROD_MARK)) { o.raw = String(t).replace(/^\s*[-*•·–]+\s*/, '').trim(); if (o.items.length || o.options.length) o.key = normPhrase(c); }   // the whole line, the way the client typed it
+    if (!/\|/.test(t) && !String(t).startsWith(PROD_MARK)) {
+      o.raw = String(t).replace(/^\s*[-*•·–]+\s*/, '').trim(); if (o.items.length || o.options.length) o.key = normPhrase(c);   // the whole line, the way the client typed it
+      if (per[src] === 1 && !String(lines[src]).startsWith(PROD_MARK)) o.raw = String(lines[src]).replace(/^\s*[-*•·–]+\s*/, '').trim() || o.raw;
+    }
+    if (pre[src].note && (o.items.length || o.options.length)) o.why = (o.why ? o.why + '. ' : '') + pre[src].note;
     Object.defineProperty(o, 'src', { value: src, enumerable: false }); return guardExact(M, piecesToSets(M, o, t), t);
   });
   includeCheck(M, outs); opt0 = null; return outs;
@@ -1231,7 +1281,7 @@ function readAll(M,text){
     if(r.mark==='crew')out.crewAsked.push(r.raw);
     else if(r.mark==='prod')out.skippedLines.push({raw:r.raw,why:r.why||'Marked production / c/o prod'});
     else if(r.mark==='cons')out.skippedLines.push({raw:r.raw,why:'Production item: usually brought by the client'});
-    else if(r.mark==='skipped')out.skippedLines.push({raw:r.raw,why:r.why==='Heading'?'Heading':(/not gear/i.test(r.why||'')?r.why:'Looks like a note, date or greeting')});
+    else if(r.mark==='skipped')out.skippedLines.push({raw:r.raw,why:r.why==='Heading'?'Heading':(/not gear/i.test(r.why||'')?r.why:'Not sure this is gear: Arrowhead will check')});
     else out.lines.push(r)}
   return out}
 function mkRow(r){
@@ -1245,7 +1295,7 @@ function mkRow(r){
     inc:inc?{w:r.includedWith||'',n:its[0]?its[0].name:null}:null}}
 const ptag=(rate,q)=>rate?(q>1?`${peso(rate)} each \u00b7 ${peso(rate*q)} total`:`${peso(rate)} per day`):'';
 const partQ=(r,p)=>Math.max(1,Math.min(999,Math.ceil(p.q*r.q/(r.q0||1))));
-const skipKind=w=>/production/i.test(w)?'prod':/marked .no/i.test(w)?'no':'note';
+const skipKind=w=>/production/i.test(w)?'prod':/marked .no/i.test(w)?'no':/not sure this is gear|too many lines/i.test(w)?'maybe':'note';
 const kindOf=r=>r.inc?'incl':!r.sel?'ask':(r.sel===r.auto.sel&&r.mark==='exact'?'exact':(r.sel===r.auto.sel&&r.mark==='swap'?'close':'chose'));
 const KLAB={exact:'Exact match',close:'Closest we have',chose:'Your pick',ask:'Ask Arrowhead',incl:'Included'};
 const rateOf=n=>{const it=ITEMS[n];return it&&it.opts&&it.opts[0]?it.opts[0].p:0};
@@ -1351,7 +1401,7 @@ function draw(){
   LV.list.innerHTML=ord.map((i,pos)=>rowH(R[i],i,pos)).join('');
   const grp=(kinds,title,note,open)=>{const L=TQ.skipped.map((s,i)=>[s,i]).filter(a=>kinds.includes(a[0].kind));if(!L.length)return '';
     return `<details class="pgrp"${open?' open':''}><summary>${title} (${L.length})</summary>${note?`<p class="t5 mut">${note}</p>`:''}${L.map(([s,i])=>`<div class="psk"><span>${esc(s.raw)}<small>${esc(s.why)}</small></span><button type="button" class="lnk" data-a="back" data-i="${i}">${s.kind==='prod'?'Arrowhead supplies this':'Add back'}</button></div>`).join('')}</details>`};
-  LV.skip.innerHTML=grp(['prod'],'From production (c/o production)','You said production brings these. We will not add them.',true)+grp(['note','no','gone','over'],'Left out','Nothing is deleted. Arrowhead gets these with your request.',false)
+  LV.skip.innerHTML=grp(['prod'],'From production (c/o production)','You said production brings these. We will not add them.',true)+grp(['maybe','over'],'For Arrowhead to check','We could not tell if these are gear. They go to Arrowhead with your request.',true)+grp(['note','no','gone'],'Left out','Notes, dates and greetings. Nothing is deleted: Arrowhead gets these with your request.',false)
     +(TQ.crew.length?`<details class="pgrp"><summary>Crew you asked for (${TQ.crew.length})</summary><p class="t5 mut">Arrowhead assigns crew. We pass these on.</p>${TQ.crew.map(c=>`<div class="psk"><span>${esc(c)}</span></div>`).join('')}</details>`:'');
   if(FOCUS){const f=FOCUS;FOCUS=null;const e=f.q!=null?LV.list.querySelector(`[data-q="${f.q}"]`):LV.list.querySelector(`[data-a="${f.a}"][data-i="${f.i}"]:not([disabled])`)||LV.list.querySelector(`[data-a="chg"][data-i="${f.i}"]`);if(e)e.focus({preventScroll:true})}}
 
