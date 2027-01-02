@@ -102,7 +102,7 @@ html .nview,html .cmain .cn{overflow-wrap:anywhere}
 html #cart .chd{position:sticky;top:-20px;z-index:4;background:var(--bg);margin:-20px -20px 0;padding:10px 66px 10px 20px}
 @media(max-width:600px){html #cart .chd{top:-16px;margin:-16px -16px 0;padding:10px 62px 10px 16px}}
 html .drn.bad{color:#b3261e}
-html .sendst .again{display:block;margin-top:10px}
+html .sendst .again{display:flex;width:100%;justify-content:center;margin-top:16px}
 html .cbt b.onreq{font-size:var(--t3)}
 
 /* photos blend into the page instead of sitting on white boxes */
